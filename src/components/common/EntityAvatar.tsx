@@ -19,10 +19,11 @@ const SIZES: Record<NonNullable<EntityAvatarProps['size']>, string> = {
 }
 
 const SHAPES: Record<NonNullable<EntityAvatarProps['shape']>, string> = {
-  // Master images are mostly transparent PNGs — use a rounded square, never a circle.
-  circle: 'rounded-lg',
-  square: 'rounded-md',
-  rounded: 'rounded-xl',
+  // Percentage radii keep master images as rounded squares at every size
+  // (fixed radii like rounded-lg turn a 24px avatar into a circle).
+  circle: 'rounded-[24%]',
+  square: 'rounded-[16%]',
+  rounded: 'rounded-[28%]',
 }
 
 export function EntityAvatar({

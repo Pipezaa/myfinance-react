@@ -119,6 +119,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   const [date, setDate] = useState(nowValue())
   const [note, setNote] = useState('')
   const [images, setImages] = useState<string[]>([])
+  const [dragActive, setDragActive] = useState(false)
   const [latitude, setLatitude] = useState<number | undefined>(undefined)
   const [longitude, setLongitude] = useState<number | undefined>(undefined)
   const [locating, setLocating] = useState(false)
@@ -406,7 +407,23 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] max-w-xl overflow-y-auto">
+      <DialogContent
+        className="max-h-[92vh] max-w-xl overflow-y-auto"
+        onDragOver={(event) => {
+          if (!Array.from(event.dataTransfer.types).includes('Files')) return
+          event.preventDefault()
+          if (!dragActive) setDragActive(true)
+        }}
+        onDragLeave={(event) => {
+          if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+          setDragActive(false)
+        }}
+        onDrop={(event) => {
+          event.preventDefault()
+          setDragActive(false)
+          void handleFilesPicked(event.dataTransfer.files)
+        }}
+      >
         <DialogHeader>
           <DialogTitle>{copyMode ? 'เพิ่มรายการ (คัดลอก)' : isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่'}</DialogTitle>
           <DialogDescription>
@@ -746,9 +763,16 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
             />
           </div>
 
-          {/* Attachments (multiple) */}
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
+          {/* Attachments (multiple, drag & drop) */}
+          <div
+            className={cn(
+              'space-y-2 rounded-xl border-2 border-dashed p-2 transition-colors',
+              dragActive
+                ? 'border-ios-blue bg-ios-blue/5'
+                : 'border-ios-gray-5/80 dark:border-gray-800'
+            )}
+          >
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 ref={fileRef}
                 type="file"
@@ -767,7 +791,9 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 <ImagePlus className="h-4 w-4" />
                 แนบไฟล์ / รูปภาพ{images.length > 0 ? ` (${images.length})` : ''}
               </Button>
-              <span className="text-[11px] text-ios-label-tertiary">แนบได้หลายไฟล์</span>
+              <span className="text-[11px] text-ios-label-tertiary">
+                {dragActive ? 'วางไฟล์เพื่อแนบได้เลย' : 'แนบได้หลายไฟล์ • ลากไฟล์มาวางได้'}
+              </span>
             </div>
 
             {images.length > 0 && (

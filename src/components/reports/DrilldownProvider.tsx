@@ -507,7 +507,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                                     className="inline-flex h-5 min-w-5 items-center justify-center overflow-hidden rounded-full bg-ios-blue/10 px-1 text-[10px] text-ios-blue"
                                   >
                                     {tag.image ? (
-                                      <img src={tag.image} alt={tag.name} className="h-5 w-5 rounded-full object-cover" />
+                                      <img src={tag.image} alt={tag.name} className="h-5 w-5 rounded-[24%] object-contain" />
                                     ) : (
                                       '#'
                                     )}
@@ -544,7 +544,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                                   }}
                                   className="flex items-center gap-0.5 rounded-full bg-ios-blue/10 px-1.5 text-[10px] text-ios-blue"
                                 >
-                                  {tag.image && <img src={tag.image} alt="" className="h-3 w-3 rounded-full object-cover" />}
+                                  {tag.image && <img src={tag.image} alt="" className="h-3 w-3 rounded-[24%] object-contain" />}
                                   #{tag.name}
                                 </button>
                               ))}

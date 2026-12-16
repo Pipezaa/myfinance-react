@@ -28,6 +28,7 @@ import { SortableTh } from '@/components/common/SortableHeader'
 import { useTableSort } from '@/lib/tableSort'
 import { BalanceSheetReport } from '@/components/reports/BalanceSheetReport'
 import { CashFlowReport } from '@/components/reports/CashFlowReport'
+import { PivotReport } from '@/components/reports/PivotReport'
 import { FinancialCalendar } from '@/components/calendar/FinancialCalendar'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -278,6 +279,7 @@ export function Reports() {
           <TabsTrigger value="budgets">งบประมาณ</TabsTrigger>
           <TabsTrigger value="bs">งบดุล</TabsTrigger>
           <TabsTrigger value="cf">กระแสเงินสด</TabsTrigger>
+          <TabsTrigger value="pivot">Pivot</TabsTrigger>
           <TabsTrigger value="calendar">ปฏิทิน</TabsTrigger>
         </TabsList>
 
@@ -443,6 +445,10 @@ export function Reports() {
 
         <TabsContent value="cf" className="mt-4">
           <CashFlowReport range={range} periodLabel={periodLabel} />
+        </TabsContent>
+
+        <TabsContent value="pivot" className="mt-4">
+          <PivotReport range={range} periodLabel={periodLabel} />
         </TabsContent>
 
         <TabsContent value="calendar" className="mt-4">

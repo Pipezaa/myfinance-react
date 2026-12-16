@@ -128,7 +128,7 @@ export function MultiSelectFilter({
                       src={option.image}
                       alt=""
                       loading="lazy"
-                      className="h-5 w-5 shrink-0 rounded-full object-cover"
+                      className="h-5 w-5 shrink-0 rounded-[24%] object-contain"
                     />
                   ) : option.icon ? (
                     <span className="flex h-5 w-5 shrink-0 items-center justify-center text-xs">

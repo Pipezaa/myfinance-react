@@ -295,7 +295,7 @@ export function SearchableTagMultiCombobox({
                   {checked && <Check className="h-3 w-3" />}
                 </span>
                 {option.image && (
-                  <img src={option.image} alt="" className="h-4 w-4 rounded-full object-cover" />
+                  <img src={option.image} alt="" className="h-4 w-4 rounded-[24%] object-contain" />
                 )}
                 <span className="min-w-0 flex-1 truncate">#{option.name}</span>
               </button>

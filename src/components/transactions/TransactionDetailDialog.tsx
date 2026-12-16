@@ -35,6 +35,7 @@ import {
   Banknote,
   CalendarRange,
   CheckCircle2,
+  ChevronRight,
   Clock,
   Copy,
   ExternalLink,
@@ -44,6 +45,7 @@ import {
   Layers,
   Pencil,
   Percent,
+  Tag,
   Trash2,
   TrendingUp,
   Wallet,
@@ -341,9 +343,11 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
           </div>
 
           {/* Basic info */}
-          <div className="space-y-2 rounded-ios bg-ios-bg-secondary p-3 text-sm dark:bg-gray-900">
+          <div className="overflow-hidden rounded-ios border border-ios-gray-5/70 bg-ios-card text-sm shadow-sm dark:border-gray-800">
+            <div className="divide-y divide-ios-gray-5/70 dark:divide-gray-800">
             {account && !isSyntheticAccount(account.id) && (
               <Row
+                icon={<Wallet className="h-3.5 w-3.5" />}
                 label={
                   tx.type === 'transfer'
                     ? 'โอนจาก'
@@ -355,31 +359,35 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                   <button
                     type="button"
                     onClick={() => drill({ title: account.name, accountId: account.id })}
-                    className="flex items-center gap-1.5 text-ios-blue underline-offset-2 hover:underline"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-ios-bg-secondary py-0.5 pl-0.5 pr-2 text-xs font-medium text-ios-label-primary transition-colors hover:bg-ios-blue/10"
                   >
                     <EntityAvatar image={account.image} fallback="💳" color="#007aff" size="xs" shape="rounded" />
-                    {account.name}
+                    <span className="max-w-[150px] truncate">{account.name}</span>
+                    <ChevronRight className="h-3 w-3 shrink-0 text-ios-label-tertiary" />
                   </button>
                 }
               />
             )}
             {toAccount && !isSyntheticAccount(toAccount.id) && (
               <Row
+                icon={<Wallet className="h-3.5 w-3.5" />}
                 label={tx.type === 'income' ? 'รับเข้า' : 'ไปยังบัญชี'}
                 value={
                   <button
                     type="button"
                     onClick={() => drill({ title: toAccount.name, accountId: toAccount.id })}
-                    className="flex items-center gap-1.5 text-ios-blue underline-offset-2 hover:underline"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-ios-bg-secondary py-0.5 pl-0.5 pr-2 text-xs font-medium text-ios-label-primary transition-colors hover:bg-ios-blue/10"
                   >
                     <EntityAvatar image={toAccount.image} fallback="💳" color="#34c759" size="xs" shape="rounded" />
-                    {toAccount.name}
+                    <span className="max-w-[150px] truncate">{toAccount.name}</span>
+                    <ChevronRight className="h-3 w-3 shrink-0 text-ios-label-tertiary" />
                   </button>
                 }
               />
             )}
             {txTags.length > 0 && (
               <Row
+                icon={<Tag className="h-3.5 w-3.5" />}
                 label="แท็ก"
                 value={
                   <span className="flex flex-wrap justify-end gap-1">
@@ -388,9 +396,11 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                         key={tag.id}
                         type="button"
                         onClick={() => drill({ title: `#${tag.name}`, tagId: tag.id })}
-                        className="inline-flex items-center gap-1 rounded-full bg-ios-blue/10 px-2 py-0.5 text-[11px] text-ios-blue transition-colors hover:bg-ios-blue/20"
+                        className="inline-flex items-center gap-1 rounded-lg bg-ios-blue/10 px-1.5 py-1 text-[11px] font-medium text-ios-blue transition-colors hover:bg-ios-blue/20"
                       >
-                        {tag.image && <img src={tag.image} alt="" className="h-3 w-3 rounded-full object-cover" />}
+                        {tag.image && (
+                          <img src={tag.image} alt="" className="h-4 w-4 rounded-[24%] object-contain" />
+                        )}
                         #{tag.name}
                       </button>
                     ))}
@@ -399,10 +409,14 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
               />
             )}
             {tx.installmentParentId && (
-              <Row label="ผ่อนชำระ" value={`งวด ${tx.installmentNo}/${tx.installmentTotal}`} />
+              <Row
+                icon={<Layers className="h-3.5 w-3.5" />}
+                label="ผ่อนชำระ"
+                value={`งวด ${tx.installmentNo}/${tx.installmentTotal}`}
+              />
             )}
             {tx.splits && tx.splits.length > 0 && (
-              <div>
+              <div className="px-3.5 py-3">
                 <p className="mb-1 flex items-center justify-between text-xs text-ios-label-tertiary">
                   <span className="inline-flex items-center gap-1">
                     <Layers className="h-3.5 w-3.5" />
@@ -441,6 +455,7 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                 </ul>
               </div>
             )}
+            </div>
           </div>
 
           {/* Loan info card */}
@@ -1373,10 +1388,21 @@ function PaidItemsTable({
   )
 }
 
-function Row({ label, value }: { label: string; value: ReactNode }) {
+function Row({
+  icon,
+  label,
+  value,
+}: {
+  icon?: ReactNode
+  label: string
+  value: ReactNode
+}) {
   return (
-    <div className="flex items-start justify-between gap-3">
-      <span className="shrink-0 text-xs text-ios-label-tertiary">{label}</span>
+    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+      <span className="flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-ios-label-tertiary">
+        {icon}
+        {label}
+      </span>
       <span className="min-w-0 text-right text-xs font-medium text-ios-label-primary">{value}</span>
     </div>
   )
