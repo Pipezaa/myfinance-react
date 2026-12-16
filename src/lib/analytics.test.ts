@@ -397,6 +397,12 @@ describe('cashFlowStatement', () => {
     expect(flow.financing.total).toBe(1500)
     expect(flow.netCashFlow).toBe(1450)
     expect(flow.endingBalance).toBe(2450)
+    expect(flow.financing.details.find((line) => line.id === 'loan-in-l1')?.transactionIds).toEqual([
+      'loan-received',
+    ])
+    expect(flow.financing.details.find((line) => line.id === 'loan-out-l1')?.transactionIds).toEqual([
+      'loan-repayment',
+    ])
   })
 
   it('ignores investment trades settled with a credit card', () => {
@@ -442,6 +448,12 @@ describe('cashFlowStatement', () => {
     const flow = cashFlowStatement(state, december)
     expect(flow.investing.total).toBe(100)
     expect(flow.endingBalance).toBe(1100)
+    expect(flow.investing.details.find((line) => line.id === 'buy-asset-1')?.transactionIds).toEqual([
+      'buy-cash',
+    ])
+    expect(flow.investing.details.find((line) => line.id === 'sell-asset-1')?.transactionIds).toEqual([
+      'sell-cash',
+    ])
   })
 
   it('exposes only the cash transactions behind each operating line for exact drilldown', () => {

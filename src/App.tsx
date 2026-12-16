@@ -9,6 +9,7 @@ import { BudgetDetailProvider } from '@/components/budgets/BudgetDetailProvider'
 import { DrilldownProvider } from '@/components/reports/DrilldownProvider'
 import { LightboxProvider } from '@/components/common/ImageLightbox'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
+import { SpecialDrilldownProvider } from '@/components/common/SpecialDrilldownProvider'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
 import { BottomNav } from '@/components/layout/BottomNav'
@@ -112,8 +113,10 @@ function Gate() {
       <TransactionDialogProvider>
         <DrilldownProvider>
           <BudgetDetailProvider>
-            <Toaster position="top-right" richColors closeButton />
-            <AppShell />
+            <SpecialDrilldownProvider>
+              <Toaster position="top-right" richColors closeButton />
+              <AppShell />
+            </SpecialDrilldownProvider>
           </BudgetDetailProvider>
         </DrilldownProvider>
       </TransactionDialogProvider>

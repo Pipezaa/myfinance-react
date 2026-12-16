@@ -4,8 +4,9 @@ import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
 import { useDrilldown } from './DrilldownProvider'
 import { cashFlowStatement, type CashFlowLine, type CashFlowSection, type DateRange } from '@/lib/analytics'
-import { formatMoney } from '@/lib/format'
+import { formatMoney, formatPrice } from '@/lib/format'
 import { WaterfallChart, type WaterfallStep } from '@/components/charts/WaterfallChart'
+import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { ArrowDownRight, ArrowUpRight, Landmark, PiggyBank, Wallet } from 'lucide-react'
 
@@ -17,7 +18,9 @@ interface CashFlowReportProps {
 export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
   const data = useData()
   const { preferences } = data
+  const { transactions, investmentTransactions, assets, accounts, liabilities } = data
   const { openDrilldown } = useDrilldown()
+  const { openSpecialDrilldown } = useSpecialDrilldown()
   const flow = useMemo(() => cashFlowStatement(data, range), [data, range])
 
   const openCategory = (line: CashFlowLine) => {
@@ -28,6 +31,78 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
       categoryId: line.categoryId,
       transactionIds: line.transactionIds,
       range,
+    })
+  }
+
+  const includeDate = (date: string) => {
+    const time = new Date(date).getTime()
+    return time >= range.start.getTime() && time <= range.end.getTime()
+  }
+
+  const openSpecial = (line: CashFlowLine) => {
+    if (!line.recordType || !line.transactionIds?.length) return
+    const ids = new Set(line.transactionIds)
+    const rows: SpecialDrilldownRow[] = []
+
+    if (line.recordType === 'investment') {
+      investmentTransactions
+        .filter((tx) => ids.has(tx.id))
+        .forEach((tx) => {
+          if (!includeDate(tx.date)) return
+          const asset = assets.find((item) => item.id === tx.assetId)
+          const signed = line.type === 'inflow' ? tx.amount : -tx.amount
+          rows.push({
+            id: tx.id,
+            date: tx.date,
+            title: `${tx.type === 'Buy' ? 'ซื้อ' : 'ขาย'} ${asset?.name ?? 'สินทรัพย์'}`,
+            subtitle: tx.note || asset?.symbol,
+            meta: [
+              `${tx.units.toLocaleString('en-US', { maximumFractionDigits: 8 })} หน่วย`,
+              `@ ${formatPrice(tx.price, preferences)}`,
+              ...(tx.fees > 0 ? [`ค่าธรรมเนียม ${formatMoney(tx.fees, preferences)}`] : []),
+            ],
+            amount: signed,
+            image: asset?.image,
+            fallback: '📈',
+            tone: tx.type === 'Buy' ? 'expense' : 'income',
+            transactionId: tx.linkedTxId,
+          })
+        })
+    } else {
+      transactions
+        .filter((tx) => ids.has(tx.id))
+        .forEach((tx) => {
+          if (!includeDate(tx.date)) return
+          const from = accounts.find((item) => item.id === tx.accountId)
+          const to = accounts.find((item) => item.id === tx.toAccountId)
+          const liabilityFrom = liabilities.find((item) => `liability_${item.id}` === tx.accountId)
+          const liabilityTo = liabilities.find((item) => `liability_${item.id}` === tx.toAccountId)
+          const fromLabel = from?.name ?? liabilityFrom?.name ?? 'บัญชี'
+          const toLabel = to?.name ?? liabilityTo?.name ?? 'บัญชี'
+          const signed = line.type === 'inflow' ? tx.amount : -tx.amount
+          rows.push({
+            id: tx.id,
+            date: tx.date,
+            title: tx.note || line.name,
+            subtitle: `${fromLabel} → ${toLabel}`,
+            meta: tx.note ? [line.name] : [],
+            amount: signed,
+            image: to?.image ?? from?.image ?? liabilityFrom?.image ?? liabilityTo?.image,
+            fallback: '💳',
+            tone: line.type === 'inflow' ? 'income' : 'expense',
+            transactionId: tx.id,
+          })
+        })
+    }
+
+    rows.sort((a, b) => b.date.localeCompare(a.date))
+    openSpecialDrilldown({
+      title: line.name,
+      description: `${periodLabel} • ${rows.length} รายการ`,
+      totalLabel: line.type === 'inflow' ? 'รวมรับ' : 'รวมจ่าย',
+      total: line.amount,
+      rows,
+      emptyText: 'ไม่มีรายการ',
     })
   }
 
@@ -50,13 +125,15 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
         ) : (
           <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
             {section.details.map((line) => {
-              const clickable = Boolean(options.clickable && line.categoryId)
+              const clickable =
+                Boolean(line.recordType && line.transactionIds?.length) ||
+                Boolean(options.clickable && line.categoryId)
               return (
                 <li key={line.id}>
                   <button
                     type="button"
                     disabled={!clickable}
-                    onClick={() => openCategory(line)}
+                    onClick={() => (line.recordType ? openSpecial(line) : openCategory(line))}
                     className={cn(
                       'flex w-full items-center gap-2.5 py-2.5 text-left text-sm',
                       clickable && 'transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900'

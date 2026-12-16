@@ -1053,6 +1053,8 @@ export interface CashFlowLine {
   color?: string
   /** Transaction ids that contribute to this line (used for an exact drilldown). */
   transactionIds?: string[]
+  /** Source record type for specialized drilldowns (investment trades vs transfer rows). */
+  recordType?: 'investment' | 'transaction'
 }
 
 export interface CashFlowSection {
@@ -1117,8 +1119,8 @@ export function cashFlowStatement(state: AppState, range: DateRange): CashFlowDa
   const rangeTx = state.transactions.filter((tx) => inRange(tx.date))
   const isNonCashAccrual = (tx: Transaction) => !tx.accountId && !tx.toAccountId
 
-  type CategoryAggregate = { amount: number; transactionIds: Set<string> }
-  const addCategory = (totals: Map<string, CategoryAggregate>, tx: Transaction) => {
+  type FlowAggregate = { amount: number; transactionIds: Set<string> }
+  const addCategory = (totals: Map<string, FlowAggregate>, tx: Transaction) => {
     const accumulate = (categoryId: string, amount: number) => {
       const current = totals.get(categoryId) ?? { amount: 0, transactionIds: new Set<string>() }
       current.amount += amount
@@ -1132,11 +1134,11 @@ export function cashFlowStatement(state: AppState, range: DateRange): CashFlowDa
     accumulate(tx.categoryId ?? 'uncategorized', tx.amount)
   }
 
-  const incomeTotals = new Map<string, CategoryAggregate>()
-  const expenseTotals = new Map<string, CategoryAggregate>()
-  const ccPayments = new Map<string, number>()
-  const loanReceived = new Map<string, number>()
-  const loanRepayments = new Map<string, number>()
+  const incomeTotals = new Map<string, FlowAggregate>()
+  const expenseTotals = new Map<string, FlowAggregate>()
+  const ccPayments = new Map<string, FlowAggregate>()
+  const loanReceived = new Map<string, FlowAggregate>()
+  const loanRepayments = new Map<string, FlowAggregate>()
 
   rangeTx.forEach((tx) => {
     if (tx.type === 'income') {
@@ -1156,22 +1158,31 @@ export function cashFlowStatement(state: AppState, range: DateRange): CashFlowDa
     const from = tx.accountId
     const to = tx.toAccountId
     if (to && creditCardIds.has(to) && !creditCardIds.has(from)) {
-      ccPayments.set(to, (ccPayments.get(to) ?? 0) + tx.amount)
+      const current = ccPayments.get(to) ?? { amount: 0, transactionIds: new Set<string>() }
+      current.amount += tx.amount
+      current.transactionIds.add(tx.id)
+      ccPayments.set(to, current)
       return
     }
     if (from && from.startsWith('liability_')) {
       const liabilityId = from.slice('liability_'.length)
-      loanReceived.set(liabilityId, (loanReceived.get(liabilityId) ?? 0) + tx.amount)
+      const current = loanReceived.get(liabilityId) ?? { amount: 0, transactionIds: new Set<string>() }
+      current.amount += tx.amount
+      current.transactionIds.add(tx.id)
+      loanReceived.set(liabilityId, current)
       return
     }
     if (to && to.startsWith('liability_')) {
       const liabilityId = to.slice('liability_'.length)
-      loanRepayments.set(liabilityId, (loanRepayments.get(liabilityId) ?? 0) + tx.amount)
+      const current = loanRepayments.get(liabilityId) ?? { amount: 0, transactionIds: new Set<string>() }
+      current.amount += tx.amount
+      current.transactionIds.add(tx.id)
+      loanRepayments.set(liabilityId, current)
     }
   })
 
   const categorySection = (
-    totals: Map<string, CategoryAggregate>,
+    totals: Map<string, FlowAggregate>,
     type: 'inflow' | 'outflow'
   ): CashFlowSection => {
     const details: CashFlowLine[] = [...totals.entries()]
@@ -1202,74 +1213,85 @@ export function cashFlowStatement(state: AppState, range: DateRange): CashFlowDa
 
   // Investing: only Buy/Sell settled from a non-credit cash account. Dividends are
   // represented by their linked Income transaction and must not be counted twice.
-  const investingBuys = new Map<string, number>()
-  const investingSells = new Map<string, number>()
+  const investingBuys = new Map<string, FlowAggregate>()
+  const investingSells = new Map<string, FlowAggregate>()
   state.investmentTransactions
     .filter((tx) => inRange(tx.date))
     .forEach((tx) => {
       if (creditCardIds.has(tx.cashAccountId)) return
-      if (tx.type === 'Buy') {
-        investingBuys.set(tx.assetId, (investingBuys.get(tx.assetId) ?? 0) + tx.amount)
-      } else if (tx.type === 'Sell') {
-        investingSells.set(tx.assetId, (investingSells.get(tx.assetId) ?? 0) + tx.amount)
-      }
+      const target = tx.type === 'Buy' ? investingBuys : tx.type === 'Sell' ? investingSells : null
+      if (!target) return
+      const current = target.get(tx.assetId) ?? { amount: 0, transactionIds: new Set<string>() }
+      current.amount += tx.amount
+      current.transactionIds.add(tx.id)
+      target.set(tx.assetId, current)
     })
 
   const investingDetails: CashFlowLine[] = []
-  investingBuys.forEach((amount, assetId) => {
+  investingBuys.forEach((value, assetId) => {
     const asset = state.assets.find((item) => item.id === assetId)
     investingDetails.push({
       id: `buy-${assetId}`,
       name: `ซื้อ ${asset?.name ?? 'สินทรัพย์'}`,
-      amount: -amount,
+      amount: -value.amount,
       type: 'outflow',
       image: asset?.image,
       color: asset ? '#5856d6' : undefined,
+      transactionIds: [...value.transactionIds],
+      recordType: 'investment',
     })
   })
-  investingSells.forEach((amount, assetId) => {
+  investingSells.forEach((value, assetId) => {
     const asset = state.assets.find((item) => item.id === assetId)
     investingDetails.push({
       id: `sell-${assetId}`,
       name: `ขาย ${asset?.name ?? 'สินทรัพย์'}`,
-      amount,
+      amount: value.amount,
       type: 'inflow',
       image: asset?.image,
       color: asset ? '#5856d6' : undefined,
+      transactionIds: [...value.transactionIds],
+      recordType: 'investment',
     })
   })
   investingDetails.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
   const investingTotal = investingDetails.reduce((sum, line) => sum + line.amount, 0)
 
   const financingDetails: CashFlowLine[] = []
-  ccPayments.forEach((amount, cardId) => {
+  ccPayments.forEach((value, cardId) => {
     const account = accountById.get(cardId)
     financingDetails.push({
       id: `cc-${cardId}`,
       name: `ชำระบัตรเครดิต: ${account?.name ?? ''}`.trim(),
-      amount: -amount,
+      amount: -value.amount,
       type: 'outflow',
       image: account?.image,
+      transactionIds: [...value.transactionIds],
+      recordType: 'transaction',
     })
   })
-  loanReceived.forEach((amount, liabilityId) => {
+  loanReceived.forEach((value, liabilityId) => {
     const liability = state.liabilities.find((item) => item.id === liabilityId)
     financingDetails.push({
       id: `loan-in-${liabilityId}`,
       name: `รับเงินกู้: ${liability?.name ?? ''}`.trim(),
-      amount,
+      amount: value.amount,
       type: 'inflow',
       image: liability?.image,
+      transactionIds: [...value.transactionIds],
+      recordType: 'transaction',
     })
   })
-  loanRepayments.forEach((amount, liabilityId) => {
+  loanRepayments.forEach((value, liabilityId) => {
     const liability = state.liabilities.find((item) => item.id === liabilityId)
     financingDetails.push({
       id: `loan-out-${liabilityId}`,
       name: `ชำระคืนเงินต้น: ${liability?.name ?? ''}`.trim(),
-      amount: -amount,
+      amount: -value.amount,
       type: 'outflow',
       image: liability?.image,
+      transactionIds: [...value.transactionIds],
+      recordType: 'transaction',
     })
   })
   financingDetails.sort((a, b) => Math.abs(b.amount) - Math.abs(a.amount))
