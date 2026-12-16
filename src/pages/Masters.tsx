@@ -313,7 +313,7 @@ export function Masters() {
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
                               {account.image ? (
-                                <img src={account.image} alt="" className="h-8 w-8 rounded-lg object-cover" />
+                                <img src={account.image} alt="" className="h-8 w-8 rounded-lg object-contain" />
                               ) : (
                                 <span className={cn('h-8 w-8 rounded-lg bg-gradient-to-br', account.gradient ?? 'from-slate-500 to-slate-700')} />
                               )}
@@ -461,7 +461,7 @@ export function Masters() {
                           <td className="px-4 py-3">
                             <div className="flex items-center gap-2">
                               {asset.image ? (
-                                <img src={asset.image} alt="" className="h-8 w-8 rounded-lg object-cover" />
+                                <img src={asset.image} alt="" className="h-8 w-8 rounded-lg object-contain" />
                               ) : (
                                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ios-purple/10 text-sm">
                                   📈
@@ -516,7 +516,7 @@ export function Masters() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           {payee.image ? (
-                            <img src={payee.image} alt="" className="h-8 w-8 rounded-full object-cover" />
+                            <img src={payee.image} alt="" className="h-8 w-8 rounded-lg object-contain" />
                           ) : (
                             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ios-bg-secondary text-sm dark:bg-gray-800">
                               🏪
@@ -570,7 +570,7 @@ export function Masters() {
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
                           {item.image ? (
-                            <img src={item.image} alt="" className="h-8 w-8 rounded-lg object-cover" />
+                            <img src={item.image} alt="" className="h-8 w-8 rounded-lg object-contain" />
                           ) : (
                             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ios-red/10 text-xs">
                               🏦
@@ -632,7 +632,7 @@ export function Masters() {
                           className="inline-flex items-center gap-1.5 rounded-full bg-ios-blue/10 px-2.5 py-1 text-xs font-medium text-ios-blue transition-colors hover:bg-ios-blue/20"
                         >
                           {tag.image && (
-                            <img src={tag.image} alt="" className="h-4 w-4 rounded-full object-cover" />
+                            <img src={tag.image} alt="" className="h-4 w-4 rounded-md object-contain" />
                           )}
                           #{tag.name}
                         </button>

@@ -19,7 +19,8 @@ const SIZES: Record<NonNullable<EntityAvatarProps['size']>, string> = {
 }
 
 const SHAPES: Record<NonNullable<EntityAvatarProps['shape']>, string> = {
-  circle: 'rounded-full',
+  // Master images are mostly transparent PNGs — use a rounded square, never a circle.
+  circle: 'rounded-lg',
   square: 'rounded-md',
   rounded: 'rounded-xl',
 }
@@ -37,13 +38,13 @@ export function EntityAvatar({
     return (
       <span
         className={cn(
-          'inline-flex shrink-0 items-center justify-center overflow-hidden bg-white ring-1 ring-black/5 dark:bg-gray-800',
+          'inline-flex shrink-0 items-center justify-center overflow-hidden bg-transparent',
           SIZES[size],
           SHAPES[shape],
           className
         )}
       >
-        <img src={image} alt={alt} className="h-full w-full object-cover" loading="lazy" />
+        <img src={image} alt={alt} className="h-full w-full object-contain" loading="lazy" />
       </span>
     )
   }

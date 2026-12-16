@@ -598,7 +598,7 @@ export function MapReport() {
           return (
             <div key={item.id} className="flex items-center gap-2.5 rounded-lg bg-ios-bg-secondary/70 p-2 dark:bg-gray-900/70">
               {img ? (
-                <img src={img} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" />
+                <img src={img} alt="" className="h-9 w-9 shrink-0 rounded-lg object-contain" />
               ) : (
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-ios-blue/10 text-ios-blue">
                   <MapPin className="h-4 w-4" />
@@ -844,7 +844,7 @@ export function MapReport() {
                           <td className="max-w-[240px] px-3 py-2.5">
                             <div className="flex items-center gap-2">
                               {img ? (
-                                <img src={img} alt="" className="h-8 w-8 shrink-0 rounded-lg object-cover" />
+                                <img src={img} alt="" className="h-8 w-8 shrink-0 rounded-lg object-contain" />
                               ) : (
                                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-ios-blue/10 text-ios-blue">
                                   <MapPin className="h-4 w-4" />
@@ -936,7 +936,7 @@ export function MapReport() {
                         <div className="flex items-center justify-between text-xs">
                           <span className="flex items-center gap-1.5 text-ios-label-primary">
                             {item.image ? (
-                              <img src={item.image} alt="" className="h-6 w-6 rounded-full object-cover" />
+                              <img src={item.image} alt="" className="h-6 w-6 rounded-lg object-contain" />
                             ) : (
                               <CategoryAvatar category={category} size="xs" />
                             )}
@@ -979,7 +979,7 @@ export function MapReport() {
                         {index + 1}
                       </span>
                       {place.image ? (
-                        <img src={place.image} alt="" className="h-7 w-7 shrink-0 rounded-lg object-cover" />
+                        <img src={place.image} alt="" className="h-7 w-7 shrink-0 rounded-lg object-contain" />
                       ) : null}
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-xs font-medium text-ios-label-primary">{place.name}</p>

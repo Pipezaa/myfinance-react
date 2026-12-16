@@ -567,7 +567,7 @@ export function MasterDialog({ kind, open, onOpenChange, initial, budgetPeriod }
                     <img
                       src={image}
                       alt="preview"
-                      className="h-12 w-12 rounded-xl object-cover ring-1 ring-black/10"
+                      className="h-12 w-12 rounded-lg object-contain"
                     />
                   </button>
                 ) : (

@@ -33,12 +33,12 @@ export function CategoryAvatar({ category, size = 'md', className, type }: Categ
     return (
       <span
         className={cn(
-          'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/5 dark:bg-gray-800',
+          'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg bg-transparent',
           SIZES[size],
           className
         )}
       >
-        <img src={category.image} alt={category.name} className="h-full w-full object-cover" loading="lazy" />
+        <img src={category.image} alt={category.name} className="h-full w-full object-contain" loading="lazy" />
       </span>
     )
   }
@@ -47,7 +47,7 @@ export function CategoryAvatar({ category, size = 'md', className, type }: Categ
     return (
       <span
         className={cn(
-          'inline-flex shrink-0 items-center justify-center rounded-full bg-ios-blue/10 text-ios-blue ring-1 ring-inset ring-ios-blue/15',
+          'inline-flex shrink-0 items-center justify-center rounded-lg bg-ios-blue/10 text-ios-blue ring-1 ring-inset ring-ios-blue/15',
           SIZES[size],
           className
         )}
@@ -61,7 +61,7 @@ export function CategoryAvatar({ category, size = 'md', className, type }: Categ
 
   return (
     <span
-      className={cn('inline-flex shrink-0 items-center justify-center rounded-full', SIZES[size], className)}
+      className={cn('inline-flex shrink-0 items-center justify-center rounded-lg', SIZES[size], className)}
       style={{ backgroundColor: `${color}1a` }}
       aria-hidden="true"
     >

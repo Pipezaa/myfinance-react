@@ -529,7 +529,7 @@ export function Transactions() {
                                 key={tag.id}
                                 className="flex items-center gap-0.5 rounded-full bg-ios-blue/10 px-1.5 text-[10px] text-ios-blue"
                               >
-                                {tag.image && <img src={tag.image} alt="" className="h-2.5 w-2.5 rounded-full" />}
+                                {tag.image && <img src={tag.image} alt="" className="h-2.5 w-2.5 rounded-sm object-contain" />}
                                 #{tag.name}
                               </span>
                             ))}

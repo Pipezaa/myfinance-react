@@ -189,9 +189,9 @@ export function CreditCards() {
                         {formatDate(toISODate(summary.dueDate), preferences)}
                       </p>
                     </div>
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/20">
+                    <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl', card.image ? 'bg-transparent' : 'bg-white/20')}>
                       {card.image ? (
-                        <img src={card.image} alt={card.name} className="h-full w-full object-cover" />
+                        <img src={card.image} alt={card.name} className="h-full w-full object-contain" />
                       ) : (
                         <CardIcon className="h-4 w-4" />
                       )}

@@ -127,7 +127,13 @@ export function DonutChart({
             {arcs.map((arc) =>
               arc.image ? (
                 <clipPath key={`clip-${arc.item.id}-${arc.index}`} id={`${uid}-clip-${arc.index}`}>
-                  <circle cx="0" cy="0" r={iconRadius} />
+                  <rect
+                    x={-iconRadius}
+                    y={-iconRadius}
+                    width={iconRadius * 2}
+                    height={iconRadius * 2}
+                    rx={iconRadius * 0.35}
+                  />
                 </clipPath>
               ) : null
             )}
@@ -172,13 +178,6 @@ export function DonutChart({
                 onMouseEnter={() => setHovered(arc.index)}
                 onClick={() => onSelect?.(arc.item)}
               >
-                <circle
-                  r={iconRadius + 1.8}
-                  style={{ fill: 'var(--color-card, #ffffff)' }}
-                  stroke={arc.item.color}
-                  strokeWidth="1.2"
-                  opacity={hovered === null || hovered === arc.index ? 1 : 0.6}
-                />
                 {arc.image ? (
                   <image
                     href={arc.image}
@@ -215,7 +214,7 @@ export function DonutChart({
                 <img
                   src={hoveredArc.image}
                   alt=""
-                  className="h-5 w-5 rounded-full object-cover ring-1 ring-black/10"
+                  className="h-5 w-5 rounded-md object-contain"
                 />
               ) : (
                 <span className="text-sm leading-none">{hoveredArc.icon}</span>
@@ -280,12 +279,12 @@ export function DonutChart({
                 className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left text-sm transition-colors enabled:hover:bg-ios-bg-secondary disabled:cursor-default dark:enabled:hover:bg-gray-900"
               >
                 {image ? (
-                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/5 dark:bg-gray-800">
-                    <img src={image} alt={item.name} className="h-full w-full object-cover" loading="lazy" />
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-transparent">
+                    <img src={image} alt={item.name} className="h-full w-full object-contain" loading="lazy" />
                   </span>
                 ) : (
                   <span
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-sm"
                     style={{ backgroundColor: `${item.color}1a` }}
                     aria-hidden="true"
                   >
