@@ -34,7 +34,7 @@ import { CreditCardDetailDialog } from '@/components/credit-cards/CreditCardDeta
 
 export function CreditCards() {
   const data = useData()
-  const { accounts, preferences, categories, payCreditCard } = data
+  const { accounts, preferences, categories, payees, payCreditCard } = data
 
   const cards = accounts.filter((account) => account.type === 'credit' && account.status === 'Active')
   const [formOpen, setFormOpen] = useState(false)
@@ -399,22 +399,47 @@ export function CreditCards() {
                     </li>
                     {unpaidItems.map((item) => {
                       const category = categories.find((entry) => entry.id === item.categoryId)
+                      const payee = item.payeeId
+                        ? payees.find((entry) => entry.id === item.payeeId)
+                        : undefined
+                      // Splits have no single category: list every split category, chained together.
+                      const splitCategories = (item.splits ?? []).flatMap((split) => {
+                        const entry = categories.find((option) => option.id === split.categoryId)
+                        return entry ? [entry] : []
+                      })
+                      const categoryNames =
+                        splitCategories.length > 0
+                          ? splitCategories.map((entry) => entry.name)
+                          : category
+                            ? [category.name]
+                            : []
+                      const primaryCategory = splitCategories[0] ?? category
                       const checked = selectedIds.includes(item.id)
                       return (
                         <li key={item.id}>
                           <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900">
                             <Checkbox checked={checked} onCheckedChange={() => toggleItem(item.id)} />
-                            <CategoryAvatar category={category} size="sm" />
+                            {payee?.image ? (
+                              <EntityAvatar
+                                image={payee.image}
+                                fallback="🏪"
+                                size="sm"
+                                shape="rounded"
+                                alt={payee.name}
+                              />
+                            ) : (
+                              <CategoryAvatar category={primaryCategory} size="sm" />
+                            )}
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm text-ios-label-primary">
-                                {item.note || category?.name}
+                                {item.note || payee?.name || categoryNames.join(' • ') || 'รายการ'}
                               </p>
-                              <p className="text-[11px] text-ios-label-tertiary">
+                              <p className="truncate text-[11px] text-ios-label-tertiary">
                                 {new Date(item.date).toLocaleDateString('th-TH', {
                                   day: '2-digit',
                                   month: 'short',
-                                })}{' '}
-                                • {category?.name ?? 'ไม่ระบุ'}
+                                })}
+                                {categoryNames.length > 0 ? ` • ${categoryNames.join(' • ')}` : ''}
                                 {item.installmentNo
                                   ? ` • ผ่อน ${item.installmentNo}/${item.installmentTotal}`
                                   : ''}
