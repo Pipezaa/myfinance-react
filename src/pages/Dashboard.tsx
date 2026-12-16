@@ -352,6 +352,7 @@ export function Dashboard() {
                 </div>
                 <Progress
                   value={percent}
+                  label={`งบ ${item.category?.name ?? ''} ใช้ไป ${Math.round(percent)}%`}
                   indicatorClassName={item.over ? 'bg-ios-red' : percent > 80 ? 'bg-ios-orange' : 'bg-ios-green'}
                   className="mt-1.5 h-1.5"
                 />
@@ -442,6 +443,7 @@ export function Dashboard() {
                 </div>
                 <Progress
                   value={Math.min(100, percent)}
+                  label={`วงเงินบัตร ${card.name} ใช้ไป ${percent}%`}
                   indicatorClassName={percent >= 80 ? 'bg-ios-red' : percent >= 50 ? 'bg-ios-orange' : 'bg-ios-green'}
                   className="mt-2 h-1.5"
                 />

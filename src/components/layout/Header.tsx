@@ -297,7 +297,7 @@ export function Header({ onMenuClick }: HeaderProps) {
             <button
               type="button"
               className="relative rounded-lg p-2 text-ios-label-primary transition-colors hover:bg-ios-gray-6 dark:hover:bg-gray-800"
-              aria-label="การแจ้งเตือน"
+              aria-label={unread > 0 ? `การแจ้งเตือน ${unread} รายการ` : 'การแจ้งเตือน'}
             >
               <Bell className="h-5 w-5" />
               {unread > 0 && (

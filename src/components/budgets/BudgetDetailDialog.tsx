@@ -183,6 +183,7 @@ export function BudgetDetailDialog({ target, onClose }: BudgetDetailDialogProps)
                 </div>
                 <Progress
                   value={Math.min(100, Math.max(0, percent))}
+                  label={`งบ ${category?.name ?? ''} ใช้ไป ${percent.toFixed(1)}%`}
                   indicatorClassName={
                     overBudget ? 'bg-ios-red' : percent > 90 ? 'bg-ios-orange' : 'bg-ios-green'
                   }
