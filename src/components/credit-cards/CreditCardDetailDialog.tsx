@@ -12,6 +12,7 @@ import { daysUntilDate, formatDate, formatMoney, toISODate } from '@/lib/format'
 import type { Account, Transaction } from '@/lib/types'
 import { categoryLabelForTx, primaryCategoryForTx } from '@/lib/types'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
 import { FinancialCalendar } from '@/components/calendar/FinancialCalendar'
@@ -37,6 +38,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
   const data = useData()
   const { transactions, categories, accounts, preferences } = data
   const { openDrilldown } = useDrilldown()
+  const { openSpecialDrilldown } = useSpecialDrilldown()
   const [tab, setTab] = useState('overview')
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
   const [listLimit, setListLimit] = useState(100)
@@ -78,6 +80,34 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
   )
   const unbilled = summary?.unbilledTransactions ?? []
   const payments = cardTx.filter((tx) => tx.type === 'transfer' && tx.toAccountId === card?.id)
+
+  const openPaymentHistory = () => {
+    if (!card) return
+    const rows: SpecialDrilldownRow[] = payments.map((payment) => {
+      const from = accounts.find((account) => account.id === payment.accountId)
+      return {
+        id: payment.id,
+        date: payment.date,
+        title: payment.note || 'ชำระบัตรเครดิต',
+        subtitle: `${from?.name ?? 'บัญชี'} → ${card.name}`,
+        meta: payment.image || (payment.images?.length ?? 0) > 0 ? ['มีไฟล์แนบ'] : [],
+        amount: payment.amount,
+        image: card.image ?? from?.image,
+        fallback: '💳',
+        tone: 'transfer',
+        transactionId: payment.id,
+      }
+    })
+    rows.sort((a, b) => b.date.localeCompare(a.date))
+    openSpecialDrilldown({
+      title: `ประวัติการชำระ: ${card.name}`,
+      description: `${rows.length} รายการ`,
+      totalLabel: 'รวมชำระ',
+      total: payments.reduce((sum, payment) => sum + payment.amount, 0),
+      rows,
+      emptyText: 'ยังไม่มีประวัติการชำระ',
+    })
+  }
 
   const cycleBreakdown = useMemo(() => {
     if (!summary) return []
@@ -506,6 +536,18 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
               <p className="py-8 text-center text-sm text-ios-label-tertiary">ยังไม่มีประวัติการชำระ</p>
             ) : (
               <>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-ios-label-tertiary">
+                    ประวัติการชำระ
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openPaymentHistory}
+                    className="text-xs font-medium text-ios-blue"
+                  >
+                    ดูทั้งหมด
+                  </button>
+                </div>
                 <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
                   {payments.slice(0, listLimit).map((payment) => {
                     const from = accounts.find((account) => account.id === payment.accountId)

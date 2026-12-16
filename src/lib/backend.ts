@@ -386,7 +386,10 @@ function isSplitParentGroup(rows: RawRecord[]): boolean {
  * split_parent_id: an Expense (interest) + a Transfer whose account_to is
  * `liability_<id>`. Derive the liability payment history from those rows.
  */
-function deriveLiabilityPayments(rows: RawRecord[], rawLiabilities: RawRecord[]): Map<string, LiabilityPayment[]> {
+function deriveLiabilityPayments(
+  rows: RawRecord[],
+  rawLiabilities: RawRecord[]
+): Map<string, LiabilityPayment[]> {
   const result = new Map<string, LiabilityPayment[]>()
   const byParent = new Map<string, RawRecord[]>()
   rows.forEach((row) => {
@@ -446,6 +449,68 @@ function deriveLiabilityPayments(rows: RawRecord[], rawLiabilities: RawRecord[])
     result.set(liabilityId, list)
   })
 
+  return result
+}
+
+/**
+ * Re-derive liability payment history from the *merged* transaction list.
+ * Delta sync only downloads changed rows, so deriving history from a single
+ * response would drop older payments. This runs after every merge.
+ */
+function deriveLiabilityPaymentsFromTransactions(
+  transactions: Transaction[],
+  liabilities: Liability[]
+): Map<string, LiabilityPayment[]> {
+  const result = new Map<string, LiabilityPayment[]>()
+  const byParent = new Map<string, Transaction[]>()
+  transactions.forEach((tx) => {
+    if (!tx.splitParentId) return
+    const list = byParent.get(tx.splitParentId) ?? []
+    list.push(tx)
+    byParent.set(tx.splitParentId, list)
+  })
+
+  const groups: Transaction[][] = [...byParent.values()]
+  transactions.forEach((tx) => {
+    if (tx.splitParentId) return
+    const isPrincipal = tx.type === 'transfer' && Boolean(tx.toAccountId?.startsWith('liability_'))
+    const isInterest = tx.type === 'expense' && tx.note.includes('ดอกเบี้ยเงินกู้:')
+    if (isPrincipal || isInterest) groups.push([tx])
+  })
+
+  groups.forEach((group) => {
+    const principalTx = group.find(
+      (tx) => tx.type === 'transfer' && Boolean(tx.toAccountId?.startsWith('liability_'))
+    )
+    const interestTxs = group.filter(
+      (tx) => tx !== principalTx && tx.type === 'expense' && tx.note.includes('ดอกเบี้ยเงินกู้:')
+    )
+    const principal = principalTx?.amount ?? 0
+    const interest = interestTxs.reduce((sum, tx) => sum + tx.amount, 0)
+
+    let liabilityId = principalTx?.toAccountId?.slice('liability_'.length) ?? ''
+    if (!liabilityId && interestTxs.length > 0) {
+      const name = interestTxs[0].note.split('ดอกเบี้ยเงินกู้:')[1]?.trim() ?? ''
+      const liability = liabilities.find((item) => item.name.trim() === name)
+      if (liability) liabilityId = liability.id
+    }
+    if (!liabilityId || (principal <= 0 && interest <= 0)) return
+
+    const primary = principalTx ?? interestTxs[0]
+    const payment: LiabilityPayment = {
+      id: primary.id,
+      date: primary.date,
+      amount: principal + interest,
+      principal,
+      interest,
+      accountId: primary.accountId,
+    }
+    const list = result.get(liabilityId) ?? []
+    list.push(payment)
+    result.set(liabilityId, list)
+  })
+
+  result.forEach((list) => list.sort((a, b) => b.date.localeCompare(a.date)))
   return result
 }
 
@@ -612,7 +677,18 @@ export async function fetchState(
       )
     : mapped.transactions
 
-  const state: AppState = { ...mapped, transactions }
+  // Payment history is derived data: recompute it from the merged transactions so
+  // delta sync never drops older repayments.
+  const liabilityPayments = deriveLiabilityPaymentsFromTransactions(
+    transactions,
+    mapped.liabilities
+  )
+  const liabilities = mapped.liabilities.map((item) => ({
+    ...item,
+    payments: liabilityPayments.get(item.id) ?? [],
+  }))
+
+  const state: AppState = { ...mapped, transactions, liabilities }
 
   const histories = await Promise.all(
     state.assets.map(async (asset) => {

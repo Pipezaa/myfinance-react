@@ -5,6 +5,7 @@ import { useData } from '@/lib/store'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
 import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
+import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import {
   accountBalance,
   assetStats,
@@ -22,7 +23,7 @@ import {
   trendTotals,
   type Period,
 } from '@/lib/analytics'
-import { formatMoney, currentMonthKey, toISODate, todayISO } from '@/lib/format'
+import { formatMoney, currentMonthKey, formatPrice, toISODate, todayISO } from '@/lib/format'
 import type { Transaction } from '@/lib/types'
 import { categoryLabelForTx, primaryCategoryForTx } from '@/lib/types'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
@@ -85,6 +86,7 @@ export function Dashboard() {
   const { openAdd } = useTxDialog()
   const { openDrilldown } = useDrilldown()
   const { openBudgetDetail } = useBudgetDetail()
+  const { openSpecialDrilldown } = useSpecialDrilldown()
 
   const [period, setPeriod] = useState<DashboardPeriod>('month')
   const [customStart, setCustomStart] = useState(() => {
@@ -172,6 +174,40 @@ export function Dashboard() {
 
   const openTx = (tx: Transaction) => setDetailTx(tx)
 
+  const openInvestmentSummary = () => {
+    const rows: SpecialDrilldownRow[] = []
+    data.assets
+      .filter((asset) => asset.status === 'Active')
+      .forEach((asset) => {
+        const stats = assetStats(data, asset)
+        if (stats.value <= 0.005) return
+        rows.push({
+          id: asset.id,
+          date: stats.latestDate ?? todayISO(),
+          title: asset.name,
+          subtitle: [asset.type, asset.symbol].filter(Boolean).join(' • '),
+          meta: [
+            `${stats.units.toLocaleString('en-US', { maximumFractionDigits: 4 })} หน่วย`,
+            `@ ${formatPrice(stats.price, preferences)}`,
+            `P/L ${stats.gain >= 0 ? '+' : '-'}${formatMoney(Math.abs(stats.gain), preferences)}`,
+          ],
+          amount: stats.value,
+          image: asset.image,
+          fallback: '📈',
+          tone: 'neutral',
+        })
+      })
+    rows.sort((a, b) => b.amount - a.amount)
+    openSpecialDrilldown({
+      title: 'สรุปการลงทุน',
+      description: `มูลค่าตามราคาล่าสุด • ${rows.length} สินทรัพย์`,
+      totalLabel: 'มูลค่าพอร์ต',
+      total: investmentValue,
+      rows,
+      emptyText: 'ยังไม่มีสินทรัพย์ในพอร์ต',
+    })
+  }
+
   const hero = (
     <div
       key="hero"
@@ -190,9 +226,19 @@ export function Dashboard() {
           <p className="mt-1 truncate text-3xl font-bold tracking-tight">
             {formatMoney(netWorth, preferences)}
           </p>
-          <p className="mt-1 text-xs text-white/70">
-            เงินสด {formatMoney(cash, preferences)} • ลงทุน {formatMoney(investmentValue, preferences)} • บัตร{' '}
-            {formatMoney(cardDebt, preferences)}
+          <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-white/70">
+            <span>เงินสด {formatMoney(cash, preferences)}</span>
+            <span>•</span>
+            <button
+              type="button"
+              onClick={openInvestmentSummary}
+              title="ดูสรุปการลงทุน"
+              className="font-medium text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
+            >
+              ลงทุน {formatMoney(investmentValue, preferences)}
+            </button>
+            <span>•</span>
+            <span>บัตร {formatMoney(cardDebt, preferences)}</span>
           </p>
         </div>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">

@@ -15,6 +15,7 @@ import { useData } from '@/lib/store'
 import { addMonths, formatDate, formatMoney, monthKey, monthLabel, parseISODate } from '@/lib/format'
 import { LIABILITY_TYPE_LABELS, type Liability } from '@/lib/types'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { SortableTh } from '@/components/common/SortableHeader'
 import { useTableSort } from '@/lib/tableSort'
 import { Button } from '@/components/ui/button'
@@ -42,6 +43,7 @@ export function LiabilityDetailDialog({
   onOpenTransaction,
 }: LiabilityDetailDialogProps) {
   const { accounts, preferences } = useData()
+  const { openSpecialDrilldown } = useSpecialDrilldown()
 
   const payments = useMemo(
     () =>
@@ -58,6 +60,39 @@ export function LiabilityDetailDialog({
   const totalPrincipalPaid = payments.reduce((sum, payment) => sum + payment.principal, 0)
   const totalInterestPaid = payments.reduce((sum, payment) => sum + payment.interest, 0)
   const totalPaid = totalPrincipalPaid + totalInterestPaid
+
+  const openFullPaymentHistory = () => {
+    if (!liability) return
+    const rows: SpecialDrilldownRow[] = payments.map((payment) => {
+      const account = accounts.find((item) => item.id === payment.accountId)
+      const grouped = payment.principal > 0 && payment.interest > 0
+      return {
+        id: payment.id,
+        date: payment.date,
+        title: `ชำระคืน: ${liability.name}`,
+        subtitle: `${account?.name ?? 'บัญชี'} → ${liability.name}`,
+        meta: [
+          `เงินต้น ${formatMoney(payment.principal, preferences)}`,
+          ...(payment.interest > 0 ? [`ดอกเบี้ย ${formatMoney(payment.interest, preferences)}`] : []),
+          ...(grouped ? ['2 รายการ'] : []),
+        ],
+        amount: payment.amount,
+        image: liability.image ?? account?.image,
+        fallback: '🏦',
+        tone: 'transfer',
+        transactionId: payment.id,
+      }
+    })
+    rows.sort((a, b) => b.date.localeCompare(a.date))
+    openSpecialDrilldown({
+      title: `ประวัติการชำระคืน: ${liability.name}`,
+      description: `${rows.length} รายการ`,
+      totalLabel: 'รวมชำระ',
+      total: totalPaid,
+      rows,
+      emptyText: 'ยังไม่มีประวัติการชำระคืน',
+    })
+  }
 
   const paidPercent =
     liability && liability.principal > 0
@@ -330,7 +365,18 @@ export function LiabilityDetailDialog({
 
         {/* History table */}
         <div>
-          <p className="mb-2 text-sm font-semibold text-ios-label-primary">ประวัติการชำระคืน</p>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="text-sm font-semibold text-ios-label-primary">ประวัติการชำระคืน</p>
+            {payments.length > 0 && (
+              <button
+                type="button"
+                onClick={openFullPaymentHistory}
+                className="text-xs font-medium text-ios-blue"
+              >
+                ดูทั้งหมด
+              </button>
+            )}
+          </div>
           <div className="ios-card min-w-0 max-h-72 overflow-auto">
             <table className="w-full min-w-[600px]">
               <thead className="sticky top-0 bg-ios-bg-secondary dark:bg-gray-900">
