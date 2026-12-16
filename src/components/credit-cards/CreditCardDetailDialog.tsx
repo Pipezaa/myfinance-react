@@ -416,6 +416,8 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
               </p>
               <FinancialCalendar
                 compact
+                showDueDates={false}
+                allowQuickAdd={false}
                 transactions={cardExpenses}
                 onDayClick={(key) => {
                   if (!card) return

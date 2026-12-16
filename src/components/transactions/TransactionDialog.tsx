@@ -44,6 +44,8 @@ interface TransactionDialogProps {
   initial?: Transaction | null
   defaultType?: TxType
   copyMode?: boolean
+  /** Prefill for the date field when adding a new entry (datetime-local). */
+  initialDate?: string
 }
 
 const TYPE_LABELS: Record<TxType, string> = {
@@ -90,7 +92,7 @@ async function compress(file: File, maxSize = 900): Promise<string> {
   })
 }
 
-export function TransactionDialog({ open, onOpenChange, initial, defaultType = 'expense', copyMode = false }: TransactionDialogProps) {
+export function TransactionDialog({ open, onOpenChange, initial, defaultType = 'expense', copyMode = false, initialDate }: TransactionDialogProps) {
   const data = useData()
   const {
     accounts,
@@ -205,7 +207,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setCategoryId('')
       setPayeeId('')
       setTagIds([])
-      setDate(nowValue())
+      setDate(initialDate || nowValue())
       setNote('')
       setImages([])
       setLatitude(undefined)
@@ -217,7 +219,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setSplitEnabled(false)
       setSplits([])
     }
-  }, [open, initial, defaultType, activeAccounts, copyMode])
+  }, [open, initial, defaultType, activeAccounts, copyMode, initialDate])
 
   const captureLocation = (notifySuccess = true) => {
     if (!('geolocation' in navigator)) {

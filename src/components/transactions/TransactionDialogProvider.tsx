@@ -3,7 +3,8 @@ import type { Transaction, TxType } from '@/lib/types'
 import { TransactionDialog } from './TransactionDialog'
 
 interface TxDialogContextValue {
-  openAdd: (type?: TxType) => void
+  /** `date` is an optional datetime-local value used to prefill the entry date. */
+  openAdd: (type?: TxType, date?: string) => void
   openEdit: (transaction: Transaction) => void
   openCopy: (transaction: Transaction) => void
 }
@@ -23,17 +24,20 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
   const [editing, setEditing] = useState<Transaction | null>(null)
   const [copyMode, setCopyMode] = useState(false)
   const [defaultType, setDefaultType] = useState<TxType>('expense')
+  const [initialDate, setInitialDate] = useState<string | undefined>(undefined)
 
-  const openAdd = useCallback((type: TxType = 'expense') => {
+  const openAdd = useCallback((type: TxType = 'expense', date?: string) => {
     setEditing(null)
     setCopyMode(false)
     setDefaultType(type)
+    setInitialDate(date)
     setOpen(true)
   }, [])
 
   const openEdit = useCallback((transaction: Transaction) => {
     setEditing(transaction)
     setCopyMode(false)
+    setInitialDate(undefined)
     setOpen(true)
   }, [])
 
@@ -56,6 +60,7 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
       installmentTotal: undefined,
     })
     setCopyMode(true)
+    setInitialDate(undefined)
     setDefaultType(transaction.type)
     setOpen(true)
   }, [])
@@ -73,10 +78,12 @@ export function TransactionDialogProvider({ children }: { children: ReactNode })
           if (!next) {
             setEditing(null)
             setCopyMode(false)
+            setInitialDate(undefined)
           }
         }}
         initial={editing}
         defaultType={defaultType}
+        initialDate={initialDate}
       />
     </TxDialogContext.Provider>
   )

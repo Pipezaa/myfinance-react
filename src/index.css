@@ -164,34 +164,36 @@
 }
 
 /* Global slim themed scrollbar (matches the original app style) */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border) transparent;
-  scroll-behavior: auto;
-}
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border) transparent;
+    scroll-behavior: auto;
+  }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 
-::-webkit-scrollbar-thumb {
-  background-color: var(--color-border);
-  border-radius: 20px;
-  border: 2px solid transparent;
-  background-clip: content-box;
-}
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-border);
+    border-radius: 20px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
 
-::-webkit-scrollbar-thumb:hover {
-  background-color: var(--color-primary);
-}
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-primary);
+  }
 
-::-webkit-scrollbar-corner {
-  background: transparent;
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
 }
 
 @layer utilities {
@@ -288,6 +290,20 @@
   transform-origin: bottom;
   animation: waterfall-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+@keyframes calendar-slide-next {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes calendar-slide-prev {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+.calendar-slide-next {
+  animation: calendar-slide-next 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.calendar-slide-prev {
+  animation: calendar-slide-prev 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 @keyframes toast-icon-pop {
   from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
   to { opacity: 1; transform: none; }
@@ -378,6 +394,8 @@
   .page-enter { animation: none; }
   .donut-enter,
   .waterfall-bar,
+  .calendar-slide-next,
+  .calendar-slide-prev,
   [data-sonner-toast][data-styled="true"] [data-icon] {
     animation: none;
   }
