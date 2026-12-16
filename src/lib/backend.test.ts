@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildMasterPayload, mergeDeltaTransactions } from './backend'
+import { buildMasterPayload, mapServerTransactions, mergeDeltaTransactions } from './backend'
 import type { Transaction } from './types'
 
 describe('buildMasterPayload', () => {
@@ -88,5 +88,41 @@ describe('mergeDeltaTransactions', () => {
 
     const merged = mergeDeltaTransactions(base, [], new Set(['deleted', 'row-b']))
     expect(merged).toHaveLength(0)
+  })
+})
+
+describe('mapServerTransactions timestamps', () => {
+  const row = (overrides: Record<string, unknown>) => ({
+    id: 'tx-1',
+    date: '2026-12-01T10:00',
+    type: 'expense',
+    amount: 100,
+    account_from: 'cash',
+    description: 'test',
+    is_paid: true,
+    ...overrides,
+  })
+
+  it('keeps the sheet timestamp as an ISO instant', () => {
+    const [tx] = mapServerTransactions([row({ timestamp: '2026-12-16T03:05:00.000Z' })])
+    expect(tx.recordedAt).toBe('2026-12-16T03:05:00.000Z')
+  })
+
+  it('uses the newest timestamp for a collapsed split group', () => {
+    const rows = [
+      row({ id: 'a', split_parent_id: 'split-1', category: 'food', amount: 40, timestamp: '2026-12-10T00:00:00.000Z' }),
+      row({ id: 'b', split_parent_id: 'split-1', category: 'travel', amount: 60, timestamp: '2026-12-15T00:00:00.000Z' }),
+    ]
+
+    const [tx] = mapServerTransactions(rows)
+    expect(tx.splits).toHaveLength(2)
+    expect(tx.recordedAt).toBe('2026-12-15T00:00:00.000Z')
+  })
+
+  it('ignores missing or invalid timestamps', () => {
+    const [missing] = mapServerTransactions([row({ timestamp: '' })])
+    const [invalid] = mapServerTransactions([row({ timestamp: 'not-a-date' })])
+    expect(missing.recordedAt).toBeUndefined()
+    expect(invalid.recordedAt).toBeUndefined()
   })
 })

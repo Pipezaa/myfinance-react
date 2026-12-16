@@ -109,6 +109,8 @@ export interface Transaction {
   /** All attachment URLs / data URLs */
   images?: string[]
   isPaid: boolean
+  /** When the row was written to the sheet (server `timestamp` column). */
+  recordedAt?: string
   installmentParentId?: string
   installmentNo?: number
   installmentTotal?: number

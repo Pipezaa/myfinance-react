@@ -33,6 +33,8 @@ import {
 const STORAGE_KEY = 'myfin.react.state.v7'
 const PREFS_KEY = 'myfin.react.prefs.v1'
 const LIVE_CACHE_KEY = 'myfin:live-state:v4'
+/** One-time full sync so cached transactions gain the server `timestamp` field. */
+const RECORDED_AT_SYNC_KEY = 'myfin:recorded-at-sync'
 
 export function uid(prefix = 'id'): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -598,7 +600,24 @@ export function DataProvider({
       }
       if (cancelled) return
       // Background refresh: delta-sync when a cache exists; full sync on first run.
-      await refreshFromServer(hadCache, { freshAssets: !hadCache, fullSync: !hadCache })
+      // One-time migration: cached rows were saved before `recordedAt` existed.
+      let needsRecordedAtSync = false
+      try {
+        needsRecordedAtSync = localStorage.getItem(RECORDED_AT_SYNC_KEY) !== '1'
+      } catch {
+        /* ignore */
+      }
+      const refreshed = await refreshFromServer(hadCache, {
+        freshAssets: !hadCache,
+        fullSync: !hadCache || needsRecordedAtSync,
+      })
+      if (refreshed && needsRecordedAtSync) {
+        try {
+          localStorage.setItem(RECORDED_AT_SYNC_KEY, '1')
+        } catch {
+          /* ignore */
+        }
+      }
     }
     void boot()
     return () => {
@@ -722,6 +741,7 @@ export function DataProvider({
   const addTransaction = useCallback((input: TransactionInput) => {
     const { installmentMonths, updateAllInstallments: _ignore, ...payload } = input
     const created: Transaction[] = []
+    const recordedAt = new Date().toISOString()
 
     if (payload.type === 'expense' && installmentMonths && installmentMonths > 1) {
       const parentId = uid('inst')
@@ -740,10 +760,11 @@ export function DataProvider({
           installmentParentId: parentId,
           installmentNo: index + 1,
           installmentTotal: installmentMonths,
+          recordedAt,
         })
       }
     } else {
-      created.push({ ...payload, id: uid('tx') })
+      created.push({ ...payload, id: uid('tx'), recordedAt })
     }
 
     setState((prev) => ({ ...prev, transactions: [...created, ...prev.transactions] }))
@@ -768,6 +789,7 @@ export function DataProvider({
       if (updateAllInstallments && target.installmentParentId) {
         const siblings = prev.transactions.filter((tx) => tx.installmentParentId === target.installmentParentId)
         const total = target.installmentTotal ?? siblings.length
+        const editedAt = new Date().toISOString()
         return {
           ...prev,
           transactions: prev.transactions.map((tx) => {
@@ -779,6 +801,7 @@ export function DataProvider({
               payeeId: patch.payeeId,
               tagIds: patch.tagIds,
               note: `${patch.note.replace(/\s*\(\d+\/\d+\)$/, '')} (${tx.installmentNo}/${total})`,
+              recordedAt: editedAt,
             }
           }),
         }
@@ -786,7 +809,9 @@ export function DataProvider({
 
       return {
         ...prev,
-        transactions: prev.transactions.map((tx) => (tx.id === id ? { ...tx, ...patch } : tx)),
+        transactions: prev.transactions.map((tx) =>
+          tx.id === id ? { ...tx, ...patch, recordedAt: new Date().toISOString() } : tx
+        ),
       }
     })
     toast.success('อัปเดตรายการแล้ว')
@@ -1301,6 +1326,7 @@ export function DataProvider({
       }
 
       const created: Transaction[] = []
+      const recordedAt = new Date().toISOString()
       if (principalTxId) {
         created.push({
           id: principalTxId,
@@ -1315,6 +1341,7 @@ export function DataProvider({
           isPaid: true,
           image: input.images?.[0],
           images: input.images && input.images.length > 0 ? input.images : undefined,
+          recordedAt,
         })
       }
       if (interestTxId) {
@@ -1331,6 +1358,7 @@ export function DataProvider({
           isPaid: true,
           image: input.images?.[0],
           images: input.images && input.images.length > 0 ? input.images : undefined,
+          recordedAt,
         })
       }
 

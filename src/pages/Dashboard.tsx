@@ -20,6 +20,7 @@ import {
   customDateRange,
   dailyTotals,
   filterTransactions,
+  latestRecordedTransactions,
   monthlyTotals,
   periodRange,
   rangeFromKey,
@@ -167,19 +168,11 @@ export function Dashboard() {
     return monthlyTotals(transactions, period === 'year' ? 12 : 6)
   }, [transactions, period, range])
 
-  const recent = useMemo(() => {
-    // Only show transactions up to the end of today (hide future installment rows)
-    const endOfToday = new Date()
-    endOfToday.setHours(23, 59, 59, 999)
-    const cutoff = endOfToday.getTime()
-    return transactions
-      .filter((tx) => {
-        const time = new Date(tx.date).getTime()
-        return Number.isNaN(time) || time <= cutoff
-      })
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 6)
-  }, [transactions])
+  const recent = useMemo(
+    // Order by when the row was saved on the server, not by the transaction date.
+    () => latestRecordedTransactions(transactions, 6),
+    [transactions]
+  )
 
   const cards = accounts.filter((account) => account.type === 'credit' && account.status === 'Active')
 
@@ -633,7 +626,10 @@ export function Dashboard() {
   const recentWidget = (
     <div key="recent" className="ios-card overflow-hidden">
       <div className="flex items-center justify-between border-b border-ios-gray-5 p-4 dark:border-gray-800">
-        <h2 className="text-sm font-semibold text-ios-label-primary">รายการล่าสุด</h2>
+        <div>
+          <h2 className="text-sm font-semibold text-ios-label-primary">รายการล่าสุด</h2>
+          <p className="text-[10px] text-ios-label-tertiary">เรียงตามเวลาที่บันทึก</p>
+        </div>
         <button
           type="button"
           onClick={() => navigate('/transactions')}
@@ -661,6 +657,11 @@ export function Dashboard() {
                 <button
                   type="button"
                   onClick={() => openTx(tx)}
+                  title={
+                    tx.recordedAt
+                      ? `บันทึกเมื่อ ${new Date(tx.recordedAt).toLocaleString('th-TH')}`
+                      : undefined
+                  }
                   className="flex w-full items-center gap-3 p-3.5 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
                 >
                   <CategoryAvatar category={category} size="md" type={tx.type} />

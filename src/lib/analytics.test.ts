@@ -5,6 +5,7 @@ import {
   categoryBreakdown,
   creditCardSummary,
   filterTransactions,
+  latestRecordedTransactions,
 } from './analytics'
 import type { Account, AppState, Budget, Category, InvestmentTx, Transaction } from './types'
 
@@ -516,3 +517,67 @@ describe('cashFlowStatement', () => {
   })
 })
 
+
+describe('latestRecordedTransactions', () => {
+  const now = new Date('2026-12-16T12:00:00')
+
+  it('orders by the server timestamp instead of the transaction date', () => {
+    const rows = [
+      makeTx({
+        id: 'old-recorded',
+        date: '2026-12-15T09:00',
+        type: 'expense',
+        accountId: 'cash',
+        amount: 100,
+        recordedAt: '2026-12-10T09:00:00.000Z',
+      }),
+      makeTx({
+        id: 'new-recorded',
+        date: '2026-11-01T09:00',
+        type: 'expense',
+        accountId: 'cash',
+        amount: 200,
+        recordedAt: '2026-12-16T09:00:00.000Z',
+      }),
+    ]
+
+    const recent = latestRecordedTransactions(rows, 6, now)
+    expect(recent.map((tx) => tx.id)).toEqual(['new-recorded', 'old-recorded'])
+  })
+
+  it('falls back to the transaction date when no timestamp exists', () => {
+    const rows = [
+      makeTx({ id: 'dec-10', date: '2026-12-10T09:00', type: 'expense', accountId: 'cash', amount: 1 }),
+      makeTx({
+        id: 'dec-12-recorded',
+        date: '2026-12-01T09:00',
+        type: 'expense',
+        accountId: 'cash',
+        amount: 2,
+        recordedAt: '2026-12-12T09:00:00.000Z',
+      }),
+      makeTx({ id: 'dec-11', date: '2026-12-11T09:00', type: 'expense', accountId: 'cash', amount: 3 }),
+    ]
+
+    const recent = latestRecordedTransactions(rows, 6, now)
+    expect(recent.map((tx) => tx.id)).toEqual(['dec-12-recorded', 'dec-11', 'dec-10'])
+  })
+
+  it('hides future-dated rows and respects the limit', () => {
+    const rows = [
+      makeTx({ id: 'past', date: '2026-12-01T09:00', type: 'expense', accountId: 'cash', amount: 1 }),
+      makeTx({ id: 'today', date: '2026-12-16T09:00', type: 'expense', accountId: 'cash', amount: 2 }),
+      makeTx({
+        id: 'future',
+        date: '2027-01-01T09:00',
+        type: 'expense',
+        accountId: 'cash',
+        amount: 3,
+        recordedAt: '2026-12-16T10:00:00.000Z',
+      }),
+    ]
+
+    expect(latestRecordedTransactions(rows, 6, now).map((tx) => tx.id)).toEqual(['today', 'past'])
+    expect(latestRecordedTransactions(rows, 1, now).map((tx) => tx.id)).toEqual(['today'])
+  })
+})

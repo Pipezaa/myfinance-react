@@ -101,6 +101,13 @@ export function formatTime(iso: string): string {
   return iso.slice(11, 16)
 }
 
+/** Time the row was actually saved (server `timestamp`), falling back to the transaction date. */
+export function recordedTime(tx: { date: string; recordedAt?: string }): number {
+  const raw = tx.recordedAt || tx.date
+  const time = new Date(raw).getTime()
+  return Number.isNaN(time) ? 0 : time
+}
+
 export function monthKey(iso: string): string {
   return iso.slice(0, 7)
 }

@@ -82,6 +82,13 @@ function normalizeDateTime(value: unknown): string {
   return bangkokDateTime(date)
 }
 
+/** Normalize the sheet `timestamp` column into an ISO instant for sorting. */
+function normalizeTimestamp(value: unknown): string | undefined {
+  if (value === undefined || value === null || value === '') return undefined
+  const date = value instanceof Date ? value : new Date(String(value))
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString()
+}
+
 function normalizeDateOnly(value: unknown): string {
   if (!value) return ''
   if (value instanceof Date) {
@@ -205,7 +212,7 @@ function mapLiabilityType(value: unknown): LiabilityType {
 /* server -> app state                                                        */
 /* -------------------------------------------------------------------------- */
 
-type RawRecord = Record<string, unknown>
+export type RawRecord = Record<string, unknown>
 
 export function mapServerState(data: RawRecord, preferences: Preferences): AppState {
   const rawAccounts = (data.accounts as RawRecord[]) ?? []
@@ -514,7 +521,7 @@ function deriveLiabilityPaymentsFromTransactions(
   return result
 }
 
-function mapServerTransactions(rows: RawRecord[]): Transaction[] {
+export function mapServerTransactions(rows: RawRecord[]): Transaction[] {
   const bySplitParent = new Map<string, RawRecord[]>()
   rows.forEach((row) => {
     const parent = row.split_parent_id ? String(row.split_parent_id) : ''
@@ -547,6 +554,12 @@ function mapServerTransactions(rows: RawRecord[]): Transaction[] {
       const paidParent = items.find((item) => item.payment_tx_id)?.payment_tx_id
       const splitLatitude = parseCoordinate(first.latitude)
       const splitLongitude = parseCoordinate(first.longitude)
+      // Use the newest timestamp in the group: editing any split row rewrites it.
+      const recordedAt = items
+        .map((item) => normalizeTimestamp(item.timestamp))
+        .filter((value): value is string => Boolean(value))
+        .sort()
+        .pop()
       result.push({
         id: String(first.id ?? splitParent),
         serverRowIds: items.map((item) => String(item.id ?? '')),
@@ -565,6 +578,7 @@ function mapServerTransactions(rows: RawRecord[]): Transaction[] {
         splitParentId: splitParent,
         latitude: splitLatitude,
         longitude: splitLongitude,
+        recordedAt,
       })
       return
     }
@@ -599,6 +613,7 @@ function mapServerTransactions(rows: RawRecord[]): Transaction[] {
       paymentTxId: row.payment_tx_id ? String(row.payment_tx_id) : undefined,
       latitude: parseCoordinate(row.latitude),
       longitude: parseCoordinate(row.longitude),
+      recordedAt: normalizeTimestamp(row.timestamp),
     })
   })
 

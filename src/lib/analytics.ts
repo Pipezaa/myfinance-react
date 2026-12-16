@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, currentMonthKey, parseISODate, toISODate } from './format'
+import { addDays, addMonths, addYears, currentMonthKey, parseISODate, recordedTime, toISODate } from './format'
 import type {
   Account,
   AppState,
@@ -104,6 +104,29 @@ export function filterTransactions(
     if (needle && !`${tx.note}`.toLowerCase().includes(needle)) return false
     return true
   })
+}
+
+/**
+ * Transactions ordered by when they were *recorded* (server `timestamp` column),
+ * hiding rows dated in the future (e.g. upcoming installment rows).
+ * Falls back to the transaction date for demo/legacy rows without a timestamp.
+ */
+export function latestRecordedTransactions(
+  transactions: Transaction[],
+  limit = 6,
+  now = new Date()
+): Transaction[] {
+  const cutoff = new Date(now)
+  cutoff.setHours(23, 59, 59, 999)
+  const cutoffTime = cutoff.getTime()
+
+  return transactions
+    .filter((tx) => {
+      const time = new Date(tx.date).getTime()
+      return Number.isNaN(time) || time <= cutoffTime
+    })
+    .sort((a, b) => recordedTime(b) - recordedTime(a) || b.date.localeCompare(a.date))
+    .slice(0, limit)
 }
 
 export function sumTransactions(transactions: Transaction[], type: 'income' | 'expense'): number {

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from '@/lib/nav'
 import { VISUAL_THEMES, visualThemeBackground } from '@/lib/themes'
 import { useData } from '@/lib/store'
-import { budgetStatuses, creditCardSummary, creditUsed } from '@/lib/analytics'
+import { budgetStatuses, creditCardSummary, creditUsed, latestRecordedTransactions } from '@/lib/analytics'
 import { categoryLabelForTx } from '@/lib/types'
 import { useTheme } from '@/providers/ThemeProvider'
 import { useAuth } from '@/providers/AuthProvider'
@@ -150,7 +150,7 @@ export function Header({ onMenuClick }: HeaderProps) {
 
   const unreadAlerts = alerts.filter((alert) => !dismissed.has(alert.id))
   const unread = unreadAlerts.length
-  const recent = transactions.slice(0, 3)
+  const recent = useMemo(() => latestRecordedTransactions(transactions, 3), [transactions])
 
   const markAllRead = () => {
     setDismissed(new Set(alerts.map((alert) => alert.id)))
