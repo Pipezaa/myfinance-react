@@ -296,6 +296,8 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
 
   const splitTotal = splits.reduce((sum, split) => sum + (Number(split.amount) || 0), 0)
   const numericAmount = Number(amount) || 0
+  const splitRemaining = numericAmount - splitTotal
+  const splitBalanced = Math.abs(splitRemaining) <= 0.01
 
   const budgetInfo = useMemo(() => {
     if (!categoryId || type !== 'expense') return null
@@ -683,14 +685,36 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                         <Plus className="h-3.5 w-3.5" />
                         เพิ่มหมวด
                       </button>
-                      <span
-                        className={cn(
-                          'text-xs font-medium',
-                          Math.abs(splitTotal - numericAmount) > 0.01 ? 'text-ios-red' : 'text-ios-green'
-                        )}
-                      >
-                        รวม {formatMoney(splitTotal, preferences)} / {formatMoney(numericAmount, preferences)}
-                      </span>
+                      <div className="text-right">
+                        <span
+                          className={cn(
+                            'text-xs font-medium',
+                            splitBalanced && numericAmount > 0 ? 'text-ios-green' : 'text-ios-red'
+                          )}
+                        >
+                          รวม {formatMoney(splitTotal, preferences)} / {formatMoney(numericAmount, preferences)}
+                        </span>
+                        <span
+                          className={cn(
+                            'mt-0.5 block text-[11px] font-medium',
+                            numericAmount <= 0
+                              ? 'text-ios-label-tertiary'
+                              : splitBalanced
+                                ? 'text-ios-green'
+                                : splitRemaining > 0
+                                  ? 'text-ios-orange'
+                                  : 'text-ios-red'
+                          )}
+                        >
+                          {numericAmount <= 0
+                            ? 'กรอกจำนวนเงินรวมก่อน'
+                            : splitBalanced
+                              ? 'ครบพอดี'
+                              : splitRemaining > 0
+                                ? `ยังต้องกรอกอีก ${formatMoney(splitRemaining, preferences)}`
+                                : `เกินไป ${formatMoney(-splitRemaining, preferences)}`}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 )}
