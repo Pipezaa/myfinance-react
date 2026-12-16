@@ -176,9 +176,11 @@ function SpecialDrilldownDialog({
                           <span className="truncate text-sm font-medium text-ios-label-primary">
                             {row.title}
                           </span>
-                          <span className="shrink-0 text-[10px] text-ios-label-tertiary">
-                            {formatDate(row.date, preferences)}
-                          </span>
+                          {row.date && (
+                            <span className="shrink-0 text-[10px] text-ios-label-tertiary">
+                              {formatDate(row.date, preferences)}
+                            </span>
+                          )}
                         </span>
                         {row.subtitle && (
                           <span className="block truncate text-[11px] text-ios-label-tertiary">

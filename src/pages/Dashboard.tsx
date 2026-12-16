@@ -30,7 +30,7 @@ import {
 } from '@/lib/analytics'
 import { formatMoney, currentMonthKey, formatPrice, toISODate, todayISO } from '@/lib/format'
 import type { Transaction } from '@/lib/types'
-import { categoryLabelForTx, primaryCategoryForTx } from '@/lib/types'
+import { categoryLabelForTx, primaryCategoryForTx, ACCOUNT_TYPE_LABELS } from '@/lib/types'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
 import { TrendChart, type TrendPoint } from '@/components/charts/TrendChart'
@@ -221,8 +221,35 @@ export function Dashboard() {
     })
   }
 
-  const openCardDebtSummary = () => {
+  const openCashSummary = () => {
     const rows: SpecialDrilldownRow[] = accounts
+      .filter((account) => account.type !== 'credit' && account.type !== 'investment')
+      .map((account) => ({
+        id: account.id,
+        date: '',
+        title: account.name,
+        subtitle: [ACCOUNT_TYPE_LABELS[account.type], account.status === 'Inactive' ? 'ปิดใช้งาน' : undefined]
+          .filter(Boolean)
+          .join(' • '),
+        amount: accountBalance(data, account.id),
+        image: account.image,
+        fallback: account.type === 'cash' ? '💵' : account.type === 'savings' ? '🐷' : '🏦',
+        tone: 'neutral' as SpecialDrilldownRow['tone'],
+      }))
+      .sort((a, b) => b.amount - a.amount)
+
+    openSpecialDrilldown({
+      title: 'สรุปเงินสดและบัญชี',
+      description: `${rows.length} บัญชี • ยอดคงเหลือรวม`,
+      totalLabel: 'เงินสดรวม',
+      total: cash,
+      totalTone: 'neutral',
+      rows,
+      emptyText: 'ยังไม่มีบัญชีเงินสด',
+    })
+  }
+
+  const openCardDebtSummary = () => {    const rows: SpecialDrilldownRow[] = accounts
       .filter((account) => account.type === 'credit')
       .map((card) => {
         const used = creditUsed(data, card.id)
@@ -272,7 +299,15 @@ export function Dashboard() {
             <CountUp value={netWorth} format={(next) => formatMoney(next, preferences)} />
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-white/70">
-            <span>เงินสด {formatMoney(cash, preferences)}</span>
+            <button
+              type="button"
+              onClick={openCashSummary}
+              title="ดูสรุปเงินสดและบัญชี"
+              className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
+            >
+              เงินสด {formatMoney(cash, preferences)}
+              <ChevronRight className="h-3 w-3" />
+            </button>
             <button
               type="button"
               onClick={openInvestmentSummary}
