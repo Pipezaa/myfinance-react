@@ -513,41 +513,63 @@ export function DataProvider({
     }
   })
 
-  const refreshFromServer = useCallback(async (silent = false, freshAssets = false): Promise<AppState | null> => {
-    if (!silent) setBackendStatus('loading')
-    try {
-      const previousAssetValues =
-        !freshAssets && stateRef.current.assetValues.length > 0
-          ? stateRef.current.assetValues
-          : undefined
-      const mapped = await fetchState(loadStoredPrefs(), previousAssetValues)
-      stateRef.current = mapped
-      setState(mapped)
-      setBackendStatus('ready')
-      setBackendError('')
-      setSyncError('')
-      const syncedAt = Date.now()
-      setLastSyncedAt(syncedAt)
+  const refreshFromServer = useCallback(
+    async (
+      silent = false,
+      options: { fullSync?: boolean; freshAssets?: boolean; optimisticIds?: string[] } = {}
+    ): Promise<AppState | null> => {
+      const { fullSync = false, freshAssets = false, optimisticIds } = options
+      if (!silent) setBackendStatus('loading')
       try {
-        localStorage.setItem('myfin:last-sync', String(syncedAt))
-      } catch {
-        /* best effort */
+        let lastSyncTime: string | null = null
+        try {
+          const raw = localStorage.getItem('myfin:last-sync')
+          const value = raw ? Number(raw) : NaN
+          if (Number.isFinite(value)) {
+            // 2-minute safety margin: duplicate rows are merged by id, missed rows are not.
+            lastSyncTime = new Date(value - 120_000).toISOString()
+          }
+        } catch {
+          /* ignore */
+        }
+        const previous = stateRef.current
+        const mapped = await fetchState(loadStoredPrefs(), {
+          previous,
+          lastSyncTime,
+          fullSync: fullSync || !lastSyncTime,
+          optimisticIds,
+          previousAssetValues:
+            !freshAssets && previous.assetValues.length > 0 ? previous.assetValues : undefined,
+        })
+        stateRef.current = mapped
+        setState(mapped)
+        setBackendStatus('ready')
+        setBackendError('')
+        setSyncError('')
+        const syncedAt = Date.now()
+        setLastSyncedAt(syncedAt)
+        try {
+          localStorage.setItem('myfin:last-sync', String(syncedAt))
+        } catch {
+          /* best effort */
+        }
+        void idbSet(LIVE_CACHE_KEY, mapped)
+        return mapped
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err)
+        const hasCachedData =
+          stateRef.current.accounts.length > 0 ||
+          stateRef.current.categories.length > 0 ||
+          stateRef.current.transactions.length > 0
+        if (!silent || !hasCachedData) {
+          setBackendStatus('error')
+          setBackendError(message)
+        }
+        return null
       }
-      void idbSet(LIVE_CACHE_KEY, mapped)
-      return mapped
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err)
-      const hasCachedData =
-        stateRef.current.accounts.length > 0 ||
-        stateRef.current.categories.length > 0 ||
-        stateRef.current.transactions.length > 0
-      if (!silent || !hasCachedData) {
-        setBackendStatus('error')
-        setBackendError(message)
-      }
-      return null
-    }
-  }, [])
+    },
+    []
+  )
 
   useEffect(() => {
     if (!live) return
@@ -575,8 +597,8 @@ export function DataProvider({
         /* ignore cache errors */
       }
       if (cancelled) return
-      // Background refresh: fetch fresh asset histories on boot; reuse cached history after writes
-      await refreshFromServer(hadCache, true)
+      // Background refresh: delta-sync when a cache exists; full sync on first run.
+      await refreshFromServer(hadCache, { freshAssets: !hadCache, fullSync: !hadCache })
     }
     void boot()
     return () => {
@@ -585,7 +607,10 @@ export function DataProvider({
   }, [live, refreshFromServer])
 
   const runBackend = useCallback(
-    async (fn: () => Promise<{ success?: boolean; message?: string } | void>) => {
+    async (
+      fn: () => Promise<{ success?: boolean; message?: string } | void>,
+      options: { fullSync?: boolean; optimisticIds?: string[] } = {}
+    ) => {
       if (!live) return
       pendingWritesRef.current += 1
       setPendingWrites(pendingWritesRef.current)
@@ -606,7 +631,10 @@ export function DataProvider({
         // Always re-read the server state: on success this picks up new ids/fields,
         // on failure it reverts the optimistic local change instead of leaving phantom data.
         if (failedMessage) setSyncError(failedMessage)
-        const refreshed = await refreshFromServer(true, false)
+        const refreshed = await refreshFromServer(true, {
+          fullSync: options.fullSync ?? false,
+          optimisticIds: options.optimisticIds,
+        })
         if (!refreshed) {
           setSyncError((previous) => previous || 'อัปเดตข้อมูลล่าสุดไม่สำเร็จ')
         }
@@ -659,7 +687,7 @@ export function DataProvider({
       toast.error('ยังออฟไลน์อยู่', { description: 'เชื่อมต่ออินเทอร์เน็ตก่อนลองซิงค์อีกครั้ง' })
       return
     }
-    void refreshFromServer()
+    void refreshFromServer(true, { fullSync: true })
   }, [live, refreshFromServer])
 
   const syncState = useMemo<SyncState>(() => {
@@ -693,39 +721,41 @@ export function DataProvider({
 
   const addTransaction = useCallback((input: TransactionInput) => {
     const { installmentMonths, updateAllInstallments: _ignore, ...payload } = input
-    setState((prev) => {
-      if (payload.type === 'expense' && installmentMonths && installmentMonths > 1) {
-        const parentId = uid('inst')
-        const per = Math.round((payload.amount / installmentMonths) * 100) / 100
-        const created: Transaction[] = []
-        for (let index = 0; index < installmentMonths; index += 1) {
-          const date = new Date(payload.date)
-          const next = new Date(date.getFullYear(), date.getMonth() + index, date.getDate(), date.getHours(), date.getMinutes())
-          const isLast = index === installmentMonths - 1
-          created.push({
-            ...payload,
-            id: uid('tx'),
-            date: datetime(next, next.getHours(), next.getMinutes()),
-            amount: isLast ? Math.round((payload.amount - per * (installmentMonths - 1)) * 100) / 100 : per,
-            note: `${payload.note || 'ผ่อนชำระ'} (${index + 1}/${installmentMonths})`,
-            isPaid: index === 0 ? payload.isPaid : false,
-            installmentParentId: parentId,
-            installmentNo: index + 1,
-            installmentTotal: installmentMonths,
-          })
-        }
-        return { ...prev, transactions: [...created, ...prev.transactions] }
+    const created: Transaction[] = []
+
+    if (payload.type === 'expense' && installmentMonths && installmentMonths > 1) {
+      const parentId = uid('inst')
+      const per = Math.round((payload.amount / installmentMonths) * 100) / 100
+      for (let index = 0; index < installmentMonths; index += 1) {
+        const date = new Date(payload.date)
+        const next = new Date(date.getFullYear(), date.getMonth() + index, date.getDate(), date.getHours(), date.getMinutes())
+        const isLast = index === installmentMonths - 1
+        created.push({
+          ...payload,
+          id: uid('tx'),
+          date: datetime(next, next.getHours(), next.getMinutes()),
+          amount: isLast ? Math.round((payload.amount - per * (installmentMonths - 1)) * 100) / 100 : per,
+          note: `${payload.note || 'ผ่อนชำระ'} (${index + 1}/${installmentMonths})`,
+          isPaid: index === 0 ? payload.isPaid : false,
+          installmentParentId: parentId,
+          installmentNo: index + 1,
+          installmentTotal: installmentMonths,
+        })
       }
-      return {
-        ...prev,
-        transactions: [{ ...payload, id: uid('tx') }, ...prev.transactions],
-      }
-    })
+    } else {
+      created.push({ ...payload, id: uid('tx') })
+    }
+
+    setState((prev) => ({ ...prev, transactions: [...created, ...prev.transactions] }))
     toast.success(
       installmentMonths && installmentMonths > 1 ? `แบ่งชำระ ${installmentMonths} งวดแล้ว` : 'บันทึกรายการแล้ว',
       { description: payload.note || undefined }
     )
-    if (live) void runBackend(() => backend.submitTransaction(input))
+    if (live) {
+      void runBackend(() => backend.submitTransaction(input), {
+        optimisticIds: created.map((tx) => tx.id),
+      })
+    }
   }, [live, runBackend])
 
   const updateTransaction = useCallback((id: string, input: TransactionInput) => {
@@ -760,7 +790,10 @@ export function DataProvider({
       }
     })
     toast.success('อัปเดตรายการแล้ว')
-    if (live && existing) void runBackend(() => backend.submitTransaction(input, existing))
+    if (live && existing) {
+      const splitConversion = Boolean(input.splits?.length || existing.splits?.length)
+      void runBackend(() => backend.submitTransaction(input, existing), { fullSync: splitConversion })
+    }
   }, [live, runBackend])
 
   const deleteTransaction = useCallback((id: string) => {
@@ -1197,6 +1230,7 @@ export function DataProvider({
       tx.serverRowIds && tx.serverRowIds.length > 0 ? tx.serverRowIds : [tx.id]
     )
     const payTotal = selectedBefore.reduce((sum, tx) => sum + tx.amount, 0)
+    const paymentTxId = uid('tx')
     setState((prev) => {
       const card = prev.accounts.find((item) => item.id === cardAccountId)
       const selected = prev.transactions.filter((tx) => transactionIds.includes(tx.id))
@@ -1204,7 +1238,6 @@ export function DataProvider({
 
       const total = selected.reduce((sum, tx) => sum + tx.amount, 0)
       const payDate = date || datetime(new Date(), 12)
-      const paymentTxId = uid('tx')
 
       return {
         ...prev,
@@ -1229,8 +1262,9 @@ export function DataProvider({
     })
     toast.success('บันทึกการชำระบัตรแล้ว', { description: `${transactionIds.length} รายการ` })
     if (live) {
-      void runBackend(() =>
-        backend.payCreditCard(cardAccountId, fromAccountId, payTotal, sheetRowIds, date, images)
+      void runBackend(
+        () => backend.payCreditCard(cardAccountId, fromAccountId, payTotal, sheetRowIds, date, images),
+        { optimisticIds: [paymentTxId] }
       )
     }
   }, [live, runBackend])
@@ -1240,19 +1274,23 @@ export function DataProvider({
     accountId: string,
     input: { principal: number; interest: number; date?: string; payeeId?: string; note?: string; images?: string[] }
   ) => {
+    const liabilityBefore = stateRef.current.liabilities.find((item) => item.id === liabilityId)
+    const principal = liabilityBefore
+      ? Math.max(0, Math.min(input.principal || 0, liabilityBefore.remaining))
+      : 0
+    const interest = Math.max(0, input.interest || 0)
+    const total = principal + interest
+    if (!liabilityBefore || total <= 0) return
+
+    const date = input.date || datetime(new Date(), 12)
+    const splitParentId = uid('split')
+    const principalTxId = principal > 0 ? uid('tx') : null
+    const interestTxId = interest > 0 ? uid('tx') : null
+
     setState((prev) => {
       const liability = prev.liabilities.find((item) => item.id === liabilityId)
       if (!liability) return prev
 
-      const principal = Math.max(0, Math.min(input.principal || 0, liability.remaining))
-      const interest = Math.max(0, input.interest || 0)
-      const total = principal + interest
-      if (total <= 0) return prev
-
-      const date = input.date || datetime(new Date(), 12)
-      const splitParentId = uid('split')
-      const principalTxId = principal > 0 ? uid('tx') : null
-      const interestTxId = interest > 0 ? uid('tx') : null
       const payment = {
         id: principalTxId ?? interestTxId ?? uid('liapay'),
         date,
@@ -1313,18 +1351,20 @@ export function DataProvider({
       const hasInterestCategory = stateRef.current.categories.some(
         (category) => category.name === 'ดอกเบี้ยจ่าย' && category.type === 'expense'
       )
-      void runBackend(() =>
-        backend.payLiability(
-          liabilityId,
-          accountId,
-          {
-            principal: input.principal,
-            interest: input.interest,
-            date: input.date,
-            payeeId: input.payeeId,
-          },
-          hasInterestCategory
-        )
+      void runBackend(
+        () =>
+          backend.payLiability(
+            liabilityId,
+            accountId,
+            {
+              principal: input.principal,
+              interest: input.interest,
+              date: input.date,
+              payeeId: input.payeeId,
+            },
+            hasInterestCategory
+          ),
+        { optimisticIds: [principalTxId, interestTxId].filter((id): id is string => Boolean(id)) }
       )
     }
   }, [live, runBackend])
@@ -1368,7 +1408,7 @@ export function DataProvider({
 
   const resetData = useCallback(() => {
     if (live) {
-      void refreshFromServer(true)
+      void refreshFromServer(true, { fullSync: true })
       toast.success('โหลดข้อมูลจากเซิร์ฟเวอร์ใหม่แล้ว')
       return
     }
@@ -1479,7 +1519,7 @@ export function DataProvider({
         <p className="max-w-sm text-sm text-ios-label-secondary">{backendError}</p>
         <button
           type="button"
-          onClick={() => void refreshFromServer()}
+          onClick={() => void refreshFromServer(false, { fullSync: true })}
           className="rounded-full bg-ios-blue px-5 py-2 text-sm font-semibold text-white"
         >
           ลองอีกครั้ง

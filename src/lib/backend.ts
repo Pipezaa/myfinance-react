@@ -540,23 +540,85 @@ function mapServerTransactions(rows: RawRecord[]): Transaction[] {
   return result.sort((a, b) => b.date.localeCompare(a.date))
 }
 
+export interface FetchStateOptions {
+  /** Cached state used as the base when doing a delta sync. */
+  previous?: AppState
+  /** Timestamp (ISO) used by the server to return only changed transactions. */
+  lastSyncTime?: string | null
+  /** Force a complete transaction download (used after creating new rows). */
+  fullSync?: boolean
+  /** Reuse cached asset price history instead of fetching every asset. */
+  previousAssetValues?: AssetValue[]
+  /** Locally-created ids that are replaced by the server rows in this sync. */
+  optimisticIds?: string[]
+}
+
+export function mergeDeltaTransactions(
+  base: Transaction[],
+  delta: Transaction[],
+  deletedIds: Set<string>
+): Transaction[] {
+  const byId = new Map<string, Transaction>()
+
+  base.forEach((tx) => {
+    if (deletedIds.has(tx.id)) return
+    if (tx.serverRowIds?.some((rowId) => deletedIds.has(rowId))) return
+    byId.set(tx.id, tx)
+  })
+
+  delta.forEach((tx) => {
+    // A split group can be rebuilt with a new first-row id; drop the old group.
+    if (tx.splitParentId) {
+      for (const [id, existing] of byId) {
+        if (existing.splitParentId === tx.splitParentId && id !== tx.id) byId.delete(id)
+      }
+    }
+    byId.set(tx.id, tx)
+  })
+
+  return [...byId.values()].sort((a, b) => b.date.localeCompare(a.date))
+}
+
 export async function fetchState(
   preferences: Preferences,
-  previousAssetValues?: AssetValue[]
+  options: FetchStateOptions = {}
 ): Promise<AppState> {
-  const res = await rpc('getInitialData', [{ fullSync: true }], 6)
+  const useDelta = Boolean(options.previous && options.lastSyncTime && !options.fullSync)
+  const args = useDelta ? { lastSyncTime: options.lastSyncTime } : { fullSync: true }
+
+  let res: ApiResponse
+  try {
+    res = await rpc('getInitialData', [args], 6)
+  } catch (err) {
+    if (!useDelta) throw err
+    // A failed delta sync must never leave the app without data: retry a full sync.
+    res = await rpc('getInitialData', [{ fullSync: true }], 6)
+  }
   if (!res || res.success === false || !res.data) {
     throw new Error(res?.message || 'โหลดข้อมูลจากเซิร์ฟเวอร์ไม่สำเร็จ')
   }
+
   const raw = res.data as RawRecord
-  const state = mapServerState(raw, preferences)
+  const mapped = mapServerState(raw, preferences)
   const rawAssets = (raw.assets as RawRecord[]) ?? []
+
+  const transactions = useDelta
+    ? mergeDeltaTransactions(
+        (options.previous?.transactions ?? []).filter(
+          (tx) => !options.optimisticIds?.includes(tx.id)
+        ),
+        mapped.transactions,
+        new Set((res.deletedTransactionIds as string[] | undefined) ?? [])
+      )
+    : mapped.transactions
+
+  const state: AppState = { ...mapped, transactions }
 
   const histories = await Promise.all(
     state.assets.map(async (asset) => {
       // Reuse already-known price history on background refresh after writes (avoids N extra RPCs)
-      if (previousAssetValues && previousAssetValues.length > 0) {
-        const existing = previousAssetValues.filter((item) => item.assetId === asset.id)
+      if (options.previousAssetValues && options.previousAssetValues.length > 0) {
+        const existing = options.previousAssetValues.filter((item) => item.assetId === asset.id)
         if (existing.length > 0) return existing
       }
       try {

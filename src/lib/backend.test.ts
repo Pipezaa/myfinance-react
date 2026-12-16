@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { buildMasterPayload } from './backend'
+import { buildMasterPayload, mergeDeltaTransactions } from './backend'
+import type { Transaction } from './types'
 
 describe('buildMasterPayload', () => {
   it('includes the liability monthly payment and due day columns', () => {
@@ -45,5 +46,47 @@ describe('buildMasterPayload', () => {
 
     expect(payload.image_url).toBe('https://example.com/image.png')
     expect(payload.fileData).toBeUndefined()
+  })
+})
+
+describe('mergeDeltaTransactions', () => {
+  const tx = (overrides: Partial<Transaction> & Pick<Transaction, 'id' | 'date' | 'amount'>): Transaction => ({
+    type: 'expense',
+    accountId: 'cash',
+    note: '',
+    isPaid: true,
+    ...overrides,
+  })
+
+  it('keeps old rows, replaces updated rows and adds new rows', () => {
+    const base = [
+      tx({ id: 'keep', date: '2026-12-01', amount: 100 }),
+      tx({ id: 'update', date: '2026-12-02', amount: 200, note: 'old' }),
+    ]
+    const delta = [tx({ id: 'update', date: '2026-12-02', amount: 200, note: 'new' }), tx({ id: 'new', date: '2026-12-03', amount: 300 })]
+
+    const merged = mergeDeltaTransactions(base, delta, new Set())
+    expect(merged.find((item) => item.id === 'keep')?.amount).toBe(100)
+    expect(merged.find((item) => item.id === 'update')?.note).toBe('new')
+    expect(merged.find((item) => item.id === 'new')?.amount).toBe(300)
+  })
+
+  it('removes deleted rows and split groups sharing a deleted server row id', () => {
+    const base = [
+      tx({ id: 'deleted', date: '2026-12-01', amount: 100 }),
+      tx({
+        id: 'split-first-row',
+        date: '2026-12-02',
+        amount: 150,
+        serverRowIds: ['row-a', 'row-b'],
+        splits: [
+          { categoryId: 'food', amount: 100 },
+          { categoryId: 'travel', amount: 50 },
+        ],
+      }),
+    ]
+
+    const merged = mergeDeltaTransactions(base, [], new Set(['deleted', 'row-b']))
+    expect(merged).toHaveLength(0)
   })
 })
