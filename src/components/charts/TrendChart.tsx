@@ -93,7 +93,9 @@ export function TrendChart({
               fill="#34c759"
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
-              isAnimationActive={false}
+              isAnimationActive
+              animationDuration={650}
+              animationEasing="ease-out"
               className={onSelect ? 'cursor-pointer' : undefined}
               onClick={(entry: unknown) => {
                 const payload = (entry as { payload?: TrendPoint }).payload
@@ -105,7 +107,9 @@ export function TrendChart({
               fill="#ff3b30"
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
-              isAnimationActive={false}
+              isAnimationActive
+              animationDuration={650}
+              animationEasing="ease-out"
               className={onSelect ? 'cursor-pointer' : undefined}
               onClick={(entry: unknown) => {
                 const payload = (entry as { payload?: TrendPoint }).payload

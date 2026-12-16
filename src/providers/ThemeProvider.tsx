@@ -1,9 +1,35 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { flushSync } from 'react-dom'
 import { VISUAL_THEMES, VISUAL_THEME_IDS } from '@/lib/themes'
 
 type ThemeMode = 'light' | 'dark' | 'system'
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (callback: () => void) => { finished: Promise<void> }
+}
+
+/** Crossfade theme changes with the View Transitions API when available. */
+function transitionTheme(apply: () => void) {
+  if (typeof document === 'undefined') {
+    apply()
+    return
+  }
+  const doc = document as DocumentWithViewTransition
+  const reduced =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!doc.startViewTransition || reduced) {
+    apply()
+    return
+  }
+  try {
+    doc.startViewTransition(() => flushSync(apply))
+  } catch {
+    apply()
+  }
+}
 
 interface ThemeContextType {
   theme: ThemeMode
@@ -79,6 +105,30 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return () => mediaQuery.removeEventListener('change', handleChange)
   }, [theme])
 
+  const applyVisualDom = (
+    themeId: string,
+    mode: 'light' | 'dark',
+    background: string | null
+  ) => {
+    const root = document.documentElement
+    const meta = VISUAL_THEMES.find((item) => item.id === themeId)
+    root.dataset.theme = themeId
+
+    const artwork = background || meta?.bg
+    if (artwork) {
+      // Artwork background (custom upload takes precedence), with a readability veil.
+      const useDarkVeil = mode === 'dark' || Boolean(meta?.dark)
+      const veil = useDarkVeil
+        ? 'linear-gradient(rgba(0,0,0,0.42), rgba(0,0,0,0.42)), '
+        : 'linear-gradient(rgba(255,255,255,0.08), rgba(255,255,255,0.08)), '
+      const fallback = meta?.thumb ? `, ${meta.thumb}` : ''
+      root.style.setProperty('--theme-bg-image', `${veil}url("${artwork}")${fallback}`)
+    } else {
+      // No artwork: restore the theme's CSS gradient fallback.
+      root.style.removeProperty('--theme-bg-image')
+    }
+  }
+
   useEffect(() => {
     const root = document.documentElement
     const meta = VISUAL_THEMES.find((item) => item.id === visualTheme)
@@ -100,24 +150,41 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [visualTheme, resolvedTheme, customBackground])
 
   const setTheme = (newTheme: ThemeMode) => {
-    setThemeState(newTheme)
-    localStorage.setItem(MODE_KEY, newTheme)
+    transitionTheme(() => {
+      const nextResolved =
+        newTheme === 'system'
+          ? window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light'
+          : newTheme
+      document.documentElement.classList.toggle('dark', nextResolved === 'dark')
+      setResolvedTheme(nextResolved)
+      setThemeState(newTheme)
+      localStorage.setItem(MODE_KEY, newTheme)
+      applyVisualDom(visualTheme, nextResolved, customBackground)
+    })
   }
 
   const setVisualTheme = (nextTheme: string) => {
     const safe = VISUAL_THEME_IDS.includes(nextTheme) ? nextTheme : 'ios'
-    setVisualThemeState(safe)
-    localStorage.setItem(VISUAL_KEY, safe)
+    transitionTheme(() => {
+      setVisualThemeState(safe)
+      localStorage.setItem(VISUAL_KEY, safe)
+      applyVisualDom(safe, resolvedTheme, customBackground)
+    })
   }
 
   const setCustomBackground = (background: string | null) => {
-    setCustomBackgroundState(background)
-    try {
-      if (background) localStorage.setItem(CUSTOM_BG_KEY, background)
-      else localStorage.removeItem(CUSTOM_BG_KEY)
-    } catch {
-      /* Storage may be full — the background still applies for this session. */
-    }
+    transitionTheme(() => {
+      setCustomBackgroundState(background)
+      try {
+        if (background) localStorage.setItem(CUSTOM_BG_KEY, background)
+        else localStorage.removeItem(CUSTOM_BG_KEY)
+      } catch {
+        /* Storage may be full — the background still applies for this session. */
+      }
+      applyVisualDom(visualTheme, resolvedTheme, background)
+    })
   }
 
   const clearCustomBackground = () => setCustomBackground(null)

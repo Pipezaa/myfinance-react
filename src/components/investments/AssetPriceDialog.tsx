@@ -371,7 +371,9 @@ export function AssetPriceDialog({ asset, onClose, onOpenTransaction }: AssetPri
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                     activeDot={{ r: 5 }}
-                    isAnimationActive={false}
+                    isAnimationActive={history.length <= 180}
+                    animationDuration={800}
+                    animationEasing="ease-out"
                   />
                   <Line
                     yAxisId="right"
@@ -381,7 +383,9 @@ export function AssetPriceDialog({ asset, onClose, onOpenTransaction }: AssetPri
                     strokeWidth={2}
                     strokeDasharray="4 3"
                     dot={false}
-                    isAnimationActive={false}
+                    isAnimationActive={history.length <= 180}
+                    animationDuration={800}
+                    animationEasing="ease-out"
                   />
                 </LineChart>
               </ResponsiveContainer>

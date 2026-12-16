@@ -272,6 +272,92 @@
   80% { opacity: 1; }
   100% { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(var(--spin, 540deg)); opacity: 0; }
 }
+@keyframes donut-in {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+.donut-enter {
+  transform-origin: center;
+  animation: donut-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes waterfall-in {
+  from { transform: scaleY(0); opacity: 0.4; }
+  to { transform: scaleY(1); opacity: 1; }
+}
+.waterfall-bar {
+  transform-origin: bottom;
+  animation: waterfall-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes toast-icon-pop {
+  from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
+  to { opacity: 1; transform: none; }
+}
+[data-sonner-toast][data-styled="true"] [data-icon] {
+  animation: toast-icon-pop 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+::view-transition-old(root) {
+  animation-name: theme-fade-out;
+}
+::view-transition-new(root) {
+  animation-name: theme-fade-in;
+}
+@keyframes theme-fade-out {
+  to { opacity: 0; }
+}
+@keyframes theme-fade-in {
+  from { opacity: 0; }
+}
+
+@keyframes sheet-up-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes sheet-up-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(28px) scale(0.98); }
+}
+@media (max-width: 639px) {
+  .ios-dialog-content {
+    left: 0;
+    right: 0;
+    top: auto;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    translate: 0 0;
+    transform: none;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding-top: 1.25rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .ios-dialog-content::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    translate: -50% 0;
+    border-radius: 999px;
+    background: var(--color-ios-gray-4);
+    opacity: 0.8;
+  }
+  .ios-dialog-content[data-state="open"] {
+    animation: sheet-up-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ios-dialog-content[data-state="closed"] {
+    animation: sheet-up-out 200ms ease-in;
+  }
+}
 .celebration-piece {
   position: absolute;
   top: 0;
@@ -290,6 +376,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .page-enter { animation: none; }
+  .donut-enter,
+  .waterfall-bar,
+  [data-sonner-toast][data-styled="true"] [data-icon] {
+    animation: none;
+  }
   [data-state="open"],
   [data-state="closed"] {
     animation-duration: 0.01ms !important;

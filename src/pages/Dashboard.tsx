@@ -7,6 +7,7 @@ import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
 import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { CountUp } from '@/components/common/CountUp'
+import { ProgressRing } from '@/components/common/ProgressRing'
 import { AnimatedSegmentedControl } from '@/components/common/AnimatedSegmentedControl'
 import { useCelebration } from '@/components/common/CelebrationProvider'
 import {
@@ -409,17 +410,37 @@ export function Dashboard() {
       }>).map((item) => (
         <div key={item.label} className="ios-card p-3">
           <p className="text-[11px] font-medium text-ios-label-tertiary">{item.label}</p>
-          <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>
-            <CountUp
-              value={item.value}
-              format={(next) =>
-                item.kind === 'percent'
-                  ? `${Math.round(next)}%`
-                  : formatMoney(next, preferences, { sign: item.kind === 'signed' })
-              }
-            />
-          </p>
-          {item.hint && <p className="mt-0.5 text-[10px] text-ios-label-tertiary">{item.hint}</p>}
+          {item.kind === 'percent' && item.value >= 0 ? (
+            <div className="mt-1 flex items-center justify-between gap-2">
+              <ProgressRing
+                value={item.value}
+                size={52}
+                stroke={5}
+                indicatorClassName={item.tone}
+              >
+                <CountUp
+                  value={item.value}
+                  format={(next) => `${Math.round(next)}%`}
+                  className="text-[10px] font-bold"
+                />
+              </ProgressRing>
+              {item.hint && <p className="text-[10px] text-ios-label-tertiary">{item.hint}</p>}
+            </div>
+          ) : (
+            <>
+              <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>
+                <CountUp
+                  value={item.value}
+                  format={(next) =>
+                    item.kind === 'percent'
+                      ? `${Math.round(next)}%`
+                      : formatMoney(next, preferences, { sign: item.kind === 'signed' })
+                  }
+                />
+              </p>
+              {item.hint && <p className="mt-0.5 text-[10px] text-ios-label-tertiary">{item.hint}</p>}
+            </>
+          )}
         </div>
       ))}
     </div>

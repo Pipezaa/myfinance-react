@@ -114,8 +114,13 @@ export function WaterfallChart({ steps, preferences, height = 320 }: WaterfallCh
             return (
               <div key={`${bar.label}-${index}`} className="relative min-w-0 flex-1">
                 <div
-                  className="absolute inset-x-[12%] rounded-md transition-[height,bottom] duration-500 sm:inset-x-[18%]"
-                  style={{ bottom: `${bottom}%`, height: `${barHeight}%`, backgroundColor: color }}
+                  className="waterfall-bar absolute inset-x-[12%] rounded-md transition-[height,bottom] duration-500 sm:inset-x-[18%]"
+                  style={{
+                    bottom: `${bottom}%`,
+                    height: `${barHeight}%`,
+                    backgroundColor: color,
+                    animationDelay: `${index * 55}ms`,
+                  }}
                   title={`${bar.label}: ${signedChange}${bar.detail ? ` (${bar.detail})` : ''}`}
                 />
                 <span

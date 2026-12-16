@@ -336,8 +336,8 @@ export function LiabilityDetailDialog({
                     }}
                     wrapperStyle={{ fontSize: 11 }}
                   />
-                  <Bar dataKey="principal" fill="#34c759" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
-                  <Bar dataKey="interest" fill="#ff9f0a" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={false} />
+                  <Bar dataKey="principal" fill="#34c759" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={chartData.length <= 80} animationDuration={700} animationEasing="ease-out" />
+                  <Bar dataKey="interest" fill="#ff9f0a" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={chartData.length <= 80} animationDuration={700} animationEasing="ease-out" />
                   <Line
                     type="monotone"
                     dataKey="remaining"
@@ -345,7 +345,9 @@ export function LiabilityDetailDialog({
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                     connectNulls
-                    isAnimationActive={false}
+                    isAnimationActive={chartData.length <= 80}
+                    animationDuration={800}
+                    animationEasing="ease-out"
                   />
                   <Line
                     type="monotone"
@@ -355,7 +357,9 @@ export function LiabilityDetailDialog({
                     strokeDasharray="5 4"
                     dot={false}
                     connectNulls
-                    isAnimationActive={false}
+                    isAnimationActive={chartData.length <= 80}
+                    animationDuration={800}
+                    animationEasing="ease-out"
                   />
                 </ComposedChart>
               </ResponsiveContainer>

@@ -117,9 +117,10 @@ export function DonutChart({
         onMouseLeave={() => setHovered(null)}
       >
         <svg
+          key={validData.map((item) => item.id).join('|')}
           viewBox="0 0 200 200"
           preserveAspectRatio="xMidYMid meet"
-          className="h-full w-full overflow-visible"
+          className="donut-enter h-full w-full overflow-visible"
           role="img"
           aria-label={centerLabel ?? 'กราฟสัดส่วน'}
         >
