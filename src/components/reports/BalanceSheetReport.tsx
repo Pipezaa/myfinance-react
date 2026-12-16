@@ -1,13 +1,19 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
 import { useDrilldown } from './DrilldownProvider'
 import { balanceSheet, type BalanceSheetLine } from '@/lib/analytics'
 import { formatMoney, parseISODate, todayISO } from '@/lib/format'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { AssetPriceDialog } from '@/components/investments/AssetPriceDialog'
+import { LiabilityDetailDialog } from '@/components/liabilities/LiabilityDetailDialog'
+import { CreditCardDetailDialog } from '@/components/credit-cards/CreditCardDetailDialog'
+import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Scale, TrendingDown, Wallet } from 'lucide-react'
+import type { Account, Asset, Liability, Transaction } from '@/lib/types'
 
 const FALLBACK: Record<BalanceSheetLine['kind'], { emoji: string; color: string }> = {
   account: { emoji: '💳', color: '#34c759' },
@@ -20,7 +26,12 @@ export function BalanceSheetReport() {
   const data = useData()
   const { preferences } = data
   const { openDrilldown } = useDrilldown()
+  const navigate = useNavigate()
   const [asOfDate, setAsOfDate] = useState(todayISO())
+  const [assetDialog, setAssetDialog] = useState<Asset | null>(null)
+  const [liabilityDialog, setLiabilityDialog] = useState<Liability | null>(null)
+  const [cardDialog, setCardDialog] = useState<Account | null>(null)
+  const [detailTx, setDetailTx] = useState<Transaction | null>(null)
 
   const asOf = useMemo(() => {
     const date = parseISODate(asOfDate)
@@ -32,11 +43,28 @@ export function BalanceSheetReport() {
   const fullRange = useMemo(() => ({ start: new Date(1970, 0, 1), end: asOf }), [asOf])
 
   const openLine = (line: BalanceSheetLine) => {
-    if (line.kind === 'account' || line.kind === 'card') {
-      openDrilldown({ title: line.name, accountId: line.id, range: fullRange })
-    } else if (line.kind === 'liability') {
-      openDrilldown({ title: line.name, search: line.name, range: fullRange })
+    if (line.kind === 'asset') {
+      const asset = data.assets.find((item) => item.id === line.id)
+      if (asset) setAssetDialog(asset)
+      return
     }
+    if (line.kind === 'liability') {
+      const liability = data.liabilities.find((item) => item.id === line.id)
+      if (liability) {
+        setLiabilityDialog(liability)
+        return
+      }
+      openDrilldown({ title: line.name, search: line.name, range: fullRange })
+      return
+    }
+    if (line.kind === 'card') {
+      const card = data.accounts.find((item) => item.id === line.id)
+      if (card) {
+        setCardDialog(card)
+        return
+      }
+    }
+    openDrilldown({ title: line.name, accountId: line.id, range: fullRange })
   }
 
   const maxSide = Math.max(sheet.totalAssets, sheet.totalLiabilities, 1)
@@ -49,17 +77,12 @@ export function BalanceSheetReport() {
       <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
         {lines.map((line) => {
           const fallback = FALLBACK[line.kind]
-          const clickable = line.kind !== 'asset'
           return (
             <li key={line.kind + line.id}>
               <button
                 type="button"
-                disabled={!clickable}
                 onClick={() => openLine(line)}
-                className={cn(
-                  'flex w-full items-center gap-3 py-2.5 text-left text-sm',
-                  clickable && 'transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900'
-                )}
+                className="flex w-full items-center gap-3 py-2.5 text-left text-sm transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
               >
                 <EntityAvatar
                   image={line.image}
@@ -196,8 +219,34 @@ export function BalanceSheetReport() {
       </div>
 
       <p className="text-center text-[11px] text-ios-label-tertiary">
-        คลิกที่ชื่อบัญชี/หนี้สินเพื่อดูรายการที่เกี่ยวข้อง (drilldown)
+        คลิกที่บัญชีเพื่อดูรายการ • คลิกที่สินทรัพย์เพื่อดูประวัติราคา • คลิกที่หนี้สินเพื่อดูประวัติการชำระ
       </p>
+
+      <AssetPriceDialog
+        asset={assetDialog}
+        onClose={() => setAssetDialog(null)}
+        onOpenTransaction={(tx) => setDetailTx(tx)}
+      />
+      <LiabilityDetailDialog
+        liability={liabilityDialog}
+        onClose={() => setLiabilityDialog(null)}
+        onOpenTransaction={(id) => {
+          const tx = data.transactions.find((item) => item.id === id)
+          if (tx) {
+            setLiabilityDialog(null)
+            setDetailTx(tx)
+          }
+        }}
+      />
+      <CreditCardDetailDialog
+        card={cardDialog}
+        onClose={() => setCardDialog(null)}
+        onPay={() => {
+          setCardDialog(null)
+          navigate('/credit-cards')
+        }}
+      />
+      <TransactionDetailDialog transaction={detailTx} onClose={() => setDetailTx(null)} />
     </div>
   )
 }
