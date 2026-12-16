@@ -52,16 +52,30 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
   const [note, setNote] = useState('')
   const [images, setImages] = useState<string[]>([])
 
-  const activeAccounts = useMemo(
-    () => accounts.filter((account) => account.status === 'Active' && account.type !== 'credit'),
-    [accounts]
-  )
+  // Buy/Sell can be settled with a credit card (matches the original app): the
+  // purchase is not a cash movement until the card bill is paid (see cashFlowStatement).
+  // Dividends can only be received into cash/bank accounts.
+  const activeAccounts = useMemo(() => {
+    const allowCard = type === 'Buy' || type === 'Sell'
+    return accounts.filter(
+      (account) =>
+        account.status === 'Active' &&
+        account.type !== 'investment' &&
+        (allowCard || account.type !== 'credit')
+    )
+  }, [accounts, type])
 
   useEffect(() => {
     if (!open) return
     setType('Buy')
     setAssetId(defaultAssetId ?? assets[0]?.id ?? '')
-    setCashAccountId(activeAccounts[0]?.id ?? '')
+    const defaultAccount = accounts.find(
+      (account) =>
+        account.status === 'Active' &&
+        account.type !== 'credit' &&
+        account.type !== 'investment'
+    )
+    setCashAccountId(defaultAccount?.id ?? '')
     setDate(todayISO())
     setUnits('')
     setPrice('')
@@ -69,7 +83,17 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
     setDividend('')
     setNote('')
     setImages([])
-  }, [open, defaultAssetId, assets, activeAccounts])
+  }, [open, defaultAssetId, assets, accounts])
+
+  // Keep the selected account valid when switching between Buy/Sell/Dividend.
+  useEffect(() => {
+    if (!open) return
+    setCashAccountId((current) =>
+      activeAccounts.some((account) => account.id === current)
+        ? current
+        : (activeAccounts[0]?.id ?? '')
+    )
+  }, [open, activeAccounts])
 
   const gross = Number(units) * Number(price)
   const amount =
@@ -107,6 +131,7 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
   }
 
   const selectedAsset = assets.find((asset) => asset.id === assetId)
+  const selectedAccount = accounts.find((account) => account.id === cashAccountId)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -176,7 +201,13 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
             </div>
 
             <div className="space-y-2">
-              <Label>{type === 'Buy' ? 'ชำระจากบัญชี' : 'รับเงินเข้าบัญชี'}</Label>
+              <Label>
+                {type === 'Dividend'
+                  ? 'บัญชีสำหรับรับปันผล'
+                  : type === 'Sell'
+                    ? 'รับเงินเข้าบัญชี/บัตร'
+                    : 'ชำระจากบัญชี/บัตร'}
+              </Label>
               <Select value={cashAccountId || undefined} onValueChange={setCashAccountId}>
                 <SelectTrigger>
                   <span className="flex! min-w-0 flex-1 items-center gap-2 overflow-hidden">
@@ -189,19 +220,31 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
                       <span className="flex items-center gap-2">
                         <EntityAvatar
                           image={account.image}
-                          fallback="💳"
-                          color="#007aff"
+                          fallback={account.type === 'credit' ? '💳' : '🏦'}
+                          color={account.type === 'credit' ? '#af52de' : '#007aff'}
                           size="xs"
                           shape="rounded"
                           className="h-5 w-5 text-[10px]"
                           alt={account.name}
                         />
                         <span className="truncate">{account.name}</span>
+                        {account.type === 'credit' && (
+                          <span className="shrink-0 rounded-full bg-ios-purple/10 px-1.5 py-0.5 text-[9px] font-medium text-ios-purple">
+                            บัตรเครดิต
+                          </span>
+                        )}
                       </span>
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
+              {type !== 'Dividend' && selectedAccount?.type === 'credit' && (
+                <p className="text-[11px] leading-snug text-ios-label-tertiary">
+                  {type === 'Buy'
+                    ? 'ซื้อผ่านบัตร: ยอดจะไปเพิ่มยอดค้างบัตร และแสดงในกระแสเงินสดเมื่อชำระบัตร'
+                    : 'ขายแล้วรับเข้าเป็นเครดิตบัตร: จะลดยอดค้างบัตร'}
+                </p>
+              )}
             </div>
           </div>
 
