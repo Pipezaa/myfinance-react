@@ -10,6 +10,7 @@ import { DrilldownProvider } from '@/components/reports/DrilldownProvider'
 import { LightboxProvider } from '@/components/common/ImageLightbox'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import { SpecialDrilldownProvider, SpecialDrilldownHost } from '@/components/common/SpecialDrilldownProvider'
+import { CelebrationProvider } from '@/components/common/CelebrationProvider'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
 import { BottomNav } from '@/components/layout/BottomNav'
@@ -116,9 +117,11 @@ function Gate() {
         <SpecialDrilldownProvider>
           <DrilldownProvider>
             <BudgetDetailProvider>
-              <Toaster position="top-right" richColors closeButton />
-              <AppShell />
-              <SpecialDrilldownHost />
+              <CelebrationProvider>
+                <Toaster position="top-right" richColors closeButton />
+                <AppShell />
+                <SpecialDrilldownHost />
+              </CelebrationProvider>
             </BudgetDetailProvider>
           </DrilldownProvider>
         </SpecialDrilldownProvider>

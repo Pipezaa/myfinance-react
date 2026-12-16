@@ -7,6 +7,7 @@ import { formatDate, formatMoney, formatPrice } from '@/lib/format'
 import type { Asset, Category, InvestmentTx } from '@/lib/types'
 import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { CountUp } from '@/components/common/CountUp'
 import { SortableTh } from '@/components/common/SortableHeader'
 import { useTableSort } from '@/lib/tableSort'
 import { MasterDialog } from '@/components/masters/MasterDialog'
@@ -208,11 +209,15 @@ export function Investments() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="ios-card p-4 text-center">
           <p className="text-xs text-ios-label-tertiary">มูลค่าพอร์ตรวม</p>
-          <p className="mt-1 text-xl font-bold text-ios-label-primary">{formatMoney(totalValue, preferences)}</p>
+          <p className="mt-1 text-xl font-bold text-ios-label-primary">
+            <CountUp value={totalValue} format={(next) => formatMoney(next, preferences)} />
+          </p>
         </div>
         <div className="ios-card p-4 text-center">
           <p className="text-xs text-ios-label-tertiary">ต้นทุนรวม</p>
-          <p className="mt-1 text-xl font-bold text-ios-label-primary">{formatMoney(totalCost, preferences)}</p>
+          <p className="mt-1 text-xl font-bold text-ios-label-primary">
+            <CountUp value={totalCost} format={(next) => formatMoney(next, preferences)} />
+          </p>
         </div>
         <div className="ios-card p-4 text-center">
           <p className="text-xs text-ios-label-tertiary">กำไร/ขาดทุน (ยังไม่เกิด)</p>
@@ -222,8 +227,10 @@ export function Investments() {
               totalUnrealized >= 0 ? 'text-ios-green' : 'text-ios-red'
             )}
           >
-            {totalUnrealized >= 0 ? '+' : '-'}
-            {formatMoney(Math.abs(totalUnrealized), preferences)}
+            <CountUp
+              value={totalUnrealized}
+              format={(next) => formatMoney(next, preferences, { sign: true })}
+            />
           </p>
           <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
             {totalUnrealizedPercent >= 0 ? '+' : ''}
@@ -232,7 +239,9 @@ export function Investments() {
         </div>
         <div className="ios-card p-4 text-center">
           <p className="text-xs text-ios-label-tertiary">ปันผล (TTM)</p>
-          <p className="mt-1 text-xl font-bold text-ios-green">{formatMoney(totalTTMDividends, preferences)}</p>
+          <p className="mt-1 text-xl font-bold text-ios-green">
+            <CountUp value={totalTTMDividends} format={(next) => formatMoney(next, preferences)} />
+          </p>
           <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
             {totalDividendYield.toFixed(2)}% Yield (TTM)
           </p>

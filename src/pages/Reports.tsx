@@ -20,6 +20,7 @@ import { formatDate, formatMoney, monthLabel, currentMonthKey, toISODate, todayI
 import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
 import { TrendChart, type TrendPoint } from '@/components/charts/TrendChart'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
+import { CountUp } from '@/components/common/CountUp'
 import { CustomDateRangeFields } from '@/components/common/CustomDateRangeFields'
 import { BudgetPeriodPicker } from '@/components/common/BudgetPeriodPicker'
 import { ProfitLossReport } from '@/components/reports/ProfitLossReport'
@@ -245,15 +246,24 @@ export function Reports() {
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { label: 'รายรับ', value: formatMoney(income, preferences), tone: 'text-ios-green' },
-          { label: 'รายจ่าย', value: formatMoney(expense, preferences), tone: 'text-ios-red' },
-          { label: 'สุทธิ', value: formatMoney(net, preferences, { sign: true }), tone: 'text-ios-blue' },
-          { label: 'อัตราออม', value: `${savingsRate}%`, tone: 'text-ios-purple' },
-        ].map((card) => (
+        {([
+          { label: 'รายรับ', value: income, kind: 'money', tone: 'text-ios-green' },
+          { label: 'รายจ่าย', value: expense, kind: 'money', tone: 'text-ios-red' },
+          { label: 'สุทธิ', value: net, kind: 'signed', tone: 'text-ios-blue' },
+          { label: 'อัตราออม', value: savingsRate, kind: 'percent', tone: 'text-ios-purple' },
+        ] as Array<{ label: string; value: number; kind: 'money' | 'signed' | 'percent'; tone: string }>).map((card) => (
           <div key={card.label} className="ios-card p-3">
             <p className="text-[11px] font-medium text-ios-label-tertiary">{card.label}</p>
-            <p className={cn('mt-0.5 truncate text-lg font-bold', card.tone)}>{card.value}</p>
+            <p className={cn('mt-0.5 truncate text-lg font-bold', card.tone)}>
+              <CountUp
+                value={card.value}
+                format={(next) =>
+                  card.kind === 'percent'
+                    ? `${Math.round(next)}%`
+                    : formatMoney(next, preferences, { sign: card.kind === 'signed' })
+                }
+              />
+            </p>
           </div>
         ))}
       </div>

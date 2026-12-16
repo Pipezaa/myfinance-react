@@ -267,6 +267,18 @@
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, -12vh, 0) rotate(0deg); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translate3d(var(--drift, 0px), 112vh, 0) rotate(var(--spin, 540deg)); opacity: 0; }
+}
+.celebration-piece {
+  position: absolute;
+  top: 0;
+  border-radius: 2px;
+  will-change: transform, opacity;
+  animation: confetti-fall var(--duration, 1800ms) cubic-bezier(0.2, 0.6, 0.4, 1) var(--delay, 0ms) forwards;
+}
 .page-enter {
   animation: page-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }

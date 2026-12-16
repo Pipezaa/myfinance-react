@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
@@ -6,6 +6,9 @@ import { useTxDialog } from '@/components/transactions/TransactionDialogProvider
 import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
 import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
+import { CountUp } from '@/components/common/CountUp'
+import { AnimatedSegmentedControl } from '@/components/common/AnimatedSegmentedControl'
+import { useCelebration } from '@/components/common/CelebrationProvider'
 import {
   accountBalance,
   assetStats,
@@ -87,6 +90,7 @@ export function Dashboard() {
   const { openDrilldown } = useDrilldown()
   const { openBudgetDetail } = useBudgetDetail()
   const { openSpecialDrilldown } = useSpecialDrilldown()
+  const { celebrate } = useCelebration()
 
   const [period, setPeriod] = useState<DashboardPeriod>('month')
   const [customStart, setCustomStart] = useState(() => {
@@ -120,6 +124,20 @@ export function Dashboard() {
   const savingsRate = income > 0 ? Math.round(((income - expense) / income) * 100) : 0
   const savingsGoal = Math.min(100, Math.max(0, preferences.savingsGoal || 0))
   const goals = budgetStatuses(data)
+
+  const previousSavingsRate = useRef(savingsRate)
+  const celebratedSavingsKey = useRef<string | null>(null)
+  useEffect(() => {
+    const previous = previousSavingsRate.current
+    previousSavingsRate.current = savingsRate
+    if (savingsGoal <= 0 || income <= 0) return
+    if (previous >= savingsGoal || savingsRate < savingsGoal) return
+
+    const key = `${currentMonthKey()}:${savingsGoal}`
+    if (celebratedSavingsKey.current === key) return
+    celebratedSavingsKey.current = key
+    celebrate('ถึงเป้าออมแล้ว! 🎉')
+  }, [celebrate, income, savingsGoal, savingsRate])
 
   const expenseBreakdown = useMemo(
     () => categoryBreakdown(periodTx, categories, 'expense'),
@@ -257,7 +275,7 @@ export function Dashboard() {
         <div className="min-w-0">
           <p className="text-xs font-medium text-white/70">ยอดเงินคงเหลือ</p>
           <p className="mt-1 truncate text-3xl font-bold tracking-tight">
-            {formatMoney(netWorth, preferences)}
+            <CountUp value={netWorth} format={(next) => formatMoney(next, preferences)} />
           </p>
           <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-white/70">
             <span>เงินสด {formatMoney(cash, preferences)}</span>
@@ -289,15 +307,21 @@ export function Dashboard() {
       <div className="relative mt-4 grid grid-cols-3 gap-2 text-center">
         <div className="rounded-xl bg-white/10 px-2 py-2">
           <p className="text-[10px] text-white/70">รายรับ</p>
-          <p className="truncate text-sm font-semibold">{formatMoney(income, preferences)}</p>
+          <p className="truncate text-sm font-semibold">
+            <CountUp value={income} format={(next) => formatMoney(next, preferences)} />
+          </p>
         </div>
         <div className="rounded-xl bg-white/10 px-2 py-2">
           <p className="text-[10px] text-white/70">รายจ่าย</p>
-          <p className="truncate text-sm font-semibold">{formatMoney(expense, preferences)}</p>
+          <p className="truncate text-sm font-semibold">
+            <CountUp value={expense} format={(next) => formatMoney(next, preferences)} />
+          </p>
         </div>
         <div className="rounded-xl bg-white/10 px-2 py-2">
           <p className="text-[10px] text-white/70">ออม</p>
-          <p className="truncate text-sm font-semibold">{savingsRate}%</p>
+          <p className="truncate text-sm font-semibold">
+            <CountUp value={savingsRate} format={(next) => `${Math.round(next)}%`} />
+          </p>
         </div>
       </div>
 
@@ -365,20 +389,36 @@ export function Dashboard() {
 
   const stats = (
     <div key="stats" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {[
-        { label: 'รายรับ', value: formatMoney(income, preferences), tone: 'text-ios-green' },
-        { label: 'รายจ่าย', value: formatMoney(expense, preferences), tone: 'text-ios-red' },
-        { label: 'คงเหลือ', value: formatMoney(income - expense, preferences, { sign: true }), tone: 'text-ios-blue' },
+      {([
+        { label: 'รายรับ', value: income, kind: 'money', tone: 'text-ios-green' },
+        { label: 'รายจ่าย', value: expense, kind: 'money', tone: 'text-ios-red' },
+        { label: 'คงเหลือ', value: income - expense, kind: 'signed', tone: 'text-ios-blue' },
         {
           label: 'ออม',
-          value: `${savingsRate}%`,
+          value: savingsRate,
+          kind: 'percent',
           tone: savingsRate >= savingsGoal ? 'text-ios-green' : 'text-ios-purple',
           hint: savingsGoal > 0 ? `เป้า ${savingsGoal}%` : undefined,
         },
-      ].map((item) => (
+      ] as Array<{
+        label: string
+        value: number
+        kind: 'money' | 'signed' | 'percent'
+        tone: string
+        hint?: string
+      }>).map((item) => (
         <div key={item.label} className="ios-card p-3">
           <p className="text-[11px] font-medium text-ios-label-tertiary">{item.label}</p>
-          <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>{item.value}</p>
+          <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>
+            <CountUp
+              value={item.value}
+              format={(next) =>
+                item.kind === 'percent'
+                  ? `${Math.round(next)}%`
+                  : formatMoney(next, preferences, { sign: item.kind === 'signed' })
+              }
+            />
+          </p>
           {item.hint && <p className="mt-0.5 text-[10px] text-ios-label-tertiary">{item.hint}</p>}
         </div>
       ))}
@@ -654,23 +694,11 @@ export function Dashboard() {
     <div className="space-y-4">
       {/* Period */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-full bg-ios-bg-secondary p-1 dark:bg-gray-900">
-          {PERIODS.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              onClick={() => setPeriod(item.value)}
-              className={cn(
-                'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
-                period === item.value
-                  ? 'bg-ios-bg-primary text-ios-label-primary shadow-sm dark:bg-gray-800'
-                  : 'text-ios-label-tertiary'
-              )}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
+        <AnimatedSegmentedControl
+          options={PERIODS}
+          value={period}
+          onChange={(value) => setPeriod(value as DashboardPeriod)}
+        />
         <span className="ml-auto text-xs text-ios-label-tertiary">{periodTx.length} รายการ</span>
         <button
           type="button"

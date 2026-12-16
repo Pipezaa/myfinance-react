@@ -10,6 +10,7 @@ import { TransactionDetailDialog } from '@/components/transactions/TransactionDe
 import { SortableTh } from '@/components/common/SortableHeader'
 import { NumberInput } from '@/components/common/NumberInput'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { useCelebration } from '@/components/common/CelebrationProvider'
 import { AttachmentUpload } from '@/components/common/AttachmentUpload'
 import { useTableSort } from '@/lib/tableSort'
 import type { Transaction } from '@/lib/types'
@@ -54,6 +55,7 @@ const GRADIENTS: Record<Liability['type'], string> = {
 export function Liabilities() {
   const data = useData()
   const { liabilities, accounts, payees, preferences, payLiability, deleteLiability } = data
+  const { celebrate } = useCelebration()
 
   const [form, setForm] = useState<{ open: boolean; initial: Record<string, unknown> | null }>({
     open: false,
@@ -167,6 +169,9 @@ export function Liabilities() {
       payeeId: payPayee || undefined,
       images: paymentImages,
     })
+    if (principalValue > 0 && principalValue >= paying.remaining - 0.005) {
+      celebrate('ปลดหนี้สำเร็จ! 🎉')
+    }
     setPaying(null)
     setPaymentImages([])
   }
