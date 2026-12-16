@@ -341,6 +341,11 @@ describe('cashFlowStatement', () => {
     expect(flow.investing.total).toBe(0)
     expect(flow.netCashFlow).toBe(50)
     expect(flow.endingBalance).toBe(1050)
+    const dividendLine = flow.operatingInflows.details.find(
+      (detail) => detail.categoryId === dividendCategory.id
+    )
+    expect(dividendLine?.amount).toBe(50)
+    expect(dividendLine?.transactionIds).toEqual([incomeId])
   })
 
   it('includes loan proceeds and principal repayments in financing', () => {
@@ -437,6 +442,65 @@ describe('cashFlowStatement', () => {
     const flow = cashFlowStatement(state, december)
     expect(flow.investing.total).toBe(100)
     expect(flow.endingBalance).toBe(1100)
+  })
+
+  it('exposes only the cash transactions behind each operating line for exact drilldown', () => {
+    const state = makeState({
+      accounts: [cash, card],
+      categories: [food, travel],
+      transactions: [
+        makeTx({
+          id: 'cash-food',
+          date: '2026-12-02T10:00',
+          type: 'expense',
+          accountId: cash.id,
+          amount: 60,
+          categoryId: food.id,
+        }),
+        makeTx({
+          id: 'card-food',
+          date: '2026-12-03T10:00',
+          type: 'expense',
+          accountId: card.id,
+          amount: 100,
+          categoryId: food.id,
+        }),
+        makeTx({
+          id: 'split-cash',
+          date: '2026-12-04T10:00',
+          type: 'expense',
+          accountId: cash.id,
+          amount: 30,
+          splits: [
+            { categoryId: food.id, amount: 20 },
+            { categoryId: travel.id, amount: 10 },
+          ],
+        }),
+      ],
+    })
+
+    const flow = cashFlowStatement(state, december)
+    const line = flow.operatingOutflows.details.find((detail) => detail.categoryId === food.id)
+    expect(line?.amount).toBe(80)
+    expect(line?.transactionIds).toEqual(expect.arrayContaining(['cash-food', 'split-cash']))
+    expect(line?.transactionIds).not.toContain('card-food')
+
+    const ids = new Set(line?.transactionIds ?? [])
+    const drilldownTotal = state.transactions
+      .filter((tx) => ids.has(tx.id))
+      .reduce((sum, tx) => {
+        if (tx.splits?.length) {
+          return (
+            sum +
+            tx.splits
+              .filter((split) => split.categoryId === food.id)
+              .reduce((splitSum, split) => splitSum + split.amount, 0)
+          )
+        }
+        return sum + (tx.categoryId === food.id ? tx.amount : 0)
+      }, 0)
+
+    expect(drilldownTotal).toBe(line?.amount)
   })
 })
 

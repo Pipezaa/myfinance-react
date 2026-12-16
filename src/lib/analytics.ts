@@ -1051,6 +1051,8 @@ export interface CashFlowLine {
   image?: string
   categoryId?: string
   color?: string
+  /** Transaction ids that contribute to this line (used for an exact drilldown). */
+  transactionIds?: string[]
 }
 
 export interface CashFlowSection {
@@ -1115,19 +1117,23 @@ export function cashFlowStatement(state: AppState, range: DateRange): CashFlowDa
   const rangeTx = state.transactions.filter((tx) => inRange(tx.date))
   const isNonCashAccrual = (tx: Transaction) => !tx.accountId && !tx.toAccountId
 
-  const addCategory = (totals: Map<string, number>, tx: Transaction) => {
+  type CategoryAggregate = { amount: number; transactionIds: Set<string> }
+  const addCategory = (totals: Map<string, CategoryAggregate>, tx: Transaction) => {
+    const accumulate = (categoryId: string, amount: number) => {
+      const current = totals.get(categoryId) ?? { amount: 0, transactionIds: new Set<string>() }
+      current.amount += amount
+      current.transactionIds.add(tx.id)
+      totals.set(categoryId, current)
+    }
     if (tx.splits && tx.splits.length > 0) {
-      tx.splits.forEach((split) => {
-        totals.set(split.categoryId, (totals.get(split.categoryId) ?? 0) + split.amount)
-      })
+      tx.splits.forEach((split) => accumulate(split.categoryId, split.amount))
       return
     }
-    const key = tx.categoryId ?? 'uncategorized'
-    totals.set(key, (totals.get(key) ?? 0) + tx.amount)
+    accumulate(tx.categoryId ?? 'uncategorized', tx.amount)
   }
 
-  const incomeTotals = new Map<string, number>()
-  const expenseTotals = new Map<string, number>()
+  const incomeTotals = new Map<string, CategoryAggregate>()
+  const expenseTotals = new Map<string, CategoryAggregate>()
   const ccPayments = new Map<string, number>()
   const loanReceived = new Map<string, number>()
   const loanRepayments = new Map<string, number>()
@@ -1165,21 +1171,22 @@ export function cashFlowStatement(state: AppState, range: DateRange): CashFlowDa
   })
 
   const categorySection = (
-    totals: Map<string, number>,
+    totals: Map<string, CategoryAggregate>,
     type: 'inflow' | 'outflow'
   ): CashFlowSection => {
     const details: CashFlowLine[] = [...totals.entries()]
-      .filter(([, amount]) => Math.abs(amount) > 0.005)
-      .map(([categoryId, amount]) => {
+      .filter(([, value]) => Math.abs(value.amount) > 0.005)
+      .map(([categoryId, value]) => {
         const category = state.categories.find((item) => item.id === categoryId)
         return {
           id: categoryId,
           name: category?.name ?? 'ไม่ระบุหมวด',
-          amount,
+          amount: value.amount,
           type,
           image: category?.image,
           categoryId,
           color: category?.color,
+          transactionIds: [...value.transactionIds],
         }
       })
       .sort((a, b) => b.amount - a.amount)

@@ -30,6 +30,8 @@ export interface DrilldownFilter {
   accountId?: string
   payeeId?: string
   tagId?: string
+  /** Explicit contributing transaction ids (cash-flow lines need exact totals). */
+  transactionIds?: string[]
   range?: DateRange
   search?: string
 }
@@ -163,8 +165,12 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
       payeeId: filter.payeeId,
       tagId: filter.tagId,
       search: filter.search,
-    }).sort((a, b) => b.date.localeCompare(a.date))
-    const rows = buildRows(matched)
+    })
+    const allowedIds = filter.transactionIds ? new Set(filter.transactionIds) : null
+    const filteredBySource = allowedIds
+      ? matched.filter((tx) => allowedIds.has(tx.id))
+      : matched
+    const rows = buildRows(filteredBySource.sort((a, b) => b.date.localeCompare(a.date)))
     if (!filter.categoryId) return rows
     return rows.filter((row) => row.categoryId === filter.categoryId)
   }, [transactions, filter])
@@ -275,6 +281,9 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
   }
   if (filter?.tagId) {
     filterChips.push(`แท็ก: #${tags.find((item) => item.id === filter.tagId)?.name ?? '-'}`)
+  }
+  if (filter?.transactionIds) {
+    filterChips.push('เฉพาะรายการที่กระทบเงินสด')
   }
 
   const applySubFilter = (field: SubField, id: string | undefined, label: string | undefined) => {

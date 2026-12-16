@@ -26,6 +26,7 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
       title: line.name,
       type: line.type === 'inflow' ? 'income' : 'expense',
       categoryId: line.categoryId,
+      transactionIds: line.transactionIds,
       range,
     })
   }
