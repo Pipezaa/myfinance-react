@@ -510,7 +510,7 @@ function mapServerTransactions(rows: RawRecord[]): Transaction[] {
     const accountTo = String(row.account_to ?? '')
     const accountId = type === 'income' ? accountTo || accountFrom : accountFrom || accountTo
     const toAccountId =
-      type === 'transfer' && accountTo && accountTo !== accountId ? accountTo : undefined
+      type === 'transfer' && accountTo ? accountTo : undefined
     const images = parseList(row.attachment_url)
 
     result.push({

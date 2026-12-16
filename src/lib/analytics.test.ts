@@ -196,29 +196,34 @@ describe('creditCardSummary', () => {
 })
 
 describe('cashFlowStatement', () => {
+  const cash: Account = {
+    id: 'cash',
+    name: 'Cash',
+    type: 'cash',
+    status: 'Active',
+    initialBalance: 1000,
+  }
+  const savings: Account = {
+    id: 'savings',
+    name: 'Savings',
+    type: 'savings',
+    status: 'Active',
+    initialBalance: 0,
+  }
+  const card: Account = {
+    id: 'card',
+    name: 'Card',
+    type: 'credit',
+    status: 'Active',
+    initialBalance: 0,
+    creditLimit: 100_000,
+  }
+  const december = {
+    start: new Date(2026, 11, 1),
+    end: new Date(2026, 11, 31, 23, 59, 59, 999),
+  }
+
   it('classifies operating, investing and financing flows', () => {
-    const cash: Account = {
-      id: 'cash',
-      name: 'Cash',
-      type: 'cash',
-      status: 'Active',
-      initialBalance: 1000,
-    }
-    const savings: Account = {
-      id: 'savings',
-      name: 'Savings',
-      type: 'savings',
-      status: 'Active',
-      initialBalance: 0,
-    }
-    const card: Account = {
-      id: 'card',
-      name: 'Card',
-      type: 'credit',
-      status: 'Active',
-      initialBalance: 0,
-      creditLimit: 100_000,
-    }
     const investment: InvestmentTx = {
       id: 'inv-1',
       date: '2026-12-20',
@@ -267,10 +272,7 @@ describe('cashFlowStatement', () => {
       investmentTransactions: [investment],
     })
 
-    const flow = cashFlowStatement(state, {
-      start: new Date(2026, 11, 1),
-      end: new Date(2026, 11, 31, 23, 59, 59, 999),
-    })
+    const flow = cashFlowStatement(state, december)
 
     expect(flow.startingBalance).toBe(1000)
     expect(flow.operatingInflows.total).toBe(500)
@@ -280,4 +282,161 @@ describe('cashFlowStatement', () => {
     expect(flow.netCashFlow).toBe(-100)
     expect(flow.endingBalance).toBe(900)
   })
+
+  it('excludes credit-card spending/cashback and avoids double counting dividends', () => {
+    const dividendCategory: Category = {
+      id: 'cat-dividend',
+      name: 'เงินปันผล',
+      type: 'income',
+      status: 'Active',
+    }
+    const incomeId = 'tx-dividend-income'
+    const state = makeState({
+      accounts: [cash, card],
+      categories: [dividendCategory],
+      assets: [{ id: 'asset-1', name: 'หุ้น A', type: 'หุ้น', status: 'Active' }],
+      transactions: [
+        makeTx({
+          id: 'card-expense',
+          date: '2026-12-02T10:00',
+          type: 'expense',
+          accountId: card.id,
+          amount: 100,
+        }),
+        makeTx({
+          id: 'card-cashback',
+          date: '2026-12-03T10:00',
+          type: 'income',
+          accountId: card.id,
+          amount: 10,
+        }),
+        makeTx({
+          id: incomeId,
+          date: '2026-12-04T10:00',
+          type: 'income',
+          accountId: cash.id,
+          amount: 50,
+          categoryId: dividendCategory.id,
+        }),
+      ],
+      investmentTransactions: [
+        {
+          id: 'inv-dividend',
+          date: '2026-12-04',
+          assetId: 'asset-1',
+          cashAccountId: cash.id,
+          type: 'Dividend',
+          units: 0,
+          price: 0,
+          fees: 0,
+          amount: 50,
+          linkedTxId: incomeId,
+        },
+      ],
+    })
+
+    const flow = cashFlowStatement(state, december)
+    expect(flow.operatingInflows.total).toBe(50)
+    expect(flow.operatingOutflows.total).toBe(0)
+    expect(flow.investing.total).toBe(0)
+    expect(flow.netCashFlow).toBe(50)
+    expect(flow.endingBalance).toBe(1050)
+  })
+
+  it('includes loan proceeds and principal repayments in financing', () => {
+    const state = makeState({
+      accounts: [cash],
+      liabilities: [
+        {
+          id: 'l1',
+          name: 'สินเชื่อทดสอบ',
+          type: 'personal',
+          status: 'Active',
+          principal: 10_000,
+          remaining: 8_000,
+          rate: 5,
+          monthly: 500,
+          dueDay: 1,
+          payments: [],
+        },
+      ],
+      transactions: [
+        makeTx({
+          id: 'loan-received',
+          date: '2026-12-02T10:00',
+          type: 'transfer',
+          accountId: 'liability_l1',
+          toAccountId: cash.id,
+          amount: 2000,
+        }),
+        makeTx({
+          id: 'loan-repayment',
+          date: '2026-12-03T10:00',
+          type: 'transfer',
+          accountId: cash.id,
+          toAccountId: 'liability_l1',
+          amount: 500,
+        }),
+        makeTx({
+          id: 'loan-interest',
+          date: '2026-12-04T10:00',
+          type: 'expense',
+          accountId: cash.id,
+          amount: 50,
+        }),
+      ],
+    })
+
+    const flow = cashFlowStatement(state, december)
+    expect(flow.operatingOutflows.total).toBe(50)
+    expect(flow.financing.total).toBe(1500)
+    expect(flow.netCashFlow).toBe(1450)
+    expect(flow.endingBalance).toBe(2450)
+  })
+
+  it('ignores investment trades settled with a credit card', () => {
+    const state = makeState({
+      accounts: [cash, card],
+      investmentTransactions: [
+        {
+          id: 'buy-cash',
+          date: '2026-12-02',
+          assetId: 'asset-1',
+          cashAccountId: cash.id,
+          type: 'Buy',
+          units: 1,
+          price: 200,
+          fees: 0,
+          amount: 200,
+        },
+        {
+          id: 'buy-card',
+          date: '2026-12-03',
+          assetId: 'asset-1',
+          cashAccountId: card.id,
+          type: 'Buy',
+          units: 1,
+          price: 500,
+          fees: 0,
+          amount: 500,
+        },
+        {
+          id: 'sell-cash',
+          date: '2026-12-04',
+          assetId: 'asset-1',
+          cashAccountId: cash.id,
+          type: 'Sell',
+          units: 1,
+          price: 300,
+          fees: 0,
+          amount: 300,
+        },
+      ],
+    })
+
+    const flow = cashFlowStatement(state, december)
+    expect(flow.investing.total).toBe(100)
+    expect(flow.endingBalance).toBe(1100)
+  })
 })
+

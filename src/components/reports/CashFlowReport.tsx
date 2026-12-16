@@ -153,7 +153,7 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
         <div>
           <h3 className="text-base font-bold text-ios-label-primary">งบกระแสเงินสด (Cash Flow Statement)</h3>
           <p className="text-xs text-ios-label-tertiary">
-            แสดงการเคลื่อนไหวของเงินสดจริง • {periodLabel}
+            แสดงการเคลื่อนไหวของเงินสดจริง • {periodLabel} • ไม่รวมรายจ่ายบัตรเครดิตที่ยังไม่ชำระ
           </p>
         </div>
         <div className="flex flex-wrap gap-2 text-xs">
@@ -245,7 +245,7 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
       </div>
 
       <p className="text-center text-[11px] text-ios-label-tertiary">
-        รายการโอนระหว่างบัญชีเงินสดไม่นับในกระแสเงินสด • คลิกหมวดหมู่เพื่อดูรายการ (drilldown)
+        รายจ่ายบัตรเครดิตจะนับตอนชำระบิล • เงินปันผลนับครั้งเดียว • รายการโอนระหว่างบัญชีเงินสดไม่นับ • คลิกหมวดหมู่เพื่อดูรายการ (drilldown)
       </p>
     </div>
   )

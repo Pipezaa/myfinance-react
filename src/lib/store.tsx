@@ -32,7 +32,7 @@ import {
 
 const STORAGE_KEY = 'myfin.react.state.v7'
 const PREFS_KEY = 'myfin.react.prefs.v1'
-const LIVE_CACHE_KEY = 'myfin:live-state:v3'
+const LIVE_CACHE_KEY = 'myfin:live-state:v4'
 
 export function uid(prefix = 'id'): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
