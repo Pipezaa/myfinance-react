@@ -40,7 +40,13 @@ interface SpecialDrilldownContextValue {
   openSpecialDrilldown: (payload: SpecialDrilldownPayload) => void
 }
 
+interface SpecialDrilldownStateValue {
+  payload: SpecialDrilldownPayload | null
+  close: () => void
+}
+
 const SpecialDrilldownContext = createContext<SpecialDrilldownContextValue | null>(null)
+const SpecialDrilldownStateContext = createContext<SpecialDrilldownStateValue | null>(null)
 
 const TONE_CLASS: Record<SpecialDrilldownTone, string> = {
   income: 'text-ios-green',
@@ -66,14 +72,27 @@ export function SpecialDrilldownProvider({ children }: { children: ReactNode }) 
   const openSpecialDrilldown = useCallback((next: SpecialDrilldownPayload) => {
     setPayload(next)
   }, [])
+  const close = useCallback(() => setPayload(null), [])
   const value = useMemo(() => ({ openSpecialDrilldown }), [openSpecialDrilldown])
+  const stateValue = useMemo(() => ({ payload, close }), [payload, close])
 
   return (
     <SpecialDrilldownContext.Provider value={value}>
-      {children}
-      <SpecialDrilldownDialog payload={payload} onClose={() => setPayload(null)} />
+      <SpecialDrilldownStateContext.Provider value={stateValue}>
+        {children}
+      </SpecialDrilldownStateContext.Provider>
     </SpecialDrilldownContext.Provider>
   )
+}
+
+/**
+ * Renders the specialized drilldown. Place this component inside the regular
+ * DrilldownProvider so its TransactionDetailDialog can still cross-filter.
+ */
+export function SpecialDrilldownHost() {
+  const state = useContext(SpecialDrilldownStateContext)
+  if (!state) return null
+  return <SpecialDrilldownDialog payload={state.payload} onClose={state.close} />
 }
 
 export function useSpecialDrilldown(): SpecialDrilldownContextValue {
