@@ -67,20 +67,22 @@ function AppShell() {
           <SyncBanner />
           <ErrorBoundary key={location.pathname} label="หน้านี้">
             <Suspense fallback={<RouteFallback />}>
-              <Routes>
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/transactions" element={<Transactions />} />
-                <Route path="/credit-cards" element={<CreditCards />} />
-                <Route path="/investments" element={<Investments />} />
-                <Route path="/reports" element={<Reports />} />
-                <Route path="/liabilities" element={<Liabilities />} />
-                <Route path="/masters" element={<Masters />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/yearly-comparison" element={<YearlyComparison />} />
-                <Route path="/map-report" element={<MapReport />} />
-                <Route path="/" element={<Navigate to="/dashboard" replace />} />
-                <Route path="*" element={<Navigate to="/dashboard" replace />} />
-              </Routes>
+              <div key={location.pathname} className="page-enter">
+                <Routes>
+                  <Route path="/dashboard" element={<Dashboard />} />
+                  <Route path="/transactions" element={<Transactions />} />
+                  <Route path="/credit-cards" element={<CreditCards />} />
+                  <Route path="/investments" element={<Investments />} />
+                  <Route path="/reports" element={<Reports />} />
+                  <Route path="/liabilities" element={<Liabilities />} />
+                  <Route path="/masters" element={<Masters />} />
+                  <Route path="/settings" element={<Settings />} />
+                  <Route path="/yearly-comparison" element={<YearlyComparison />} />
+                  <Route path="/map-report" element={<MapReport />} />
+                  <Route path="/" element={<Navigate to="/dashboard" replace />} />
+                  <Route path="*" element={<Navigate to="/dashboard" replace />} />
+                </Routes>
+              </div>
             </Suspense>
           </ErrorBoundary>
         </main>

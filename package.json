@@ -50,6 +50,7 @@
     "oxlint": "^1.97.0",
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.3",
     "vitest": "^4.0.18"
