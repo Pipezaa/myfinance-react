@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildMasterPayload, mapServerTransactions, mergeDeltaTransactions } from './backend'
+import { buildMasterPayload, buildTxPayload, mapServerTransactions, mergeDeltaTransactions } from './backend'
 import type { Transaction } from './types'
 
 describe('buildMasterPayload', () => {
@@ -124,5 +124,65 @@ describe('mapServerTransactions timestamps', () => {
     const [invalid] = mapServerTransactions([row({ timestamp: 'not-a-date' })])
     expect(missing.recordedAt).toBeUndefined()
     expect(invalid.recordedAt).toBeUndefined()
+  })
+})
+
+describe('attachment uploads', () => {
+  const image = 'data:image/jpeg;base64,AAAA'
+
+  it('sends the full data URL so Code.gs can decode it', () => {
+    const payload = buildTxPayload({
+      date: '2026-12-16T10:00',
+      type: 'expense',
+      accountId: 'cash',
+      categoryId: 'food',
+      amount: 100,
+      note: 'test',
+      isPaid: false,
+      images: [image],
+    })
+
+    const files = JSON.parse(String(payload.fileData))
+    expect(files).toHaveLength(1)
+    expect(files[0]).toMatchObject({
+      base64: image,
+      type: 'image/jpeg',
+      name: 'attachment-1.jpg',
+    })
+    expect(payload.attachment_url).toBeUndefined()
+  })
+
+  it('keeps existing URLs and appends new uploads on edit', () => {
+    const payload = buildTxPayload(
+      {
+        date: '2026-12-16T10:00',
+        type: 'expense',
+        accountId: 'cash',
+        categoryId: 'food',
+        amount: 100,
+        note: 'test',
+        isPaid: true,
+        images: ['https://lh3.googleusercontent.com/d/old', image],
+      },
+      {
+        isEdit: true,
+        existingId: 'tx-1',
+        existingImages: ['https://lh3.googleusercontent.com/d/old'],
+      }
+    )
+
+    expect(payload.attachment_url).toBe('https://lh3.googleusercontent.com/d/old')
+    const files = JSON.parse(String(payload.fileData))
+    expect(files[0].base64).toBe(image)
+  })
+
+  it('sends full data URLs for master images too', () => {
+    const payload = buildMasterPayload(
+      'account',
+      { name: '??????????', type: 'cash', status: 'Active', image },
+      false
+    )
+    const file = JSON.parse(String(payload.fileData))
+    expect(file.base64).toBe(image)
   })
 })

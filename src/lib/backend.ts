@@ -140,7 +140,10 @@ function num(value: unknown, fallback = 0): number {
 function dataUrlToFile(dataUrl: string, name: string): { base64: string; type: string; name: string } | null {
   const match = /^data:([^;]+);base64,(.*)$/.exec(dataUrl)
   if (!match) return null
-  return { base64: match[2], type: match[1], name }
+  // Code.gs `uploadFileToDrive` decodes `base64Data.split(',')[1]`, so it needs the
+  // FULL data URL (legacy app sends `FileReader.result`). Sending bare base64 makes
+  // the Drive upload fail silently while the transaction still saves.
+  return { base64: dataUrl, type: match[1], name }
 }
 
 /** Build the JSON string expected by Code.gs `fileData` from data-URL attachments. */
@@ -787,7 +790,7 @@ function transactionAttachmentPayload(
   return payload
 }
 
-function buildTxPayload(
+export function buildTxPayload(
   input: TransactionInputForServer,
   options: {
     isEdit?: boolean
