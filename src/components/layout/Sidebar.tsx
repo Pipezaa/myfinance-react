@@ -1,0 +1,142 @@
+import { NavLink, useNavigate } from 'react-router-dom'
+import { cn } from '@/lib/utils'
+import { NAV_ITEMS } from '@/lib/nav'
+import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
+import { ChevronLeft, ChevronRight, Plus, Wallet, X } from 'lucide-react'
+
+interface SidebarProps {
+  collapsed: boolean
+  onToggleCollapse: () => void
+  mobileOpen: boolean
+  onMobileClose: () => void
+}
+
+export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose }: SidebarProps) {
+  const { openAdd } = useTxDialog()
+  const navigate = useNavigate()
+
+  return (
+    <>
+      {/* Mobile overlay */}
+      <div
+        onClick={onMobileClose}
+        className={cn(
+          'fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity lg:hidden',
+          mobileOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        )}
+      />
+
+      <aside
+        className={cn(
+          'fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-ios-gray-5 bg-ios-bg-primary transition-all duration-300 dark:border-gray-800',
+          'w-64',
+          mobileOpen ? 'translate-x-0' : '-translate-x-full',
+          'lg:translate-x-0',
+          collapsed ? 'lg:w-[76px]' : 'lg:w-64'
+        )}
+      >
+        {/* Brand */}
+        <div className="flex h-16 items-center justify-between gap-2 border-b border-ios-gray-5 px-4 dark:border-gray-800">
+          <div className={cn('flex items-center gap-2 overflow-hidden', collapsed && 'lg:hidden')}>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-ios-blue/10">
+              <Wallet className="h-5 w-5 text-ios-blue" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-ios-label-primary">MyWealth</p>
+              <p className="truncate text-[11px] text-ios-label-tertiary">Personal Finance</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onMobileClose}
+            className="rounded-lg p-2 text-ios-label-secondary hover:bg-ios-gray-6 lg:hidden dark:hover:bg-gray-800"
+            aria-label="ปิดเมนู"
+          >
+            <X className="h-5 w-5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className={cn(
+              'hidden rounded-lg p-2 text-ios-label-secondary transition-colors hover:bg-ios-gray-6 lg:block dark:hover:bg-gray-800',
+              collapsed && 'mx-auto'
+            )}
+            aria-label={collapsed ? 'ขยายเมนู' : 'ย่อเมนู'}
+          >
+            {collapsed ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {/* Add transaction */}
+        <div className="p-3">
+          <button
+            type="button"
+            onClick={() => {
+              openAdd('expense')
+              onMobileClose()
+            }}
+            className={cn(
+              'flex w-full items-center justify-center gap-2 rounded-ios bg-ios-blue px-3 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-600',
+              collapsed && 'lg:px-0'
+            )}
+          >
+            <Plus className="h-5 w-5 shrink-0" />
+            <span className={cn(collapsed && 'lg:hidden')}>เพิ่มรายการ</span>
+          </button>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-4">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon
+            return (
+              <NavLink
+                key={item.id}
+                to={item.href}
+                onClick={onMobileClose}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-3 rounded-ios px-3 py-2.5 text-sm transition-colors',
+                    collapsed && 'lg:justify-center lg:px-0',
+                    isActive
+                      ? 'bg-ios-blue/10 font-semibold text-ios-blue'
+                      : 'text-ios-label-secondary hover:bg-ios-gray-6 hover:text-ios-label-primary dark:hover:bg-gray-800'
+                  )
+                }
+                title={item.label}
+              >
+                <Icon className="h-5 w-5 shrink-0" />
+                <span className={cn('truncate', collapsed && 'lg:hidden')}>{item.label}</span>
+              </NavLink>
+            )
+          })}
+        </nav>
+
+        {/* Footer */}
+        <div className="border-t border-ios-gray-5 p-3 dark:border-gray-800">
+          <button
+            type="button"
+            onClick={() => {
+              navigate('/settings')
+              onMobileClose()
+            }}
+            className={cn(
+              'flex w-full items-center gap-2 rounded-ios bg-ios-gray-6 px-3 py-2 text-left transition-colors hover:bg-ios-gray-5 dark:bg-gray-800 dark:hover:bg-gray-700',
+              collapsed && 'lg:justify-center lg:px-0'
+            )}
+          >
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ios-blue/10 text-xs font-bold text-ios-blue">
+              MW
+            </span>
+            <span className={cn('min-w-0', collapsed && 'lg:hidden')}>
+              <span className="block truncate text-xs font-semibold text-ios-label-primary">MyWealth</span>
+              <span className="block truncate text-[11px] text-ios-label-tertiary">เวอร์ชัน 2.0.0</span>
+            </span>
+          </button>
+        </div>
+      </aside>
+    </>
+  )
+}

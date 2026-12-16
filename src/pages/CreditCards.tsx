@@ -1,0 +1,466 @@
+import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
+import { useData } from '@/lib/store'
+import { creditCardSummary, creditUsed, accountBalance } from '@/lib/analytics'
+import { daysUntilDate, formatDate, formatMoney, toISODate } from '@/lib/format'
+import type { Account } from '@/lib/types'
+import { MasterDialog } from '@/components/masters/MasterDialog'
+import { CategoryAvatar } from '@/components/common/CategoryAvatar'
+import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { AttachmentUpload } from '@/components/common/AttachmentUpload'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Progress } from '@/components/ui/progress'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { AlertCircle, CreditCard as CardIcon, Plus, Settings2, TrendingUp, Wallet } from 'lucide-react'
+import { CreditCardDetailDialog } from '@/components/credit-cards/CreditCardDetailDialog'
+
+export function CreditCards() {
+  const data = useData()
+  const { accounts, preferences, categories, payCreditCard } = data
+
+  const cards = accounts.filter((account) => account.type === 'credit' && account.status === 'Active')
+  const [formOpen, setFormOpen] = useState(false)
+  const [editing, setEditing] = useState<Account | null>(null)
+  const [payCard, setPayCard] = useState<Account | null>(null)
+  const [payFrom, setPayFrom] = useState('')
+  const [payDate, setPayDate] = useState('')
+  const [selectedIds, setSelectedIds] = useState<string[]>([])
+  const [paymentImages, setPaymentImages] = useState<string[]>([])
+  const [detailCard, setDetailCard] = useState<Account | null>(null)
+
+  const sourceAccounts = useMemo(
+    () => accounts.filter((account) => account.type !== 'credit' && account.status === 'Active'),
+    [accounts]
+  )
+
+  const totalLimit = cards.reduce((sum, card) => sum + (card.creditLimit ?? 0), 0)
+  const totalUsed = cards.reduce((sum, card) => sum + creditUsed(data, card.id), 0)
+
+  const paySummary = useMemo(
+    () => (payCard ? creditCardSummary(data, payCard) : null),
+    [data, payCard]
+  )
+
+  const unpaidItems = useMemo(() => {
+    if (!paySummary) return []
+    return paySummary.outstandingTransactions
+      .filter((tx) => !tx.isPaid)
+      .sort((a, b) => b.date.localeCompare(a.date))
+  }, [paySummary])
+
+  const selectedTotal = unpaidItems
+    .filter((item) => selectedIds.includes(item.id))
+    .reduce((sum, item) => sum + item.amount, 0)
+
+  const allSelected = unpaidItems.length > 0 && selectedIds.length === unpaidItems.length
+
+  const toggleItem = (id: string) => {
+    setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+  }
+
+  const toggleAll = () => {
+    setSelectedIds(allSelected ? [] : unpaidItems.map((item) => item.id))
+  }
+
+  const openPay = (card: Account) => {
+    const summary = creditCardSummary(data, card)
+    const unpaid = summary.outstandingTransactions.filter((tx) => !tx.isPaid).map((tx) => tx.id)
+    const now = new Date()
+    setPayCard(card)
+    setPayFrom(sourceAccounts[0]?.id ?? '')
+    setPaymentImages([])
+    setPayDate(
+      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(
+        now.getHours()
+      ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+    )
+    setSelectedIds(unpaid)
+  }
+
+  const submitPayment = () => {
+    if (!payCard) return
+    if (selectedIds.length === 0) {
+      toast.error('กรุณาเลือกรายการที่ต้องการชำระ')
+      return
+    }
+    const available = accountBalance(data, payFrom)
+    if (selectedTotal > Math.max(0, available)) {
+      toast.error('ยอดเงินในบัญชีไม่พอ', {
+        description: `ต้องชำระ ${formatMoney(selectedTotal, preferences)} • คงเหลือ ${formatMoney(available, preferences)}`,
+      })
+      return
+    }
+    payCreditCard(payCard.id, payFrom, selectedIds, payDate || undefined, paymentImages)
+    setPayCard(null)
+    setSelectedIds([])
+    setPaymentImages([])
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span className="rounded-full bg-ios-blue/10 px-3 py-1 font-medium text-ios-blue">
+            วงเงินรวม {formatMoney(totalLimit, preferences)}
+          </span>
+          <span className="rounded-full bg-ios-red/10 px-3 py-1 font-medium text-ios-red">
+            ใช้ไป {formatMoney(totalUsed, preferences)}
+          </span>
+          <span className="rounded-full bg-ios-green/10 px-3 py-1 font-medium text-ios-green">
+            เหลือ {formatMoney(Math.max(0, totalLimit - totalUsed), preferences)}
+          </span>
+        </div>
+        <Button
+          className="gap-2"
+          onClick={() => {
+            setEditing(null)
+            setFormOpen(true)
+          }}
+        >
+          <Plus className="h-4 w-4" />
+          เพิ่มบัตร
+        </Button>
+      </div>
+
+      <div className="ios-card p-4">
+        <div className="flex items-center justify-between text-sm">
+          <span className="font-medium text-ios-label-primary">การใช้วงเงินรวม</span>
+          <span className="text-ios-label-tertiary">
+            {formatMoney(totalUsed, preferences)} / {formatMoney(totalLimit, preferences)}
+          </span>
+        </div>
+        <Progress
+          value={totalLimit > 0 ? Math.min(100, (totalUsed / totalLimit) * 100) : 0}
+          indicatorClassName="bg-ios-blue"
+          className="mt-2 h-2.5"
+        />
+      </div>
+
+      {cards.length === 0 ? (
+        <div className="ios-card p-8 text-center">
+          <p className="text-sm text-ios-label-tertiary">ยังไม่มีบัตรเครดิต</p>
+          <Button
+            className="mt-3 gap-2"
+            onClick={() => {
+              setEditing(null)
+              setFormOpen(true)
+            }}
+          >
+            <Plus className="h-4 w-4" />
+            เพิ่มบัตรแรก
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          {cards.map((card) => {
+            const summary = creditCardSummary(data, card)
+            const used = summary.currentUsage
+            const limit = summary.creditLimit
+            const percent = limit > 0 ? Math.round((used / limit) * 100) : 0
+            const dueIn = daysUntilDate(summary.dueDate)
+            const over = percent >= 80
+
+            return (
+              <div key={card.id} className="ios-card overflow-hidden">
+                <div className={cn('bg-gradient-to-br p-4 text-white', card.gradient ?? 'from-slate-600 to-slate-800')}>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-base font-bold">{card.name}</p>
+                      <p className="mt-0.5 text-xs text-white/80">
+                        ตัดรอบวันที่ {formatDate(toISODate(summary.statementDate), preferences)} • ครบกำหนด{' '}
+                        {formatDate(toISODate(summary.dueDate), preferences)}
+                      </p>
+                    </div>
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/20">
+                      {card.image ? (
+                        <img src={card.image} alt={card.name} className="h-full w-full object-cover" />
+                      ) : (
+                        <CardIcon className="h-4 w-4" />
+                      )}
+                    </span>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-2 gap-3">
+                    <div>
+                      <p className="text-[11px] text-white/70">วงเงินคงเหลือ</p>
+                      <p className="text-lg font-bold">
+                        {formatMoney(summary.remainingLimit, preferences)}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-white/70">
+                        ครบกำหนด {formatDate(toISODate(summary.dueDate), preferences)}
+                      </p>
+                      <p className="text-lg font-bold">
+                        {dueIn === 0 ? 'วันนี้' : dueIn > 0 ? `อีก ${dueIn} วัน` : `เลย ${-dueIn} วัน`}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-white/70">ยอดใช้ไป</p>
+                      <p className="text-sm font-semibold">{formatMoney(used, preferences)}</p>
+                    </div>
+                    <div>
+                      <p className="text-[11px] text-white/70">วงเงินรวม</p>
+                      <p className="text-sm font-semibold">{formatMoney(limit, preferences)}</p>
+                    </div>
+                  </div>
+
+                  <div className="mt-4">
+                    <div className="mb-1 flex items-center justify-between text-[11px] text-white/80">
+                      <span>ใช้ไป {percent}%</span>
+                      <span>{formatMoney(used, preferences)}</span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-white/20">
+                      <div
+                        className={cn('h-full rounded-full transition-all', over ? 'bg-ios-red' : 'bg-white')}
+                        style={{ width: `${Math.min(percent, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-white/10 p-2.5 text-[11px]">
+                    <div className="min-w-0">
+                      <p className="text-white/70">ยอดที่ต้องชำระรอบนี้</p>
+                      <p className="truncate text-sm font-bold">
+                        {formatMoney(summary.outstandingBalance, preferences)}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-white/70">ยอดที่จะต้องจ่ายรอบถัดไป</p>
+                      <p className="truncate text-sm font-semibold">
+                        {formatMoney(summary.unbilledBalance, preferences)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 p-3">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 gap-1.5"
+                    onClick={() => openPay(card)}
+                    disabled={used <= 0}
+                  >
+                    <Wallet className="h-4 w-4" />
+                    ชำระเงิน
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 gap-1.5"
+                    onClick={() => setDetailCard(card)}
+                  >
+                    <TrendingUp className="h-4 w-4" />
+                    รายละเอียด
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1 gap-1.5"
+                    onClick={() => {
+                      setEditing(card)
+                      setFormOpen(true)
+                    }}
+                  >
+                    <Settings2 className="h-4 w-4" />
+                    ตั้งค่า
+                  </Button>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      {cards.some((card) => (card.creditLimit ?? 0) > 0 && creditUsed(data, card.id) / (card.creditLimit ?? 1) >= 0.8) && (
+        <div className="flex items-start gap-3 rounded-ios border border-ios-orange/30 bg-ios-orange/10 p-3">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-ios-orange" />
+          <p className="text-sm text-ios-label-primary">
+            มีบัตรที่ใช้วงเงินเกิน 80% — ควรวางแผนชำระเพื่อรักษาสภาพคล่อง
+          </p>
+        </div>
+      )}
+
+      {/* Add / edit card */}
+      <MasterDialog
+        kind="account"
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        initial={
+          editing
+            ? {
+                ...editing,
+                initialBalance: editing.initialBalance,
+              }
+            : { type: 'credit', status: 'Active', initialBalance: 0 }
+        }
+      />
+
+      {/* Payment — select unpaid transactions */}
+      <Dialog
+        open={payCard !== null}
+        onOpenChange={(open) => {
+          if (!open) setPayCard(null)
+        }}
+      >
+        <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto overflow-x-hidden">
+          <DialogHeader>
+            <DialogTitle>ชำระบิลบัตรเครดิต</DialogTitle>
+            <DialogDescription>
+              {payCard
+                ? `${payCard.name} • ยอดที่ต้องชำระรอบนี้ ${formatMoney(paySummary?.outstandingBalance ?? 0, preferences)}`
+                : undefined}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="cc-pay-date">วันที่ชำระเงิน</Label>
+                <Input
+                  id="cc-pay-date"
+                  type="datetime-local"
+                  value={payDate}
+                  onChange={(event) => setPayDate(event.target.value)}
+                />
+              </div>
+              <div className="min-w-0 space-y-2">
+                <Label>ชำระจากบัญชี</Label>
+                <Select value={payFrom || undefined} onValueChange={setPayFrom}>
+                  <SelectTrigger>
+                    <span className="flex! min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                      <SelectValue placeholder="เลือกบัญชี" />
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sourceAccounts.map((account) => (
+                      <SelectItem key={account.id} value={account.id} textValue={account.name}>
+                        <span className="flex items-center gap-2">
+                          <EntityAvatar
+                            image={account.image}
+                            fallback="💳"
+                            color="#007aff"
+                            size="xs"
+                            shape="rounded"
+                            className="h-5 w-5 text-[10px]"
+                            alt={account.name}
+                          />
+                          <span className="truncate">{account.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between">
+                <Label>เลือกรายการที่ต้องการชำระ</Label>
+                <button
+                  type="button"
+                  className="text-xs font-medium text-ios-blue"
+                  onClick={toggleAll}
+                  disabled={unpaidItems.length === 0}
+                >
+                  {allSelected ? 'ยกเลิกเลือกทั้งหมด' : 'เลือกทั้งหมด'}
+                </button>
+              </div>
+
+              <div className="max-h-64 overflow-y-auto rounded-ios border border-ios-gray-5 dark:border-gray-800">
+                {unpaidItems.length === 0 ? (
+                  <p className="py-8 text-center text-sm text-ios-label-tertiary">
+                    ไม่มีรายการค้างชำระในรอบบิลนี้
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
+                    <li className="sticky top-0 z-10 flex items-center gap-3 bg-ios-bg-secondary px-3 py-2 text-xs font-semibold text-ios-label-tertiary dark:bg-gray-900">
+                      <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
+                      <span>เลือกทั้งหมด ({unpaidItems.length})</span>
+                    </li>
+                    {unpaidItems.map((item) => {
+                      const category = categories.find((entry) => entry.id === item.categoryId)
+                      const checked = selectedIds.includes(item.id)
+                      return (
+                        <li key={item.id}>
+                          <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900">
+                            <Checkbox checked={checked} onCheckedChange={() => toggleItem(item.id)} />
+                            <CategoryAvatar category={category} size="sm" />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm text-ios-label-primary">
+                                {item.note || category?.name}
+                              </p>
+                              <p className="text-[11px] text-ios-label-tertiary">
+                                {new Date(item.date).toLocaleDateString('th-TH', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                })}{' '}
+                                • {category?.name ?? 'ไม่ระบุ'}
+                                {item.installmentNo
+                                  ? ` • ผ่อน ${item.installmentNo}/${item.installmentTotal}`
+                                  : ''}
+                              </p>
+                            </div>
+                            <span className="shrink-0 text-sm font-semibold text-ios-red">
+                              {formatMoney(item.amount, preferences)}
+                            </span>
+                          </label>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>ไฟล์แนบ</Label>
+              <AttachmentUpload value={paymentImages} onChange={setPaymentImages} label="แนบหลักฐานการชำระ" />
+            </div>
+          </div>
+
+          <DialogFooter className="flex-wrap gap-3 sm:items-center sm:justify-between">
+            <div className="text-left">
+              <p className="text-[11px] uppercase tracking-wide text-ios-label-tertiary">
+                ยอดรวมที่เลือก ({selectedIds.length} รายการ)
+              </p>
+              <p className="text-xl font-bold text-ios-label-primary">
+                {formatMoney(selectedTotal, preferences)}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" onClick={() => setPayCard(null)}>
+                ยกเลิก
+              </Button>
+              <Button onClick={submitPayment} disabled={selectedIds.length === 0}>
+                ยืนยันการชำระ
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Full card detail */}
+      <CreditCardDetailDialog card={detailCard} onClose={() => setDetailCard(null)} onPay={openPay} />
+    </div>
+  )
+}

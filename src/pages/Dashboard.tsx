@@ -1,0 +1,661 @@
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { cn } from '@/lib/utils'
+import { useData } from '@/lib/store'
+import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
+import { useDrilldown } from '@/components/reports/DrilldownProvider'
+import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
+import {
+  accountBalance,
+  assetStats,
+  autoTrendBucket,
+  budgetStatuses,
+  categoryBreakdown,
+  creditUsed,
+  customDateRange,
+  dailyTotals,
+  filterTransactions,
+  monthlyTotals,
+  periodRange,
+  rangeFromKey,
+  sumTransactions,
+  trendTotals,
+  type Period,
+} from '@/lib/analytics'
+import { formatMoney, currentMonthKey, toISODate, todayISO } from '@/lib/format'
+import type { Transaction } from '@/lib/types'
+import { categoryLabelForTx, primaryCategoryForTx } from '@/lib/types'
+import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
+import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
+import { TrendChart, type TrendPoint } from '@/components/charts/TrendChart'
+import { CategoryAvatar } from '@/components/common/CategoryAvatar'
+import { CustomDateRangeFields } from '@/components/common/CustomDateRangeFields'
+import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
+import { Switch } from '@/components/ui/switch'
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from '@/components/ui/sheet'
+import { InvestmentDialog } from '@/components/investments/InvestmentDialogs'
+import { FinancialCalendar } from '@/components/calendar/FinancialCalendar'
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  CreditCard,
+  PiggyBank,
+  Settings2,
+  Sparkles,
+  Target,
+  TrendingUp,
+  Wallet,
+} from 'lucide-react'
+
+type DashboardPeriod = Period | 'custom'
+
+const PERIODS: Array<{ value: DashboardPeriod; label: string }> = [
+  { value: 'day', label: 'วัน' },
+  { value: 'week', label: 'สัปดาห์' },
+  { value: 'month', label: 'เดือน' },
+  { value: 'year', label: 'ปี' },
+  { value: 'custom', label: 'กำหนดเอง' },
+]
+
+const WIDGET_LABELS: Record<string, string> = {
+  hero: 'ยอดคงเหลือ',
+  quick: 'เมนูด่วน',
+  stats: 'สรุปช่วงเวลา',
+  budget: 'งบประมาณ',
+  charts: 'กราฟ',
+  calendar: 'ปฏิทินธุรกรรม',
+  cards: 'บัตรเครดิต',
+  recent: 'รายการล่าสุด',
+}
+
+export function Dashboard() {
+  const navigate = useNavigate()
+  const data = useData()
+  const { transactions, categories, accounts, preferences } = data
+  const { openAdd } = useTxDialog()
+  const { openDrilldown } = useDrilldown()
+  const { openBudgetDetail } = useBudgetDetail()
+
+  const [period, setPeriod] = useState<DashboardPeriod>('month')
+  const [customStart, setCustomStart] = useState(() => {
+    const now = new Date()
+    return toISODate(new Date(now.getFullYear(), now.getMonth(), 1))
+  })
+  const [customEnd, setCustomEnd] = useState(() => todayISO())
+  const [customizeOpen, setCustomizeOpen] = useState(false)
+  const [investmentOpen, setInvestmentOpen] = useState(false)
+  const [detailTx, setDetailTx] = useState<Transaction | null>(null)
+
+  const range = useMemo(
+    () => (period === 'custom' ? customDateRange(customStart, customEnd) : periodRange(period)),
+    [period, customStart, customEnd]
+  )
+  const periodTx = useMemo(
+    () => filterTransactions(transactions, { range }).sort((a, b) => b.date.localeCompare(a.date)),
+    [transactions, range]
+  )
+
+  const income = sumTransactions(periodTx, 'income')
+  const expense = sumTransactions(periodTx, 'expense')
+  const cash = accounts
+    .filter((account) => account.type !== 'credit' && account.type !== 'investment')
+    .reduce((sum, account) => sum + accountBalance(data, account.id), 0)
+  const investmentValue = data.assets.reduce((sum, asset) => sum + assetStats(data, asset).value, 0)
+  const cardDebt = accounts
+    .filter((account) => account.type === 'credit')
+    .reduce((sum, account) => sum + creditUsed(data, account.id), 0)
+  const netWorth = cash + investmentValue - cardDebt
+  const savingsRate = income > 0 ? Math.round(((income - expense) / income) * 100) : 0
+  const savingsGoal = Math.min(100, Math.max(0, preferences.savingsGoal || 0))
+  const goals = budgetStatuses(data)
+
+  const expenseBreakdown = useMemo(
+    () => categoryBreakdown(periodTx, categories, 'expense'),
+    [periodTx, categories]
+  )
+
+  const donutData = useMemo<DonutSlice[]>(
+    () =>
+      expenseBreakdown.slice(0, 7).map((row) => ({
+        id: row.categoryId,
+        name: row.name,
+        value: row.amount,
+        color: row.color,
+        category: categories.find((category) => category.id === row.categoryId),
+      })),
+    [expenseBreakdown, categories]
+  )
+
+  const trend = useMemo<TrendPoint[]>(() => {
+    if (period === 'custom') {
+      return trendTotals(transactions, autoTrendBucket(range), range)
+    }
+    if (period === 'day' || period === 'week') {
+      return dailyTotals(transactions, 7)
+    }
+    return monthlyTotals(transactions, period === 'year' ? 12 : 6)
+  }, [transactions, period, range])
+
+  const recent = useMemo(() => {
+    // Only show transactions up to the end of today (hide future installment rows)
+    const endOfToday = new Date()
+    endOfToday.setHours(23, 59, 59, 999)
+    const cutoff = endOfToday.getTime()
+    return transactions
+      .filter((tx) => {
+        const time = new Date(tx.date).getTime()
+        return Number.isNaN(time) || time <= cutoff
+      })
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .slice(0, 6)
+  }, [transactions])
+
+  const cards = accounts.filter((account) => account.type === 'credit' && account.status === 'Active')
+
+  const openCategory = (categoryId: string, name: string) =>
+    openDrilldown({
+      title: `รายจ่าย ${name}`,
+      type: 'expense',
+      categoryId,
+      range,
+    })
+
+  const openTx = (tx: Transaction) => setDetailTx(tx)
+
+  const hero = (
+    <div
+      key="hero"
+      style={{
+        backgroundImage:
+          'linear-gradient(135deg, var(--color-ios-blue) 0%, color-mix(in srgb, var(--color-ios-blue) 62%, #111827) 58%, color-mix(in srgb, var(--color-ios-blue) 30%, #111827) 100%)',
+      }}
+      className="relative overflow-hidden rounded-ios-xl p-5 text-white shadow-ios-lg"
+    >
+      <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/10" />
+      <div className="pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full bg-white/5" />
+
+      <div className="relative flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-white/70">ยอดเงินคงเหลือ</p>
+          <p className="mt-1 truncate text-3xl font-bold tracking-tight">
+            {formatMoney(netWorth, preferences)}
+          </p>
+          <p className="mt-1 text-xs text-white/70">
+            เงินสด {formatMoney(cash, preferences)} • ลงทุน {formatMoney(investmentValue, preferences)} • บัตร{' '}
+            {formatMoney(cardDebt, preferences)}
+          </p>
+        </div>
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+          <Wallet className="h-5 w-5" />
+        </span>
+      </div>
+
+      <div className="relative mt-4 grid grid-cols-3 gap-2 text-center">
+        <div className="rounded-xl bg-white/10 px-2 py-2">
+          <p className="text-[10px] text-white/70">รายรับ</p>
+          <p className="truncate text-sm font-semibold">{formatMoney(income, preferences)}</p>
+        </div>
+        <div className="rounded-xl bg-white/10 px-2 py-2">
+          <p className="text-[10px] text-white/70">รายจ่าย</p>
+          <p className="truncate text-sm font-semibold">{formatMoney(expense, preferences)}</p>
+        </div>
+        <div className="rounded-xl bg-white/10 px-2 py-2">
+          <p className="text-[10px] text-white/70">ออม</p>
+          <p className="truncate text-sm font-semibold">{savingsRate}%</p>
+        </div>
+      </div>
+
+      <div className="relative mt-4 flex gap-2">
+        <Button
+          size="sm"
+          onClick={() => openAdd('expense')}
+          className="flex-1 bg-white text-ios-blue hover:bg-white/90"
+        >
+          เพิ่มรายการ
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => navigate('/transactions')}
+          className="flex-1 bg-white/10 text-white hover:bg-white/20"
+        >
+          ดูรายการ
+        </Button>
+      </div>
+    </div>
+  )
+
+  const quick = (
+    <div key="quick" className="ios-card p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-ios-label-primary">เมนูด่วน</h2>
+        <button
+          type="button"
+          onClick={() => setCustomizeOpen(true)}
+          className="flex items-center gap-1 text-xs font-medium text-ios-blue"
+        >
+          <Settings2 className="h-3.5 w-3.5" />
+          ปรับแต่ง
+        </button>
+      </div>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {[
+          { label: 'รายรับ', icon: ArrowUpRight, tone: 'bg-ios-green', onClick: () => openAdd('income') },
+          { label: 'รายจ่าย', icon: ArrowDownRight, tone: 'bg-ios-red', onClick: () => openAdd('expense') },
+          { label: 'โอนเงิน', icon: PiggyBank, tone: 'bg-ios-blue', onClick: () => openAdd('transfer') },
+          { label: 'ลงทุน', icon: TrendingUp, tone: 'bg-ios-purple', onClick: () => setInvestmentOpen(true) },
+        ].map((action) => {
+          const Icon = action.icon
+          return (
+            <button
+              key={action.label}
+              type="button"
+              onClick={action.onClick}
+              className={cn(
+                'flex items-center gap-2 rounded-ios px-3 py-2.5 text-left text-white transition-transform active:scale-[0.98]',
+                action.tone
+              )}
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/20">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="truncate text-sm font-semibold">{action.label}</span>
+            </button>
+          )
+        })}
+      </div>
+    </div>
+  )
+
+  const stats = (
+    <div key="stats" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      {[
+        { label: 'รายรับ', value: formatMoney(income, preferences), tone: 'text-ios-green' },
+        { label: 'รายจ่าย', value: formatMoney(expense, preferences), tone: 'text-ios-red' },
+        { label: 'คงเหลือ', value: formatMoney(income - expense, preferences, { sign: true }), tone: 'text-ios-blue' },
+        {
+          label: 'ออม',
+          value: `${savingsRate}%`,
+          tone: savingsRate >= savingsGoal ? 'text-ios-green' : 'text-ios-purple',
+          hint: savingsGoal > 0 ? `เป้า ${savingsGoal}%` : undefined,
+        },
+      ].map((item) => (
+        <div key={item.label} className="ios-card p-3">
+          <p className="text-[11px] font-medium text-ios-label-tertiary">{item.label}</p>
+          <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>{item.value}</p>
+          {item.hint && <p className="mt-0.5 text-[10px] text-ios-label-tertiary">{item.hint}</p>}
+        </div>
+      ))}
+    </div>
+  )
+
+  const budget = (
+    <div key="budget" className="ios-card p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ios-label-primary">
+          <Target className="h-4 w-4 text-ios-purple" />
+          งบประมาณเดือนนี้
+        </h2>
+        <button
+          type="button"
+          onClick={() => navigate('/masters')}
+          className="flex items-center gap-1 text-xs font-medium text-ios-blue"
+        >
+          จัดการ
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      {goals.length === 0 ? (
+        <button
+          type="button"
+          onClick={() => navigate('/masters')}
+          className="flex w-full items-center gap-2 rounded-ios bg-ios-bg-secondary p-3 text-left text-sm text-ios-label-secondary dark:bg-gray-900"
+        >
+          <Sparkles className="h-4 w-4 text-ios-purple" />
+          ยังไม่มีงบประมาณ — แตะเพื่อวางแผนอัตโนมัติ
+        </button>
+      ) : (
+        <div className="space-y-3">
+          {goals.slice(0, 4).map((item) => {
+            const percent = Math.min(100, item.percent)
+            return (
+              <button
+                key={item.budget.id}
+                type="button"
+                onClick={() =>
+                  openBudgetDetail(
+                    item.budget.categoryId,
+                    /^\d{4}-\d{2}$/.test(item.budget.period) ? item.budget.period : currentMonthKey()
+                  )
+                }
+                className="block w-full text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <CategoryAvatar category={item.category} size="xs" />
+                  <span className="min-w-0 flex-1 truncate text-xs font-medium text-ios-label-primary">
+                    {item.category?.name}
+                  </span>
+                  <span className={cn('text-xs', item.over ? 'text-ios-red' : 'text-ios-label-tertiary')}>
+                    {formatMoney(item.spent, preferences)} / {formatMoney(item.budget.amount, preferences)}
+                  </span>
+                </div>
+                <Progress
+                  value={percent}
+                  indicatorClassName={item.over ? 'bg-ios-red' : percent > 80 ? 'bg-ios-orange' : 'bg-ios-green'}
+                  className="mt-1.5 h-1.5"
+                />
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+
+  const charts = (
+    <div key="charts" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="ios-card p-4">
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-ios-label-primary">รายจ่ายตามหมวด</h2>
+          <button
+            type="button"
+            onClick={() => openDrilldown({ title: 'รายจ่ายทั้งหมด', type: 'expense', range })}
+            className="text-xs font-medium text-ios-blue"
+          >
+            ทั้งหมด
+          </button>
+        </div>
+        <DonutChart
+          data={donutData}
+          preferences={preferences}
+          centerLabel="รายจ่าย"
+          collapsibleLegend
+          onSelect={(slice) => openCategory(slice.id, slice.name)}
+        />
+      </div>
+
+      <div className="ios-card p-4">
+        <h2 className="mb-2 text-sm font-semibold text-ios-label-primary">กระแสเงินสด</h2>
+        <TrendChart
+          data={trend}
+          preferences={preferences}
+          onSelect={(key, point) =>
+            openDrilldown({
+              title: `กระแสเงินสด ${point.fullLabel ?? key}`,
+              type: 'all',
+              range:
+                point.startKey && point.endKey
+                  ? customDateRange(point.startKey, point.endKey)
+                  : rangeFromKey(key),
+            })
+          }
+        />
+      </div>
+    </div>
+  )
+
+  const cardsWidget = (
+    <div key="cards" className="ios-card p-4">
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ios-label-primary">
+          <CreditCard className="h-4 w-4 text-ios-blue" />
+          บัตรเครดิต
+        </h2>
+        <button
+          type="button"
+          onClick={() => navigate('/credit-cards')}
+          className="text-xs font-medium text-ios-blue"
+        >
+          ดูทั้งหมด
+        </button>
+      </div>
+
+      {cards.length === 0 ? (
+        <p className="text-sm text-ios-label-tertiary">ยังไม่มีบัตรเครดิต</p>
+      ) : (
+        <div className="space-y-2">
+          {cards.slice(0, 2).map((card) => {
+            const used = creditUsed(data, card.id)
+            const limit = card.creditLimit ?? 0
+            const percent = limit > 0 ? Math.round((used / limit) * 100) : 0
+            return (
+              <button
+                key={card.id}
+                type="button"
+                onClick={() => navigate('/credit-cards')}
+                className="block w-full rounded-ios bg-ios-bg-secondary p-3 text-left dark:bg-gray-900"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="truncate font-medium text-ios-label-primary">{card.name}</span>
+                  <span className="text-ios-label-tertiary">{percent}%</span>
+                </div>
+                <Progress
+                  value={Math.min(100, percent)}
+                  indicatorClassName={percent >= 80 ? 'bg-ios-red' : percent >= 50 ? 'bg-ios-orange' : 'bg-ios-green'}
+                  className="mt-2 h-1.5"
+                />
+                <p className="mt-1 text-[11px] text-ios-label-tertiary">
+                  ใช้ {formatMoney(used, preferences)} จาก {formatMoney(limit, preferences)}
+                </p>
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+
+  const calendarWidget = (
+    <div key="calendar" className="ios-card p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-ios-label-primary">ปฏิทินธุรกรรม</h2>
+        <button
+          type="button"
+          onClick={() => navigate('/reports')}
+          className="text-xs font-medium text-ios-blue"
+        >
+          ดูรายงาน
+        </button>
+      </div>
+      <FinancialCalendar
+        compact
+        onDayClick={(key) =>
+          openDrilldown({
+            title: `รายการ ${key}`,
+            type: 'all',
+            range: rangeFromKey(key),
+          })
+        }
+      />
+    </div>
+  )
+
+  const recentWidget = (
+    <div key="recent" className="ios-card overflow-hidden">
+      <div className="flex items-center justify-between border-b border-ios-gray-5 p-4 dark:border-gray-800">
+        <h2 className="text-sm font-semibold text-ios-label-primary">รายการล่าสุด</h2>
+        <button
+          type="button"
+          onClick={() => navigate('/transactions')}
+          className="flex items-center gap-1 text-xs font-medium text-ios-blue"
+        >
+          ดูทั้งหมด
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+
+      {recent.length === 0 ? (
+        <div className="p-8 text-center">
+          <p className="text-sm text-ios-label-tertiary">ยังไม่มีรายการ</p>
+          <Button className="mt-3" onClick={() => openAdd('expense')}>
+            เพิ่มรายการแรก
+          </Button>
+        </div>
+      ) : (
+        <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
+          {recent.map((tx) => {
+            const category = primaryCategoryForTx(tx, categories)
+            const categoryLabel = categoryLabelForTx(tx, categories)
+            return (
+              <li key={tx.id}>
+                <button
+                  type="button"
+                  onClick={() => openTx(tx)}
+                  className="flex w-full items-center gap-3 p-3.5 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
+                >
+                  <CategoryAvatar category={category} size="md" type={tx.type} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-ios-label-primary">
+                      {tx.note || categoryLabel}
+                    </span>
+                    <span className="block truncate text-xs text-ios-label-tertiary">
+                      {new Date(tx.date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })} •{' '}
+                      {categoryLabel}
+                      {tx.installmentParentId ? ' • ผ่อน' : ''}
+                      {tx.type === 'expense' &&
+                      accounts.find((account) => account.id === tx.accountId)?.type === 'credit' &&
+                      !tx.isPaid
+                        ? ' • ค้างชำระ'
+                        : ''}
+                    </span>
+                  </span>
+                  <span
+                    className={cn(
+                      'shrink-0 text-sm font-semibold',
+                      tx.type === 'income'
+                        ? 'text-ios-green'
+                        : tx.type === 'transfer'
+                          ? 'text-ios-blue'
+                          : 'text-ios-red'
+                    )}
+                  >
+                    {formatMoney(tx.amount, preferences, { sign: tx.type === 'income' })}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+
+  const widgetMap: Record<string, React.ReactNode> = {
+    hero,
+    quick,
+    stats,
+    budget,
+    charts,
+    calendar: calendarWidget,
+    cards: cardsWidget,
+    recent: recentWidget,
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Period */}
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="no-scrollbar flex max-w-full overflow-x-auto rounded-full bg-ios-bg-secondary p-1 dark:bg-gray-900">
+          {PERIODS.map((item) => (
+            <button
+              key={item.value}
+              type="button"
+              onClick={() => setPeriod(item.value)}
+              className={cn(
+                'shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors',
+                period === item.value
+                  ? 'bg-ios-bg-primary text-ios-label-primary shadow-sm dark:bg-gray-800'
+                  : 'text-ios-label-tertiary'
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <span className="ml-auto text-xs text-ios-label-tertiary">{periodTx.length} รายการ</span>
+        <button
+          type="button"
+          onClick={() => setCustomizeOpen(true)}
+          className="rounded-lg p-2 text-ios-label-secondary hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
+          aria-label="ปรับแต่งหน้าภาพรวม"
+        >
+          <Settings2 className="h-4 w-4" />
+        </button>
+      </div>
+
+      {period === 'custom' && (
+        <div className="ios-card p-3">
+          <CustomDateRangeFields
+            start={customStart}
+            end={customEnd}
+            onStartChange={setCustomStart}
+            onEndChange={setCustomEnd}
+          />
+        </div>
+      )}
+
+      {data.preferences.widgetOrder
+        .filter((key) => data.preferences.widgets[key] !== false)
+        .map((key) => widgetMap[key])
+        .filter(Boolean)}
+
+      <InvestmentDialog open={investmentOpen} onOpenChange={setInvestmentOpen} />
+      <TransactionDetailDialog transaction={detailTx} onClose={() => setDetailTx(null)} />
+
+      <Sheet open={customizeOpen} onOpenChange={setCustomizeOpen}>
+        <SheetContent side="right" className="w-80">
+          <SheetHeader>
+            <SheetTitle>ปรับแต่งหน้าภาพรวม</SheetTitle>
+            <SheetDescription>เปิด/ปิด และจัดลำดับวิดเจ็ต</SheetDescription>
+          </SheetHeader>
+
+          <div className="mt-4 space-y-2">
+            {data.preferences.widgetOrder.map((key) => (
+              <div
+                key={key}
+                className="flex items-center gap-2 rounded-ios border border-ios-gray-5 p-2.5 dark:border-gray-800"
+              >
+                <span className="min-w-0 flex-1 truncate text-sm text-ios-label-primary">
+                  {WIDGET_LABELS[key] ?? key}
+                </span>
+                <div className="flex flex-col">
+                  <button
+                    type="button"
+                    onClick={() => data.moveWidget(key, 'up')}
+                    className="rounded-md p-0.5 text-ios-label-tertiary hover:bg-ios-bg-secondary dark:hover:bg-gray-800"
+                    aria-label="เลื่อนขึ้น"
+                  >
+                    <ChevronUp className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => data.moveWidget(key, 'down')}
+                    className="rounded-md p-0.5 text-ios-label-tertiary hover:bg-ios-bg-secondary dark:hover:bg-gray-800"
+                    aria-label="เลื่อนลง"
+                  >
+                    <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <Switch
+                  checked={data.preferences.widgets[key] !== false}
+                  onCheckedChange={() => data.toggleWidget(key)}
+                />
+              </div>
+            ))}
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
+  )
+}

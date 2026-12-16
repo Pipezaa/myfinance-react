@@ -1,0 +1,566 @@
+import { useMemo, useState } from 'react'
+import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
+import { useData } from '@/lib/store'
+import { daysUntil, formatMoney } from '@/lib/format'
+import { LIABILITY_TYPE_LABELS, type Liability } from '@/lib/types'
+import { MasterDialog } from '@/components/masters/MasterDialog'
+import { LiabilityDetailDialog } from '@/components/liabilities/LiabilityDetailDialog'
+import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
+import { SortableTh } from '@/components/common/SortableHeader'
+import { NumberInput } from '@/components/common/NumberInput'
+import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { AttachmentUpload } from '@/components/common/AttachmentUpload'
+import { useTableSort } from '@/lib/tableSort'
+import type { Transaction } from '@/lib/types'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Car, GraduationCap, Home, Landmark, Plus, Trash2, Wallet } from 'lucide-react'
+
+const ICONS = {
+  'credit-card': Wallet,
+  mortgage: Home,
+  auto: Car,
+  education: GraduationCap,
+  personal: Landmark,
+}
+
+const GRADIENTS: Record<Liability['type'], string> = {
+  'credit-card': 'from-blue-600 to-blue-800',
+  mortgage: 'from-emerald-600 to-emerald-800',
+  auto: 'from-orange-500 to-orange-700',
+  education: 'from-purple-600 to-purple-800',
+  personal: 'from-slate-600 to-slate-800',
+}
+
+export function Liabilities() {
+  const data = useData()
+  const { liabilities, accounts, payees, preferences, payLiability, deleteLiability } = data
+
+  const [form, setForm] = useState<{ open: boolean; initial: Record<string, unknown> | null }>({
+    open: false,
+    initial: null,
+  })
+  const [paying, setPaying] = useState<Liability | null>(null)
+  const [payFrom, setPayFrom] = useState('')
+  const [payPrincipal, setPayPrincipal] = useState('')
+  const [payInterest, setPayInterest] = useState('')
+  const [payDate, setPayDate] = useState('')
+  const [payPayee, setPayPayee] = useState('')
+  const [paymentImages, setPaymentImages] = useState<string[]>([])
+  const [detail, setDetail] = useState<Liability | null>(null)
+  const [detailTx, setDetailTx] = useState<Transaction | null>(null)
+  const [pendingDelete, setPendingDelete] = useState<Liability | null>(null)
+
+  const active = liabilities.filter((item) => item.status === 'Active' && item.remaining > 0.005)
+  const paid = liabilities.filter((item) => item.status === 'Active' && item.remaining <= 0.005)
+  const visibleLiabilities = [...active, ...paid]
+  const totalOriginal = visibleLiabilities.reduce((sum, item) => sum + item.principal, 0)
+  const totalRemaining = visibleLiabilities.reduce((sum, item) => sum + item.remaining, 0)
+  const totalMonthly = active.reduce((sum, item) => sum + item.monthly, 0)
+
+  const sourceAccounts = useMemo(
+    () => accounts.filter((account) => account.type !== 'credit' && account.status === 'Active'),
+    [accounts]
+  )
+
+  const plan = useMemo(
+    () =>
+      [...active]
+        .sort((a, b) => b.rate - a.rate)
+        .map((item, index) => {
+          const extra = Math.max(0, 5000 / Math.max(1, active.length - index))
+          const payment = item.monthly + extra
+          return {
+            ...item,
+            order: index + 1,
+            extra,
+            payment,
+            months: payment > 0 ? Math.ceil(item.remaining / payment) : 0,
+          }
+        }),
+    [active]
+  )
+
+  type PlanSortKey = 'order' | 'name' | 'remaining' | 'rate' | 'payment' | 'months'
+  const {
+    sorted: sortedPlan,
+    sortKey: planSortKey,
+    sortDir: planSortDir,
+    toggleSort: togglePlanSort,
+  } = useTableSort(
+    plan,
+    (item, key: PlanSortKey) => {
+      switch (key) {
+        case 'order':
+          return item.order
+        case 'name':
+          return item.name
+        case 'remaining':
+          return item.remaining
+        case 'rate':
+          return item.rate
+        case 'payment':
+          return item.payment
+        case 'months':
+          return item.months
+      }
+    },
+    'order',
+    'asc'
+  )
+
+  const openPay = (item: Liability) => {
+    const monthlyInterest = Math.round((item.remaining * item.rate) / 100 / 12)
+    setPaying(item)
+    setPayPrincipal(String(Math.min(item.monthly || item.remaining, item.remaining)))
+    setPayInterest(String(monthlyInterest))
+    const now = new Date()
+    setPayDate(
+      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(
+        now.getHours()
+      ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+    )
+    setPayPayee('')
+    setPayFrom(sourceAccounts[0]?.id ?? '')
+    setPaymentImages([])
+  }
+
+  const principalValue = Number(payPrincipal) || 0
+  const interestValue = Number(payInterest) || 0
+  const payTotal = principalValue + interestValue
+
+  const submitPayment = () => {
+    if (!paying) return
+    if (payTotal <= 0) {
+      toast.error('กรุณากรอกยอดเงินต้นหรือดอกเบี้ย')
+      return
+    }
+    if (principalValue > paying.remaining) {
+      toast.error('เงินต้นต้องไม่เกินยอดคงเหลือ', {
+        description: `คงเหลือ ${formatMoney(paying.remaining, preferences)}`,
+      })
+      return
+    }
+    payLiability(paying.id, payFrom, {
+      principal: principalValue,
+      interest: interestValue,
+      date: payDate || undefined,
+      payeeId: payPayee || undefined,
+      images: paymentImages,
+    })
+    setPaying(null)
+    setPaymentImages([])
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2 text-xs">
+          <span className="rounded-full bg-ios-red/10 px-3 py-1 font-medium text-ios-red">
+            คงเหลือ {formatMoney(totalRemaining, preferences)}
+          </span>
+          <span className="rounded-full bg-ios-orange/10 px-3 py-1 font-medium text-ios-orange">
+            ชำระ/เดือน {formatMoney(totalMonthly, preferences)}
+          </span>
+          <span className="rounded-full bg-ios-green/10 px-3 py-1 font-medium text-ios-green">
+            ผ่อนแล้ว {totalOriginal > 0 ? Math.round(((totalOriginal - totalRemaining) / totalOriginal) * 100) : 100}%
+          </span>
+        </div>
+        <Button
+          className="gap-2"
+          onClick={() => setForm({ open: true, initial: null })}
+        >
+          <Plus className="h-4 w-4" />
+          เพิ่มหนี้สิน
+        </Button>
+      </div>
+
+      <Tabs defaultValue="active" className="w-full">
+        <TabsList className="grid grid-cols-3">
+          <TabsTrigger value="active">ค้างชำระ</TabsTrigger>
+          <TabsTrigger value="paid">ชำระครบ</TabsTrigger>
+          <TabsTrigger value="plan">แผนชำระ</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="active" className="mt-4 space-y-3">
+          {active.length === 0 ? (
+            <div className="ios-card p-8 text-center text-sm text-ios-label-tertiary">ไม่มีหนี้คงค้าง 🎉</div>
+          ) : (
+            active.map((item) => {
+              const Icon = ICONS[item.type]
+              const paidPercent = Math.min(
+                100,
+                Math.round(((item.principal - item.remaining) / Math.max(1, item.principal)) * 100)
+              )
+              const dueIn = daysUntil(item.dueDay)
+              return (
+                <div key={item.id} className="ios-card overflow-hidden">
+                  <div className={cn('bg-gradient-to-br p-4 text-white', GRADIENTS[item.type])}>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/20">
+                          {item.image ? (
+                            <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                          ) : (
+                            <Icon className="h-5 w-5" />
+                          )}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="truncate text-base font-bold">{item.name}</p>
+                          <p className="text-xs text-white/80">
+                            {LIABILITY_TYPE_LABELS[item.type]} • ดอกเบี้ย {item.rate}%
+                          </p>
+                        </div>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white"
+                        aria-label="ลบ"
+                        onClick={() => setPendingDelete(item)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                      <div>
+                        <p className="text-[11px] text-white/70">ยอดเดิม</p>
+                        <p className="text-sm font-semibold">{formatMoney(item.principal, preferences)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] text-white/70">คงเหลือ</p>
+                        <p className="text-sm font-semibold">{formatMoney(item.remaining, preferences)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] text-white/70">ชำระ/เดือน</p>
+                        <p className="text-sm font-semibold">{formatMoney(item.monthly, preferences)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[11px] text-white/70">ครบกำหนด</p>
+                        <p className="text-sm font-semibold">{dueIn === 0 ? 'วันนี้' : `อีก ${dueIn} วัน`}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4">
+                      <div className="mb-1 flex justify-between text-[11px] text-white/80">
+                        <span>ชำระแล้ว {paidPercent}%</span>
+                        <span>{formatMoney(item.remaining, preferences)}</span>
+                      </div>
+                      <div className="h-2 overflow-hidden rounded-full bg-white/20">
+                        <div className="h-full rounded-full bg-white" style={{ width: `${paidPercent}%` }} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 p-3">
+                    <Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={() => openPay(item)}>
+                      <Wallet className="h-4 w-4" />
+                      ชำระเงิน
+                    </Button>
+                    <Button variant="outline" size="sm" className="flex-1" onClick={() => setDetail(item)}>
+                      รายละเอียด
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => setForm({ open: true, initial: item as unknown as Record<string, unknown> })}
+                    >
+                      ตั้งค่า
+                    </Button>
+                  </div>
+                </div>
+              )
+            })
+          )}
+        </TabsContent>
+
+        <TabsContent value="paid" className="mt-4 space-y-3">
+          {paid.length === 0 ? (
+            <div className="ios-card p-8 text-center text-sm text-ios-label-tertiary">
+              ยังไม่มีรายการที่ชำระครบ
+            </div>
+          ) : (
+            paid.map((item) => {
+              const Icon = ICONS[item.type]
+              return (
+                <div key={item.id} className="ios-card flex items-center gap-3 p-4">
+                  <span className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl bg-ios-green/10">
+                    {item.image ? (
+                      <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <Icon className="h-5 w-5 text-ios-green" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-ios-label-primary">{item.name}</p>
+                    <p className="text-xs text-ios-label-tertiary">
+                      {LIABILITY_TYPE_LABELS[item.type]} • ชำระครบแล้ว
+                    </p>
+                  </div>
+                  <p className="text-sm font-semibold text-ios-green">
+                    {formatMoney(item.principal, preferences)}
+                  </p>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 text-ios-red"
+                    aria-label="ลบ"
+                    onClick={() => setPendingDelete(item)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              )
+            })
+          )}
+        </TabsContent>
+
+        <TabsContent value="plan" className="mt-4">
+          <div className="ios-card overflow-hidden">
+            <div className="border-b border-ios-gray-5 p-4 dark:border-gray-800">
+              <p className="text-sm font-semibold text-ios-label-primary">แผนชำระหนี้ (Avalanche)</p>
+              <p className="mt-0.5 text-xs text-ios-label-tertiary">
+                เรียงดอกเบี้ยสูงสุดก่อน ด้วยงบชำระเพิ่ม 5,000 บาท/เดือน
+              </p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px]">
+                <thead className="bg-ios-bg-secondary dark:bg-gray-900">
+                  <tr>
+                    <SortableTh label="#" columnKey="order" sortKey={planSortKey} sortDir={planSortDir} onSort={togglePlanSort} />
+                    <SortableTh label="หนี้สิน" columnKey="name" sortKey={planSortKey} sortDir={planSortDir} onSort={togglePlanSort} />
+                    <SortableTh label="คงเหลือ" columnKey="remaining" sortKey={planSortKey} sortDir={planSortDir} onSort={togglePlanSort} align="right" />
+                    <SortableTh label="ดอกเบี้ย" columnKey="rate" sortKey={planSortKey} sortDir={planSortDir} onSort={togglePlanSort} align="right" />
+                    <SortableTh label="ชำระ/เดือน" columnKey="payment" sortKey={planSortKey} sortDir={planSortDir} onSort={togglePlanSort} align="right" />
+                    <SortableTh label="คาดว่าจะครบ" columnKey="months" sortKey={planSortKey} sortDir={planSortDir} onSort={togglePlanSort} align="right" />
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-ios-gray-5 dark:divide-gray-800">
+                  {plan.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="px-3 py-8 text-center text-sm text-ios-label-tertiary">
+                        ไม่มีหนี้คงค้าง
+                      </td>
+                    </tr>
+                  ) : (
+                    sortedPlan.map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-3 py-2 text-xs font-bold text-ios-label-primary">{item.order}</td>
+                        <td className="px-3 py-2 text-xs font-medium text-ios-label-primary">{item.name}</td>
+                        <td className="px-3 py-2 text-right text-xs text-ios-label-secondary">
+                          {formatMoney(item.remaining, preferences)}
+                        </td>
+                        <td className="px-3 py-2 text-right text-xs font-medium text-ios-red">{item.rate}%</td>
+                        <td className="px-3 py-2 text-right text-xs text-ios-green">
+                          {formatMoney(item.payment, preferences)}
+                        </td>
+                        <td className="px-3 py-2 text-right text-xs text-ios-label-secondary">
+                          {item.months} เดือน
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </TabsContent>
+      </Tabs>
+
+      <MasterDialog
+        kind="liability"
+        open={form.open}
+        onOpenChange={(open) => {
+          if (!open) setForm({ open: false, initial: null })
+        }}
+        initial={form.initial}
+      />
+
+      {/* Payment */}
+      <Dialog open={paying !== null} onOpenChange={(open) => !open && setPaying(null)}>
+        <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto overflow-x-hidden">
+          <DialogHeader>
+            <DialogTitle>บันทึกชำระคืนเงินกู้</DialogTitle>
+            <DialogDescription>
+              {paying
+                ? `${paying.name} • คงเหลือ ${formatMoney(paying.remaining, preferences)} • ดอกเบี้ย ${paying.rate}%/ปี`
+                : undefined}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            {/* Principal + Interest hero */}
+            <div className="grid grid-cols-2 gap-3 rounded-ios bg-ios-bg-secondary p-3 dark:bg-gray-900">
+              <div className="space-y-1 text-center">
+                <Label htmlFor="repay-principal" className="text-[11px] uppercase tracking-wide text-ios-label-tertiary">
+                  เงินต้น
+                </Label>
+                <NumberInput
+                  id="repay-principal"
+                  decimals={2}
+                  value={payPrincipal}
+                  onValueChange={setPayPrincipal}
+                  className="h-12 border-0 bg-transparent text-center text-2xl font-bold shadow-none focus-visible:ring-0 sm:text-2xl"
+                />
+              </div>
+              <div className="space-y-1 border-l border-ios-gray-5 text-center dark:border-gray-800">
+                <Label htmlFor="repay-interest" className="text-[11px] uppercase tracking-wide text-ios-label-tertiary">
+                  ดอกเบี้ย
+                </Label>
+                <NumberInput
+                  id="repay-interest"
+                  decimals={2}
+                  value={payInterest}
+                  onValueChange={setPayInterest}
+                  className="h-12 border-0 bg-transparent text-center text-2xl font-bold text-ios-red shadow-none focus-visible:ring-0 sm:text-2xl"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between rounded-ios bg-ios-blue/10 px-3 py-2 text-sm">
+              <span className="text-ios-label-secondary">ยอดชำระรวม</span>
+              <span className="text-lg font-bold text-ios-blue">{formatMoney(payTotal, preferences)}</span>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="min-w-0 space-y-2">
+                <Label>ชำระจากบัญชี</Label>
+                <Select value={payFrom || undefined} onValueChange={setPayFrom}>
+                  <SelectTrigger>
+                    <span className="flex! min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                      <SelectValue placeholder="เลือกบัญชี" />
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sourceAccounts.map((account) => (
+                      <SelectItem key={account.id} value={account.id} textValue={account.name}>
+                        <span className="flex items-center gap-2">
+                          <EntityAvatar
+                            image={account.image}
+                            fallback="💳"
+                            color="#007aff"
+                            size="xs"
+                            shape="rounded"
+                            className="h-5 w-5 text-[10px]"
+                            alt={account.name}
+                          />
+                          <span className="truncate">{account.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="min-w-0 space-y-2">
+                <Label htmlFor="repay-date">วันที่ชำระ</Label>
+                <Input
+                  id="repay-date"
+                  type="datetime-local"
+                  value={payDate}
+                  onChange={(event) => setPayDate(event.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>ผู้รับเงิน / ผู้ขาย (ถ้ามี)</Label>
+              <Select value={payPayee || undefined} onValueChange={setPayPayee}>
+                <SelectTrigger>
+                  <span className="flex! min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                    <SelectValue placeholder="ไม่ระบุ" />
+                  </span>
+                </SelectTrigger>
+                <SelectContent>
+                  {payees
+                    .filter((payee) => payee.status === 'Active')
+                    .map((payee) => (
+                      <SelectItem key={payee.id} value={payee.id} textValue={payee.name}>
+                        <span className="flex items-center gap-2">
+                          <EntityAvatar
+                            image={payee.image}
+                            fallback="🏪"
+                            color="#8e8e93"
+                            size="xs"
+                            shape="circle"
+                            className="h-5 w-5 text-[10px]"
+                            alt={payee.name}
+                          />
+                          <span className="truncate">{payee.name}</span>
+                        </span>
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label>ไฟล์แนบ</Label>
+              <AttachmentUpload value={paymentImages} onChange={setPaymentImages} label="แนบหลักฐานการชำระ" />
+            </div>
+
+            <p className="text-[11px] text-ios-label-tertiary">
+              เงินต้นจะสร้างรายการโอน (ไม่นับเป็นค่าใช้จ่าย) และดอกเบี้ยจะบันทึกเป็นค่าใช้จ่ายหมวด "ดอกเบี้ยจ่าย"
+            </p>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPaying(null)}>
+              ยกเลิก
+            </Button>
+            <Button onClick={submitPayment}>บันทึกการชำระ</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Full liability detail (summary cards, progress, repayment chart, history) */}
+      <LiabilityDetailDialog
+        liability={detail}
+        onClose={() => setDetail(null)}
+        onPay={openPay}
+        onOpenTransaction={(id) => {
+          const target = data.transactions.find((tx) => tx.id === id)
+          if (target) {
+            setDetail(null)
+            setDetailTx(target)
+          }
+        }}
+      />
+
+      <TransactionDetailDialog transaction={detailTx} onClose={() => setDetailTx(null)} />
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title="ลบรายการหนี้สิน?"
+        description={pendingDelete?.name}
+        confirmLabel="ลบ"
+        destructive
+        onConfirm={() => {
+          if (pendingDelete) deleteLiability(pendingDelete.id)
+        }}
+      />
+    </div>
+  )
+}
