@@ -259,27 +259,27 @@ export function Dashboard() {
           <p className="mt-1 truncate text-3xl font-bold tracking-tight">
             {formatMoney(netWorth, preferences)}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-x-1 text-xs text-white/70">
+          <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-white/70">
             <span>เงินสด {formatMoney(cash, preferences)}</span>
-            <span>•</span>
             <button
               type="button"
               onClick={openInvestmentSummary}
               title="ดูสรุปการลงทุน"
-              className="font-medium text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
+              className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
             >
               ลงทุน {formatMoney(investmentValue, preferences)}
+              <ChevronRight className="h-3 w-3" />
             </button>
-            <span>•</span>
             <button
               type="button"
               onClick={openCardDebtSummary}
               title="ดูสรุปยอดค้างบัตร"
-              className="font-medium text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
+              className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
             >
               บัตร {formatMoney(cardDebt, preferences)}
+              <ChevronRight className="h-3 w-3" />
             </button>
-          </p>
+          </div>
         </div>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
           <Wallet className="h-5 w-5" />
