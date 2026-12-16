@@ -1,5 +1,5 @@
 import type { DateRange } from './analytics'
-import type { Account, Category, Transaction } from './types'
+import type { Account, Category, Payee, Transaction } from './types'
 import { categoryLabelForTx } from './types'
 
 export type PivotReportType = 'pl' | 'cashflow'
@@ -12,6 +12,8 @@ export interface PivotContribution {
   subtitle?: string
   amount: number
   transactionId: string
+  image?: string
+  fallback?: string
 }
 
 export interface PivotRow {
@@ -37,6 +39,7 @@ interface PivotInput {
   transactions: Transaction[]
   categories: Category[]
   accounts: Account[]
+  payees?: Payee[]
 }
 
 function pad(value: number): string {
@@ -53,7 +56,12 @@ export function pivotPeriodKey(iso: string, groupBy: PivotGroupBy): string {
 
 /** Cash accounts match Code.gs `generatePivotReport` (Bank/Cash/Account Receivable). */
 function isCashAccount(account: Account): boolean {
-  return account.type === 'cash' || account.type === 'bank' || account.type === 'savings'
+  return (
+    account.type === 'cash' ||
+    account.type === 'bank' ||
+    account.type === 'savings' ||
+    account.type === 'receivable'
+  )
 }
 
 /**
@@ -70,6 +78,7 @@ export function buildPivot(
   const { transactions, categories, accounts } = input
   const categoryById = new Map(categories.map((category) => [category.id, category]))
   const accountById = new Map(accounts.map((account) => [account.id, account]))
+  const payeeById = new Map((input.payees ?? []).map((payee) => [payee.id, payee]))
   const cashIds = new Set(accounts.filter(isCashAccount).map((account) => account.id))
 
   const start = range.start.getTime()
@@ -106,7 +115,12 @@ export function buildPivot(
 
     const period = pivotPeriodKey(tx.date, groupBy)
     if (!period) return
-    const label = tx.note || categoryLabelForTx(tx, categories)
+    const payee = tx.payeeId ? payeeById.get(tx.payeeId) : undefined
+    const category = tx.categoryId ? categoryById.get(tx.categoryId) : undefined
+    // The drilldown is already scoped to the row's category/account, so show who
+    // the money went to (payee) instead of repeating the category name.
+    const title = payee?.name || tx.note || category?.name || categoryLabelForTx(tx, categories)
+    const noteSubtitle = payee && tx.note ? tx.note : undefined
 
     if (reportType === 'pl') {
       if (tx.type !== 'income' && tx.type !== 'expense') return
@@ -114,29 +128,30 @@ export function buildPivot(
 
       if (tx.splits && tx.splits.length > 0) {
         tx.splits.forEach((split, index) => {
-          const category = categoryById.get(split.categoryId)
-          if (!category) return
+          const splitCategory = categoryById.get(split.categoryId)
+          if (!splitCategory) return
           add(
-            category.id,
-            category.name,
-            category.image,
-            category.type === 'income' ? 'Income' : 'Expense',
+            splitCategory.id,
+            splitCategory.name,
+            splitCategory.image,
+            splitCategory.type === 'income' ? 'Income' : 'Expense',
             period,
             sign * split.amount,
             {
               id: `${tx.id}-split-${index}`,
               date: tx.date,
-              title: category.name,
-              subtitle: tx.note || undefined,
+              title,
+              subtitle: noteSubtitle,
               amount: sign * split.amount,
               transactionId: tx.id,
+              image: payee?.image ?? splitCategory.image,
+              fallback: payee ? '🏪' : '🏷️',
             }
           )
         })
         return
       }
 
-      const category = tx.categoryId ? categoryById.get(tx.categoryId) : undefined
       if (!category) return
       add(
         category.id,
@@ -148,16 +163,20 @@ export function buildPivot(
         {
           id: tx.id,
           date: tx.date,
-          title: label || category.name,
-          subtitle: category.name,
+          title,
+          subtitle: noteSubtitle,
           amount: sign * tx.amount,
           transactionId: tx.id,
+          image: payee?.image ?? category.image,
+          fallback: payee ? '🏪' : '🏷️',
         }
       )
       return
     }
 
     // Cash flow: expense/transfer leave the source account, income/transfer enter the target.
+    const categoryPart = category && category.name !== title ? category.name : undefined
+
     if (tx.type === 'income') {
       if (!cashIds.has(tx.accountId)) return
       const account = accountById.get(tx.accountId)
@@ -171,10 +190,12 @@ export function buildPivot(
         {
           id: tx.id,
           date: tx.date,
-          title: label || 'รายรับ',
-          subtitle: 'เงินเข้า',
+          title,
+          subtitle: ['เงินเข้า', categoryPart, noteSubtitle].filter(Boolean).join(' • '),
           amount: tx.amount,
           transactionId: tx.id,
+          image: payee?.image ?? category?.image ?? account?.image,
+          fallback: payee ? '🏪' : category ? '🏷️' : '🏦',
         }
       )
       return
@@ -182,6 +203,7 @@ export function buildPivot(
 
     if (cashIds.has(tx.accountId)) {
       const account = accountById.get(tx.accountId)
+      const direction = tx.type === 'transfer' ? 'โอนออก' : 'เงินออก'
       add(
         tx.accountId,
         account?.name ?? 'บัญชี',
@@ -192,10 +214,12 @@ export function buildPivot(
         {
           id: `${tx.id}-out`,
           date: tx.date,
-          title: label || 'รายจ่าย',
-          subtitle: tx.type === 'transfer' ? 'โอนออก' : 'เงินออก',
+          title,
+          subtitle: [direction, categoryPart, noteSubtitle].filter(Boolean).join(' • '),
           amount: -tx.amount,
           transactionId: tx.id,
+          image: payee?.image ?? category?.image ?? account?.image,
+          fallback: payee ? '🏪' : category ? '🏷️' : '🏦',
         }
       )
     }
@@ -212,10 +236,12 @@ export function buildPivot(
         {
           id: `${tx.id}-in`,
           date: tx.date,
-          title: label || 'โอนเข้า',
-          subtitle: 'โอนเข้า',
+          title,
+          subtitle: ['โอนเข้า', noteSubtitle].filter(Boolean).join(' • '),
           amount: tx.amount,
           transactionId: tx.id,
+          image: payee?.image ?? account?.image,
+          fallback: payee ? '🏪' : '🏦',
         }
       )
     }

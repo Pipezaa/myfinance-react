@@ -1095,7 +1095,7 @@ export interface CashFlowData {
   netCashFlow: number
 }
 
-const CASH_ACCOUNT_TYPES = new Set<Account['type']>(['cash', 'bank', 'savings'])
+const CASH_ACCOUNT_TYPES = new Set<Account['type']>(['cash', 'bank', 'savings', 'receivable'])
 
 /**
  * Cash flow statement mirroring Code.gs `generateCashFlowStatement`.

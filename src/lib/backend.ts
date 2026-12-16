@@ -165,6 +165,7 @@ const ACCOUNT_TYPE_FROM_SERVER: Record<string, AccountType> = {
   'investment clearing': 'investment',
   investment: 'investment',
   savings: 'savings',
+  'account receivable': 'receivable',
 }
 
 const ACCOUNT_TYPE_TO_SERVER: Record<AccountType, string> = {
@@ -173,6 +174,7 @@ const ACCOUNT_TYPE_TO_SERVER: Record<AccountType, string> = {
   bank: 'Bank',
   savings: 'Bank',
   investment: 'Investment Clearing',
+  receivable: 'Account Receivable',
   other: 'Other',
 }
 

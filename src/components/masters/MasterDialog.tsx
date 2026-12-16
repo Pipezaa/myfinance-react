@@ -63,7 +63,7 @@ const TITLES: Record<MasterKind, string> = {
   budget: 'งบประมาณ',
 }
 
-const ACCOUNT_TYPES: AccountType[] = ['cash', 'bank', 'savings', 'credit', 'investment', 'other']
+const ACCOUNT_TYPES: AccountType[] = ['cash', 'bank', 'savings', 'credit', 'investment', 'receivable', 'other']
 const LIABILITY_TYPES: LiabilityType[] = ['credit-card', 'mortgage', 'auto', 'education', 'personal']
 
 async function fileToDataUrl(file: File, maxSize = 160): Promise<string> {

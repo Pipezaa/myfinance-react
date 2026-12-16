@@ -430,7 +430,7 @@ export function FinancialCalendar({
                             src={item.image}
                             alt={item.name}
                             className={cn(
-                              'h-[18px] w-[18px] rounded-[24%] object-contain ring-2',
+                              'h-[18px] w-[18px] rounded-full object-cover ring-2',
                               item.kind === 'income'
                                 ? 'ring-ios-green/60'
                                 : item.kind === 'expense'
@@ -444,7 +444,7 @@ export function FinancialCalendar({
                             category={null}
                             type="transfer"
                             size="xs"
-                            className="h-[18px] w-[18px] text-[10px] ring-2 ring-ios-blue/60"
+                            className="h-[18px] w-[18px] rounded-full text-[10px] ring-2 ring-ios-blue/60"
                           />
                         ) : item.category ? (
                           <CategoryAvatar
@@ -452,7 +452,7 @@ export function FinancialCalendar({
                             category={item.category}
                             size="xs"
                             className={cn(
-                              'h-[18px] w-[18px] text-[10px] ring-2',
+                              'h-[18px] w-[18px] rounded-full text-[10px] ring-2',
                               item.kind === 'income'
                                 ? 'ring-ios-green/60'
                                 : 'ring-ios-red/60'
@@ -470,7 +470,7 @@ export function FinancialCalendar({
                                   : '#007aff'
                             }
                             size="xs"
-                            className="h-[18px] w-[18px] text-[10px] ring-2 ring-black/5"
+                            className="h-[18px] w-[18px] rounded-full text-[10px] ring-2 ring-black/5"
                           />
                         )
                       )}

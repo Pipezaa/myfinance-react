@@ -1,6 +1,6 @@
 export type TxType = 'income' | 'expense' | 'transfer'
 export type Status = 'Active' | 'Inactive'
-export type AccountType = 'cash' | 'bank' | 'savings' | 'credit' | 'investment' | 'other'
+export type AccountType = 'cash' | 'bank' | 'savings' | 'credit' | 'investment' | 'receivable' | 'other'
 export type CategoryType = 'income' | 'expense'
 export type InvestmentTxType = 'Buy' | 'Sell' | 'Dividend'
 export type LiabilityType = 'credit-card' | 'mortgage' | 'auto' | 'education' | 'personal'
@@ -187,6 +187,7 @@ export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   savings: 'เงินออม',
   credit: 'บัตรเครดิต',
   investment: 'บัญชีลงทุน',
+  receivable: 'ลูกหนี้',
   other: 'อื่นๆ',
 }
 

@@ -233,7 +233,7 @@ export function Dashboard() {
           .join(' • '),
         amount: accountBalance(data, account.id),
         image: account.image,
-        fallback: account.type === 'cash' ? '💵' : account.type === 'savings' ? '🐷' : '🏦',
+        fallback: account.type === 'cash' ? '💵' : account.type === 'savings' ? '🐷' : account.type === 'receivable' ? '🤝' : '🏦',
         tone: 'neutral' as SpecialDrilldownRow['tone'],
       }))
       .sort((a, b) => b.amount - a.amount)

@@ -26,15 +26,15 @@ const GROUP_OPTIONS = [
 
 export function PivotReport({ range, periodLabel }: PivotReportProps) {
   const data = useData()
-  const { transactions, categories, accounts, preferences } = data
+  const { transactions, categories, accounts, payees, preferences } = data
   const { openSpecialDrilldown } = useSpecialDrilldown()
 
   const [reportType, setReportType] = useState<PivotReportType>('pl')
   const [groupBy, setGroupBy] = useState<PivotGroupBy>('month')
 
   const pivot = useMemo(
-    () => buildPivot({ transactions, categories, accounts }, range, reportType, groupBy),
-    [transactions, categories, accounts, range, reportType, groupBy]
+    () => buildPivot({ transactions, categories, accounts, payees }, range, reportType, groupBy),
+    [transactions, categories, accounts, payees, range, reportType, groupBy]
   )
 
   const { rows, columns, columnTotals, grandTotal } = pivot
@@ -45,7 +45,7 @@ export function PivotReport({ range, periodLabel }: PivotReportProps) {
   const toneOf = (value: number) =>
     value > 0 ? 'income' : value < 0 ? 'expense' : 'neutral'
 
-  const toSpecialRows = (row: PivotRow, contributions: PivotContribution[]): SpecialDrilldownRow[] =>
+  const toSpecialRows = (contributions: PivotContribution[]): SpecialDrilldownRow[] =>
     contributions
       .slice()
       .sort((a, b) => b.date.localeCompare(a.date))
@@ -55,8 +55,8 @@ export function PivotReport({ range, periodLabel }: PivotReportProps) {
         title: item.title,
         subtitle: item.subtitle,
         amount: item.amount,
-        image: row.image,
-        fallback: reportType === 'pl' ? '🏷️' : '🏦',
+        image: item.image,
+        fallback: item.fallback ?? (reportType === 'pl' ? '🏷️' : '🏦'),
         tone: item.amount >= 0 ? 'income' : 'expense',
         transactionId: item.transactionId,
       }))
@@ -71,7 +71,7 @@ export function PivotReport({ range, periodLabel }: PivotReportProps) {
       totalLabel: 'ยอดรวม',
       total: value,
       totalTone: toneOf(value),
-      rows: toSpecialRows(row, contributions),
+      rows: toSpecialRows(contributions),
       emptyText: 'ไม่มีรายการในช่องนี้',
     })
   }
@@ -85,7 +85,7 @@ export function PivotReport({ range, periodLabel }: PivotReportProps) {
       totalLabel: 'ยอดรวม',
       total: row.total,
       totalTone: toneOf(row.total),
-      rows: toSpecialRows(row, contributions),
+      rows: toSpecialRows(contributions),
       emptyText: 'ไม่มีรายการ',
     })
   }
