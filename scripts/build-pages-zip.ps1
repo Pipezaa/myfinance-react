@@ -7,7 +7,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root "dist"
 
 if (-not (Test-Path $src)) {
-  throw "ไม่พบโฟลเดอร์ dist — กรุณารัน 'npm run build' ก่อน"
+  throw "dist folder not found. Run 'npm run build' first."
 }
 
 if (-not $OutZip) {
@@ -48,16 +48,16 @@ $badPaths = @($entries | Where-Object { $_ -like "*\*" })
 $size = (Get-Item $OutZip).Length
 
 Write-Host ""
-Write-Host "สร้างไฟล์: $OutZip"
-Write-Host "จำนวนไฟล์: $($entries.Count) (บนดิสก์: $onDisk)"
-Write-Host "ขนาด: $([math]::Round($size / 1KB, 1)) KB"
-Write-Host "path ที่ใช้ backslash: $($badPaths.Count) (ต้องเป็น 0)"
+Write-Host "Created: $OutZip"
+Write-Host "Files: $($entries.Count) (on disk: $onDisk)"
+Write-Host "Size: $([math]::Round($size / 1KB, 1)) KB"
+Write-Host "Backslash paths: $($badPaths.Count) (must be 0)"
 
 if ($entries.Count -ne $onDisk) {
-  throw "จำนวนไฟล์ใน zip ไม่ตรงกับ dist"
+  throw "Zip file count does not match dist"
 }
 if ($badPaths.Count -ne 0) {
-  throw "พบ path ที่ใช้ backslash — Cloudflare Pages จะแตกไฟล์ผิด"
+  throw "Zip contains backslash paths. Cloudflare Pages will extract them incorrectly."
 }
 
-Write-Host "พร้อมอัปโหลดขึ้น Cloudflare Pages" -ForegroundColor Green
+Write-Host "Ready to upload to Cloudflare Pages" -ForegroundColor Green
