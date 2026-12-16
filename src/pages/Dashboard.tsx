@@ -203,8 +203,41 @@ export function Dashboard() {
       description: `มูลค่าตามราคาล่าสุด • ${rows.length} สินทรัพย์`,
       totalLabel: 'มูลค่าพอร์ต',
       total: investmentValue,
+      totalTone: 'neutral',
       rows,
       emptyText: 'ยังไม่มีสินทรัพย์ในพอร์ต',
+    })
+  }
+
+  const openCardDebtSummary = () => {
+    const rows: SpecialDrilldownRow[] = accounts
+      .filter((account) => account.type === 'credit')
+      .map((card) => {
+        const used = creditUsed(data, card.id)
+        const limit = card.creditLimit ?? 0
+        const percent = limit > 0 ? Math.round((used / limit) * 100) : 0
+        return {
+          id: card.id,
+          date: todayISO(),
+          title: card.name,
+          subtitle: `ใช้ไป ${percent}% • ครบกำหนดวันที่ ${card.dueDay ?? '-'}`,
+          meta: [`ใช้ ${formatMoney(used, preferences)}`, `วงเงิน ${formatMoney(limit, preferences)}`],
+          amount: used,
+          image: card.image,
+          fallback: '💳',
+          tone: (used > 0 ? 'expense' : 'neutral') as SpecialDrilldownRow['tone'],
+        }
+      })
+      .filter((row) => row.amount > 0.005)
+      .sort((a, b) => b.amount - a.amount)
+    openSpecialDrilldown({
+      title: 'สรุปยอดค้างบัตรเครดิต',
+      description: `${rows.length} ใบ • ยอดใช้จ่ายคงค้าง`,
+      totalLabel: 'ยอดค้างรวม',
+      total: cardDebt,
+      totalTone: 'expense',
+      rows,
+      emptyText: 'ไม่มีบัตรที่มียอดค้าง',
     })
   }
 
@@ -238,7 +271,14 @@ export function Dashboard() {
               ลงทุน {formatMoney(investmentValue, preferences)}
             </button>
             <span>•</span>
-            <span>บัตร {formatMoney(cardDebt, preferences)}</span>
+            <button
+              type="button"
+              onClick={openCardDebtSummary}
+              title="ดูสรุปยอดค้างบัตร"
+              className="font-medium text-white underline decoration-white/30 underline-offset-2 hover:decoration-white"
+            >
+              บัตร {formatMoney(cardDebt, preferences)}
+            </button>
           </p>
         </div>
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">

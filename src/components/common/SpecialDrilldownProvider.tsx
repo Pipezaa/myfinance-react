@@ -31,6 +31,7 @@ export interface SpecialDrilldownPayload {
   description?: string
   totalLabel?: string
   total: number
+  totalTone?: SpecialDrilldownTone
   rows: SpecialDrilldownRow[]
   emptyText?: string
 }
@@ -46,6 +47,13 @@ const TONE_CLASS: Record<SpecialDrilldownTone, string> = {
   expense: 'text-ios-red',
   transfer: 'text-ios-blue',
   neutral: 'text-ios-label-primary',
+}
+
+const TOTAL_TONE_CLASS: Record<SpecialDrilldownTone, string> = {
+  income: 'bg-ios-green/10 text-ios-green',
+  expense: 'bg-ios-red/10 text-ios-red',
+  transfer: 'bg-ios-blue/10 text-ios-blue',
+  neutral: 'bg-ios-bg-secondary text-ios-label-primary dark:bg-gray-800',
 }
 
 /**
@@ -110,10 +118,12 @@ function SpecialDrilldownDialog({
             <span
               className={cn(
                 'rounded-full px-3 py-1 text-xs font-semibold',
-                total >= 0 ? 'bg-ios-green/10 text-ios-green' : 'bg-ios-red/10 text-ios-red'
+                TOTAL_TONE_CLASS[
+                  payload?.totalTone ?? (total >= 0 ? 'income' : 'expense')
+                ]
               )}
             >
-              {payload?.totalLabel ?? 'รวม'} {formatMoney(total, preferences, { sign: true })}
+              {payload?.totalLabel ?? 'รวม'} {formatMoney(total, preferences)}
             </span>
           </div>
 
@@ -175,7 +185,7 @@ function SpecialDrilldownDialog({
                           TONE_CLASS[row.tone ?? (row.amount >= 0 ? 'income' : 'expense')]
                         )}
                       >
-                        {formatMoney(row.amount, preferences, { sign: true })}
+                        {formatMoney(row.amount, preferences)}
                       </span>
                       {clickable && <ChevronRight className="h-4 w-4 shrink-0 text-ios-label-tertiary" />}
                     </button>

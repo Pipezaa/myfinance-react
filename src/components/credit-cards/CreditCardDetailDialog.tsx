@@ -104,6 +104,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
       description: `${rows.length} รายการ`,
       totalLabel: 'รวมชำระ',
       total: payments.reduce((sum, payment) => sum + payment.amount, 0),
+      totalTone: 'transfer',
       rows,
       emptyText: 'ยังไม่มีประวัติการชำระ',
     })

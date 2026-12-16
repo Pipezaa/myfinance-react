@@ -89,6 +89,7 @@ export function LiabilityDetailDialog({
       description: `${rows.length} รายการ`,
       totalLabel: 'รวมชำระ',
       total: totalPaid,
+      totalTone: 'transfer',
       rows,
       emptyText: 'ยังไม่มีประวัติการชำระคืน',
     })
