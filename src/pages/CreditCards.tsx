@@ -419,7 +419,7 @@ export function CreditCards() {
                         <li key={item.id}>
                           <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900">
                             <Checkbox checked={checked} onCheckedChange={() => toggleItem(item.id)} />
-                            {payee?.image ? (
+                            {payee ? (
                               <EntityAvatar
                                 image={payee.image}
                                 fallback="🏪"
@@ -432,11 +432,12 @@ export function CreditCards() {
                             )}
                             <div className="min-w-0 flex-1">
                               <p className="truncate text-sm text-ios-label-primary">
-                                {item.note || payee?.name || categoryNames.join(' • ') || 'รายการ'}
+                                {payee?.name || item.note || categoryNames.join(' • ') || 'รายการ'}
                               </p>
                               <p className="truncate text-[11px] text-ios-label-tertiary">
                                 {formatShortDate(item.date)}
                                 {categoryNames.length > 0 ? ` • ${categoryNames.join(' • ')}` : ''}
+                                {payee && item.note && item.note !== payee.name ? ` • ${item.note}` : ''}
                                 {item.installmentNo
                                   ? ` • ผ่อน ${item.installmentNo}/${item.installmentTotal}`
                                   : ''}

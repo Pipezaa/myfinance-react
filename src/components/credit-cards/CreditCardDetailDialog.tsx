@@ -10,7 +10,7 @@ import {
 } from '@/lib/analytics'
 import { daysUntilDate, formatDate, formatMoney, formatShortDate, toISODate } from '@/lib/format'
 import type { Account, Transaction } from '@/lib/types'
-import { categoryLabelForTx, primaryCategoryForTx } from '@/lib/types'
+import { primaryCategoryForTx } from '@/lib/types'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
@@ -36,7 +36,7 @@ interface CreditCardDetailDialogProps {
 
 export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetailDialogProps) {
   const data = useData()
-  const { transactions, categories, accounts, preferences } = data
+  const { transactions, categories, accounts, payees, preferences } = data
   const { openDrilldown } = useDrilldown()
   const { openSpecialDrilldown } = useSpecialDrilldown()
   const [tab, setTab] = useState('overview')
@@ -190,65 +190,61 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
       <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
         {visible.map((tx) => {
           const category = primaryCategoryForTx(tx, categories)
-          const hasSplits = Boolean(tx.splits && tx.splits.length > 0)
-          const label = categoryLabelForTx(tx, categories)
+          const payee = tx.payeeId ? payees.find((item) => item.id === tx.payeeId) : undefined
+          // Match the bill-payment picker: payee first, every split category as detail.
+          const splitCategories = (tx.splits ?? []).flatMap((split) => {
+            const entry = categories.find((item) => item.id === split.categoryId)
+            return entry ? [entry] : []
+          })
+          const categoryNames =
+            splitCategories.length > 0
+              ? splitCategories.map((entry) => entry.name)
+              : category
+                ? [category.name]
+                : []
+          const label = payee?.name || tx.note || categoryNames.join(' • ') || 'รายการ'
           return (
-            <li key={tx.id} className="flex items-center gap-2 py-2 sm:gap-3 sm:py-2.5">
+            <li key={tx.id}>
               <button
                 type="button"
-                disabled={!category || hasSplits}
-                onClick={() =>
-                  category &&
-                  drill({
-                    title: category.name,
-                    type: 'expense',
-                    categoryId: category.id,
-                    accountId: card?.id,
-                  })
-                }
+                onClick={() => setDetailTx(tx)}
+                title="คลิกเพื่อดูรายละเอียด"
+                className="flex w-full items-center gap-2 py-2 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900 sm:gap-3 sm:py-2.5"
               >
-                <CategoryAvatar category={category} size="sm" type={tx.type} className="h-7 w-7 sm:h-8 sm:w-8" />
+                {payee ? (
+                  <EntityAvatar
+                    image={payee.image}
+                    fallback="🏪"
+                    size="sm"
+                    shape="rounded"
+                    className="h-7 w-7 sm:h-8 sm:w-8"
+                    alt={payee.name}
+                  />
+                ) : (
+                  <CategoryAvatar category={category} size="sm" type={tx.type} className="h-7 w-7 sm:h-8 sm:w-8" />
+                )}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-xs text-ios-label-primary sm:text-sm">{label}</p>
+                  <p className="truncate text-[11px] text-ios-label-tertiary">
+                    {formatShortDate(tx.date)}
+                    {categoryNames.length > 0 ? ` • ${categoryNames.join(' • ')}` : ''}
+                    {tx.installmentNo ? ` • งวด ${tx.installmentNo}/${tx.installmentTotal}` : ''}
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p
+                    className={cn(
+                      'text-xs font-semibold sm:text-sm',
+                      tx.type === 'transfer' ? 'text-ios-blue' : 'text-ios-red'
+                    )}
+                  >
+                    {formatMoney(tx.amount, preferences)}
+                  </p>
+                  <p className="text-[10px] text-ios-label-tertiary">
+                    {tx.isPaid ? 'ชำระแล้ว' : 'ยังไม่ชำระ'}
+                  </p>
+                </div>
               </button>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs text-ios-label-primary sm:text-sm">{tx.note || label}</p>
-                <p className="hidden text-[11px] text-ios-label-tertiary sm:block">
-                  {formatShortDate(tx.date)} •{' '}
-                  {hasSplits ? (
-                    label
-                  ) : category ? (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        drill({
-                          title: category.name,
-                          type: 'expense',
-                          categoryId: category.id,
-                          accountId: card?.id,
-                        })
-                      }
-                      className="underline-offset-2 hover:text-ios-blue hover:underline"
-                    >
-                      {category.name}
-                    </button>
-                  ) : (
-                    'โอนเงิน'
-                  )}
-                  {tx.installmentNo ? ` • งวด ${tx.installmentNo}/${tx.installmentTotal}` : ''}
-                </p>
-              </div>
-              <div className="shrink-0 text-right">
-                <p
-                  className={cn(
-                    'text-xs font-semibold sm:text-sm',
-                    tx.type === 'transfer' ? 'text-ios-blue' : 'text-ios-red'
-                  )}
-                >
-                  {formatMoney(tx.amount, preferences)}
-                </p>
-                <p className="hidden text-[10px] text-ios-label-tertiary sm:block">
-                  {tx.isPaid ? 'ชำระแล้ว' : 'ยังไม่ชำระ'}
-                </p>
-              </div>
             </li>
           )
         })}

@@ -11,6 +11,7 @@ import type { Transaction, TxType } from '@/lib/types'
 import { primaryCategoryForTx } from '@/lib/types'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { CachedImage } from '@/components/common/CachedImage'
 import { MultiSelectFilter, type MultiSelectOption } from '@/components/common/MultiSelectFilter'
 import { CustomDateRangeFields } from '@/components/common/CustomDateRangeFields'
 import { SortableTh } from '@/components/common/SortableHeader'
@@ -412,14 +413,16 @@ export function Transactions() {
               const payee = payees.find((item) => item.id === tx.payeeId)
               const account = accounts.find((item) => item.id === tx.accountId)
               const txTags = tags.filter((tag) => tx.tagIds?.includes(tag.id))
-              const categoryNames =
+              const categoryItems =
                 tx.splits && tx.splits.length > 0
-                  ? tx.splits
-                      .map((split) => categories.find((item) => item.id === split.categoryId)?.name)
-                      .filter((name): name is string => Boolean(name))
+                  ? tx.splits.flatMap((split) => {
+                      const entry = categories.find((item) => item.id === split.categoryId)
+                      return entry ? [entry] : []
+                    })
                   : category
-                    ? [category.name]
+                    ? [category]
                     : []
+              const categoryNames = categoryItems.map((entry) => entry.name)
               return (
                 <li key={tx.id} className="stagger-row">
                   <button
@@ -446,17 +449,39 @@ export function Transactions() {
                           {formatMoney(tx.amount, preferences, { sign: tx.type === 'income' })}
                         </span>
                       </span>
-                      <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-ios-label-tertiary">
-                        <span>{formatShortDate(tx.date)}</span>
-                        {categoryNames.length > 0 && <span>• {categoryNames.join(' • ')}</span>}
-                        {payee && <span>• {payee.name}</span>}
+                      <span className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-ios-label-tertiary">
+                        <span className="pr-0.5">{formatShortDate(tx.date)}</span>
+                        {categoryItems.map((entry, index) => (
+                          <span
+                            key={`${entry.id}-${index}`}
+                            className="inline-flex items-center gap-0.5 rounded-full bg-ios-bg-secondary px-1.5 py-0.5 dark:bg-gray-800"
+                          >
+                            <CategoryAvatar
+                              category={entry}
+                              size="xs"
+                              className="h-3.5 w-3.5 text-[9px]"
+                            />
+                            {entry.name}
+                          </span>
+                        ))}
+                        {payee && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-ios-bg-secondary px-1.5 py-0.5 dark:bg-gray-800">
+                            <EntityAvatar
+                              image={payee.image}
+                              fallback="🏪"
+                              size="xs"
+                              className="h-3.5 w-3.5 text-[9px]"
+                            />
+                            {payee.name}
+                          </span>
+                        )}
                         {tx.installmentParentId && (
                           <span className="text-ios-purple">
-                            • ผ่อน {tx.installmentNo}/{tx.installmentTotal}
+                            ผ่อน {tx.installmentNo}/{tx.installmentTotal}
                           </span>
                         )}
                         {tx.type === 'expense' && account?.type === 'credit' && !tx.isPaid && (
-                          <span className="text-ios-orange">• ค้างชำระ</span>
+                          <span className="text-ios-orange">ค้างชำระ</span>
                         )}
                       </span>
                       {txTags.length > 0 && (
@@ -464,8 +489,15 @@ export function Transactions() {
                           {txTags.map((tag) => (
                             <span
                               key={tag.id}
-                              className="rounded-full bg-ios-blue/10 px-1.5 text-[10px] text-ios-blue"
+                              className="inline-flex items-center gap-0.5 rounded-full bg-ios-blue/10 px-1.5 text-[10px] text-ios-blue"
                             >
+                              {tag.image && (
+                                <CachedImage
+                                  src={tag.image}
+                                  alt=""
+                                  className="h-3 w-3 rounded-[24%] object-contain"
+                                />
+                              )}
                               #{tag.name}
                             </span>
                           ))}
@@ -634,7 +666,7 @@ export function Transactions() {
                                 key={tag.id}
                                 className="flex items-center gap-0.5 rounded-full bg-ios-blue/10 px-1.5 text-[10px] text-ios-blue"
                               >
-                                {tag.image && <img src={tag.image} alt="" className="h-2.5 w-2.5 rounded-sm object-contain" />}
+                                {tag.image && <CachedImage src={tag.image} alt="" className="h-2.5 w-2.5 rounded-[24%] object-contain" />}
                                 #{tag.name}
                               </span>
                             ))}
