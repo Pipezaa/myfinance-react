@@ -499,6 +499,9 @@ export function Investments() {
                       <tr key={tx.id} className="hover:bg-ios-bg-secondary dark:hover:bg-gray-900">
                         <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ios-label-secondary">
                           {formatDate(tx.date, preferences)}
+                          {tx.date.includes('T') && (
+                            <span className="ml-1 text-ios-label-tertiary">{tx.date.slice(11, 16)}</span>
+                          )}
                         </td>
                         <td className="px-3 py-2.5 text-xs font-medium text-ios-label-primary">
                           {asset?.name ?? '-'}

@@ -14,6 +14,7 @@ import {
   type InvestmentTx,
   type Liability,
   type LiabilityPayment,
+  type NewLoanInput,
   type LiabilityType,
   type Payee,
   type Preferences,
@@ -341,7 +342,8 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
     const images = parseList(row.attachment_url)
     return {
       id: String(row.id ?? ''),
-      date: normalizeDateOnly(row.date),
+      // Investments use datetime-local (same as the legacy app), so keep the time.
+      date: normalizeDateTime(row.date),
       assetId: String(row.asset_id ?? ''),
       cashAccountId: String(row.cash_account_id ?? ''),
       type,
@@ -1103,6 +1105,21 @@ export const backend = {
         },
       ])
     )
+  },
+
+  /** Create a new liability and its "money received" transfer in one call (Code.gs recordNewLoan). */
+  async recordNewLoan(input: NewLoanInput): Promise<ApiResponse> {
+    const payload: RawRecord = {
+      name: input.name,
+      type: input.type,
+      principal_amount: input.principal,
+      interest_rate: input.rate,
+      start_date: input.startDate,
+      deposit_account_id: input.depositAccountId,
+    }
+    const fileData = attachmentFilesJson(input.images)
+    if (fileData) payload.fileData = fileData
+    return normalizeResult(await callServer('recordNewLoan', [payload], 4))
   },
 
   async saveInvestmentTx(input: Omit<InvestmentTx, 'id'>): Promise<ApiResponse> {

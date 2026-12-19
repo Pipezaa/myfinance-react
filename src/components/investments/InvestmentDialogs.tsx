@@ -41,12 +41,17 @@ const TYPES: Array<{ value: InvestmentTxType; label: string; tone: string }> = [
   { value: 'Dividend', label: 'เงินปันผล', tone: 'bg-ios-orange text-white' },
 ]
 
+function nowLocalValue(): string {
+  const now = new Date()
+  return `${todayISO()}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+}
+
 export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: InvestmentDialogProps) {
   const { assets, accounts, preferences, addInvestmentTx } = useData()
   const [type, setType] = useState<InvestmentTxType>('Buy')
   const [assetId, setAssetId] = useState('')
   const [cashAccountId, setCashAccountId] = useState('')
-  const [date, setDate] = useState(todayISO())
+  const [date, setDate] = useState(nowLocalValue())
   const [units, setUnits] = useState('')
   const [price, setPrice] = useState('')
   const [fees, setFees] = useState('0')
@@ -78,7 +83,7 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
         account.type !== 'investment'
     )
     setCashAccountId(defaultAccount?.id ?? '')
-    setDate(todayISO())
+    setDate(nowLocalValue())
     setUnits('')
     setPrice('')
     setFees('0')
@@ -265,7 +270,7 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
 
               <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่">
                 <Input
-                  type="date"
+                  type="datetime-local"
                   value={date}
                   onChange={(event) => setDate(event.target.value)}
                   className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"

@@ -5,12 +5,14 @@ import { useData } from '@/lib/store'
 import { daysUntil, formatMoney } from '@/lib/format'
 import { LIABILITY_TYPE_LABELS, type Liability } from '@/lib/types'
 import { MasterDialog } from '@/components/masters/MasterDialog'
+import { NewLoanDialog } from '@/components/liabilities/NewLoanDialog'
 import { LiabilityDetailDialog } from '@/components/liabilities/LiabilityDetailDialog'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { SortableTh } from '@/components/common/SortableHeader'
 import { NumberInput } from '@/components/common/NumberInput'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { FormRow } from '@/components/common/FormRow'
+import { SearchableMasterCombobox } from '@/components/common/MasterCombobox'
 import { useCelebration } from '@/components/common/CelebrationProvider'
 import { AttachmentUpload } from '@/components/common/AttachmentUpload'
 import { useTableSort } from '@/lib/tableSort'
@@ -34,7 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Car, CalendarRange, Coins, GraduationCap, Home, Landmark, Percent, Plus, Trash2, Wallet } from 'lucide-react'
+import { Car, CalendarRange, Coins, GraduationCap, Home, Landmark, Percent, Plus, Trash2, Wallet, Banknote } from 'lucide-react'
 
 const ICONS = {
   'credit-card': Wallet,
@@ -62,6 +64,7 @@ export function Liabilities() {
     initial: null,
   })
   const [paying, setPaying] = useState<Liability | null>(null)
+  const [loanOpen, setLoanOpen] = useState(false)
   const [payFrom, setPayFrom] = useState('')
   const [payPrincipal, setPayPrincipal] = useState('')
   const [payInterest, setPayInterest] = useState('')
@@ -82,6 +85,13 @@ export function Liabilities() {
   const sourceAccounts = useMemo(
     () => accounts.filter((account) => account.type !== 'credit' && account.status === 'Active'),
     [accounts]
+  )
+  const payeeOptions = useMemo(
+    () =>
+      payees
+        .filter((payee) => payee.status === 'Active')
+        .map((payee) => ({ id: payee.id, name: payee.name, image: payee.image })),
+    [payees]
   )
 
   const plan = useMemo(
@@ -190,13 +200,20 @@ export function Liabilities() {
             ผ่อนแล้ว {totalOriginal > 0 ? Math.round(((totalOriginal - totalRemaining) / totalOriginal) * 100) : 100}%
           </span>
         </div>
-        <Button
-          className="gap-2"
-          onClick={() => setForm({ open: true, initial: null })}
-        >
-          <Plus className="h-4 w-4" />
-          เพิ่มหนี้สิน
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={() => setForm({ open: true, initial: null })}
+          >
+            <Plus className="h-4 w-4" />
+            เพิ่มหนี้สินเอง
+          </Button>
+          <Button className="gap-2" onClick={() => setLoanOpen(true)}>
+            <Banknote className="h-4 w-4" />
+            รับเงินกู้
+          </Button>
+        </div>
       </div>
 
       <Tabs defaultValue="active" className="w-full">
@@ -402,6 +419,8 @@ export function Liabilities() {
         initial={form.initial}
       />
 
+      <NewLoanDialog open={loanOpen} onOpenChange={setLoanOpen} />
+
       {/* Payment */}
       <Dialog open={paying !== null} onOpenChange={(open) => !open && setPaying(null)}>
         <DialogContent className="flex max-h-[92vh] max-w-md flex-col gap-0 overflow-hidden p-0 sm:p-0">
@@ -496,33 +515,42 @@ export function Liabilities() {
                   </Select>
                 </FormRow>
                 <FormRow icon={<Landmark className="h-3.5 w-3.5" />} label="ผู้รับเงิน">
-                  <Select value={payPayee || undefined} onValueChange={setPayPayee}>
-                    <SelectTrigger className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus:ring-0">
-                      <span className="flex! min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                        <SelectValue placeholder="ไม่ระบุ (ถ้ามี)" />
+                  <SearchableMasterCombobox
+                    className="h-9 border-0 bg-transparent px-0 shadow-none focus:ring-0"
+                    value={payPayee}
+                    onChange={setPayPayee}
+                    options={payeeOptions}
+                    placeholder="ไม่ระบุ (ถ้ามี)"
+                    clearable
+                    clearLabel="ไม่ระบุ"
+                    searchPlaceholder="ค้นหาผู้รับ/จ่าย…"
+                    renderOption={(option) => (
+                      <span className="flex items-center gap-2">
+                        <EntityAvatar
+                          image={option.image}
+                          fallback="🏪"
+                          color="#8e8e93"
+                          size="xs"
+                          shape="rounded"
+                          className="h-5 w-5 text-[10px]"
+                        />
+                        <span className="truncate">{option.name}</span>
                       </span>
-                    </SelectTrigger>
-                    <SelectContent>
-                      {payees
-                        .filter((payee) => payee.status === 'Active')
-                        .map((payee) => (
-                          <SelectItem key={payee.id} value={payee.id} textValue={payee.name}>
-                            <span className="flex items-center gap-2">
-                              <EntityAvatar
-                                image={payee.image}
-                                fallback="🏪"
-                                color="#8e8e93"
-                                size="xs"
-                                shape="circle"
-                                className="h-5 w-5 text-[10px]"
-                                alt={payee.name}
-                              />
-                              <span className="truncate">{payee.name}</span>
-                            </span>
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
+                    )}
+                    renderSelected={(option) => (
+                      <span className="flex items-center gap-2 truncate">
+                        <EntityAvatar
+                          image={option.image}
+                          fallback="🏪"
+                          color="#8e8e93"
+                          size="xs"
+                          shape="rounded"
+                          className="h-5 w-5 text-[10px]"
+                        />
+                        {option.name}
+                      </span>
+                    )}
+                  />
                 </FormRow>
               </div>
 

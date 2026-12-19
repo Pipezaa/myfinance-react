@@ -271,12 +271,15 @@ export function Masters() {
       </div>
 
       <Tabs value={tab} onValueChange={(value) => setTab(value as MasterKind)}>
-        <TabsList className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0">
+        <TabsList
+          className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0"
+          indicatorClassName="rounded-full bg-ios-blue"
+        >
           {TABS.map((item) => (
             <TabsTrigger
               key={item.id}
               value={item.id}
-              className="shrink-0 rounded-full border border-ios-gray-5 px-3 py-1.5 text-xs data-[state=active]:border-transparent data-[state=active]:bg-ios-blue data-[state=active]:text-white dark:border-gray-800"
+              className="shrink-0 rounded-full border border-ios-gray-5 px-3 py-1.5 text-xs data-[state=active]:border-transparent data-[state=active]:text-white dark:border-gray-800"
             >
               {item.label} ({counts[item.id]})
             </TabsTrigger>

@@ -25,6 +25,7 @@ import {
   type Category,
   type InvestmentTx,
   type Liability,
+  type NewLoanInput,
   type Payee,
   type Preferences,
   type Tag,
@@ -447,6 +448,8 @@ export interface DataContextValue extends AppState {
     accountId: string,
     input: { principal: number; interest: number; date?: string; payeeId?: string; note?: string; images?: string[] }
   ) => void
+  /** Create a new liability + the transfer that deposits the loan into an account. */
+  recordNewLoan: (input: NewLoanInput) => void
 
   updatePreferences: (patch: Partial<Preferences>) => void
   toggleNotification: (key: string) => void
@@ -1403,6 +1406,14 @@ export function DataProvider({
     }
   }, [live, runBackend])
 
+  const recordNewLoan = useCallback(
+    (input: NewLoanInput) => {
+      toast.success('บันทึกเงินกู้ใหม่แล้ว', { description: input.name })
+      if (live) void runBackend(() => backend.recordNewLoan(input), { fullSync: true })
+    },
+    [live, runBackend]
+  )
+
   const updatePreferences = useCallback((patch: Partial<Preferences>) => {
     setState((prev) => ({ ...prev, preferences: { ...prev.preferences, ...patch } }))
     toast.success('บันทึกการตั้งค่าแล้ว')
@@ -1487,6 +1498,7 @@ export function DataProvider({
       addAssetValue: guardOnlineWrite(addAssetValue, live),
       payCreditCard: guardOnlineWrite(payCreditCard, live),
       payLiability: guardOnlineWrite(payLiability, live),
+      recordNewLoan: guardOnlineWrite(recordNewLoan, live),
       updatePreferences,
       toggleNotification,
       toggleWidget,
@@ -1529,6 +1541,7 @@ export function DataProvider({
       addAssetValue,
       payCreditCard,
       payLiability,
+      recordNewLoan,
       updatePreferences,
       toggleNotification,
       toggleWidget,

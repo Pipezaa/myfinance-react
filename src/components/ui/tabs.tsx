@@ -8,8 +8,8 @@ const Tabs = TabsPrimitive.Root
 
 const TabsList = React.forwardRef<
   React.ElementRef<typeof TabsPrimitive.List>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>
->(({ className, children, ...props }, ref) => {
+  React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & { indicatorClassName?: string }
+>(({ className, children, indicatorClassName, ...props }, ref) => {
   const innerRef = React.useRef<HTMLDivElement>(null)
   const [indicator, setIndicator] = React.useState<{
     left: number
@@ -82,7 +82,10 @@ const TabsList = React.forwardRef<
       {indicator && (
         <span
           aria-hidden
-          className="pointer-events-none absolute z-0 rounded-md bg-background shadow-sm transition-[left,top,width,height] duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]"
+          className={cn(
+            "pointer-events-none absolute z-0 rounded-md bg-background shadow-sm transition-[left,top,width,height] duration-300 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]",
+            indicatorClassName
+          )}
           style={indicator}
         />
       )}

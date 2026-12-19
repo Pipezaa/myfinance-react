@@ -64,6 +64,18 @@ export interface LiabilityPayment {
   note?: string
 }
 
+/** Payload for Code.gs `recordNewLoan` (creates the liability + receipt transfer). */
+export interface NewLoanInput {
+  name: string
+  type: LiabilityType
+  principal: number
+  rate: number
+  /** datetime-local: date and time the money was received. */
+  startDate: string
+  depositAccountId: string
+  images?: string[]
+}
+
 export interface Liability {
   id: string
   name: string
