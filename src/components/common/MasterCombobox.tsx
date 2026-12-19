@@ -187,6 +187,8 @@ interface SearchableTagMultiComboboxProps {
   options: MasterOption[]
   onAdd?: (name: string) => Promise<MasterOption | null>
   placeholder?: string
+  /** Extra classes for the trigger (e.g. borderless inside grouped rows). */
+  className?: string
 }
 
 export function SearchableTagMultiCombobox({
@@ -195,6 +197,7 @@ export function SearchableTagMultiCombobox({
   options,
   onAdd,
   placeholder = 'ไม่ระบุ',
+  className,
 }: SearchableTagMultiComboboxProps) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -239,7 +242,10 @@ export function SearchableTagMultiCombobox({
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="flex h-10 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-left text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+          className={cn(
+            'flex h-10 w-full items-center gap-2 rounded-md border border-input bg-background px-3 text-left text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2',
+            className
+          )}
         >
           <span className="min-w-0 flex-1 truncate text-ios-label-secondary">
             {selectedOptions.length === 0

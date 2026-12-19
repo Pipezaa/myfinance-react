@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import {
@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/select'
 import { useData } from '@/lib/store'
 import { budgetStatuses } from '@/lib/analytics'
-import { formatMoney, todayISO } from '@/lib/format'
+import { currencySymbol, formatMoney, todayISO } from '@/lib/format'
 import type { Transaction, TransactionSplit, TxType } from '@/lib/types'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
@@ -33,7 +33,7 @@ import {
   SearchableTagMultiCombobox,
   type MasterOption,
 } from '@/components/common/MasterCombobox'
-import { ImagePlus, Loader2, MapPin, Plus, Trash2, X } from 'lucide-react'
+import { ArrowLeftRight, CalendarRange, ChevronDown, ImagePlus, Loader2, MapPin, Plus, Store, Tag, Tags, Trash2, Wallet, X } from 'lucide-react'
 import { AttachmentThumb, isImageAttachmentUrl } from '@/components/common/AttachmentThumb'
 import { LocationMap } from '@/components/common/LocationMap'
 import { useLightbox } from '@/components/common/ImageLightbox'
@@ -120,6 +120,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   const [note, setNote] = useState('')
   const [images, setImages] = useState<string[]>([])
   const [dragActive, setDragActive] = useState(false)
+  const [detailsOpen, setDetailsOpen] = useState(true)
   const [latitude, setLatitude] = useState<number | undefined>(undefined)
   const [longitude, setLongitude] = useState<number | undefined>(undefined)
   const [locating, setLocating] = useState(false)
@@ -200,6 +201,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setUpdateAll(true)
       setSplitEnabled(Boolean(initial.splits?.length))
       setSplits(initial.splits ?? [])
+      setDetailsOpen(true)
     } else {
       setType(defaultType)
       setAmount('')
@@ -219,6 +221,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setUpdateAll(true)
       setSplitEnabled(false)
       setSplits([])
+      setDetailsOpen(true)
     }
   }, [open, initial, defaultType, activeAccounts, copyMode, initialDate])
 
@@ -410,7 +413,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="max-h-[92vh] max-w-xl overflow-y-auto"
+        className="flex max-h-[92vh] max-w-xl flex-col gap-0 overflow-hidden p-0 sm:p-0"
         onDragOver={(event) => {
           if (!Array.from(event.dataTransfer.types).includes('Files')) return
           event.preventDefault()
@@ -432,6 +435,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
           void handleFilesPicked(files)
         }}
       >
+        <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-6">
         <DialogHeader>
           <DialogTitle>{copyMode ? 'เพิ่มรายการ (คัดลอก)' : isEdit ? 'แก้ไขรายการ' : 'เพิ่มรายการใหม่'}</DialogTitle>
           <DialogDescription>
@@ -472,24 +476,76 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
             ))}
           </div>
 
-          {/* Amount */}
-          <div className="text-center">
+          {/* Amount + quick amounts (installment lives here, near the amount) */}
+          <div className="rounded-ios border border-ios-gray-5 bg-ios-card px-3 pb-3 pt-2 dark:border-gray-800">
+            <p className="text-center text-[10px] font-medium uppercase tracking-wide text-ios-label-tertiary">
+              จำนวนเงิน ({currencySymbol(preferences.currency)})
+            </p>
             <NumberInput
               value={amount}
               onValueChange={setAmount}
               decimals={2}
               placeholder="0.00"
-              className="h-auto w-full border-0 bg-transparent px-0 py-0 text-center text-4xl font-bold text-ios-label-primary shadow-none outline-none ring-0 placeholder:text-ios-gray-3 focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-4xl"
+              className="h-auto w-full border-0 bg-transparent px-0 py-0 text-center text-3xl font-bold text-ios-label-primary shadow-none outline-none ring-0 placeholder:text-ios-gray-3 focus-visible:ring-0 focus-visible:ring-offset-0 sm:text-4xl"
               aria-label="จำนวนเงิน"
             />
-            <p className="text-xs text-ios-label-tertiary">บาท</p>
+            <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
+              {[1, 5, 10, 100].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setAmount(String(Math.round(((Number(amount) || 0) + value) * 100) / 100))}
+                  className="rounded-full bg-ios-bg-secondary px-2.5 py-1 text-[11px] font-semibold text-ios-label-secondary transition-colors hover:bg-ios-blue/10 hover:text-ios-blue dark:bg-gray-900"
+                >
+                  +{value}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setAmount('')}
+                className="rounded-full bg-ios-red/10 px-2.5 py-1 text-[11px] font-semibold text-ios-red"
+              >
+                ล้าง
+              </button>
+            </div>
+
+            {type === 'expense' && !initial && (
+              <div className="mt-3 border-t border-ios-gray-5 pt-2.5 dark:border-gray-800">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="flex items-center gap-2 text-xs font-medium text-ios-label-primary">
+                    <Switch checked={installment} onCheckedChange={setInstallment} />
+                    ผ่อนชำระ
+                  </label>
+                  {installment && (
+                    <span className="text-[11px] text-ios-label-tertiary">
+                      {Math.max(2, Number(months) || 2)} งวด • งวดละ{' '}
+                      {formatMoney(numericAmount / Math.max(2, Number(months) || 2), preferences, { decimals: 2 })}
+                    </span>
+                  )}
+                </div>
+                {installment && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <Input
+                      type="number"
+                      min="2"
+                      value={months}
+                      onChange={(event) => setMonths(event.target.value)}
+                      className="h-8 w-20"
+                    />
+                    <span className="text-[11px] text-ios-label-tertiary">จำนวนงวด (ขั้นต่ำ 2)</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>{type === 'transfer' ? 'จากบัญชี' : 'บัญชี'}</Label>
+          <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary">
+            ข้อมูลหลัก
+          </p>
+          <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
+            <FieldRow icon={<Wallet className="h-3.5 w-3.5" />} label={type === 'transfer' ? 'จากบัญชี' : 'บัญชี'}>
               <Select value={accountId || undefined} onValueChange={setAccountId}>
-                <SelectTrigger>
+                <SelectTrigger className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus:ring-0">
                   <SelectValue placeholder="เลือกบัญชี" />
                 </SelectTrigger>
                 <SelectContent>
@@ -509,13 +565,12 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                   ))}
                 </SelectContent>
               </Select>
-            </div>
+            </FieldRow>
 
-            {type === 'transfer' ? (
-              <div className="space-y-2">
-                <Label>ไปยังบัญชี</Label>
+            {type === 'transfer' && (
+              <FieldRow icon={<ArrowLeftRight className="h-3.5 w-3.5" />} label="ไปยังบัญชี">
                 <Select value={toAccountId || undefined} onValueChange={setToAccountId}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus:ring-0">
                     <SelectValue placeholder="ปลายทาง" />
                   </SelectTrigger>
                   <SelectContent>
@@ -535,28 +590,25 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                     ))}
                   </SelectContent>
                 </Select>
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <Label>วันที่</Label>
-                <Input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} />
-              </div>
+              </FieldRow>
             )}
-          </div>
 
-          {type === 'transfer' && (
-            <div className="space-y-2">
-              <Label>วันที่</Label>
-              <Input type="datetime-local" value={date} onChange={(event) => setDate(event.target.value)} />
-            </div>
-          )}
+            <FieldRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่">
+              <Input
+                type="datetime-local"
+                value={date}
+                onChange={(event) => setDate(event.target.value)}
+                className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+              />
+            </FieldRow>
 
           {type !== 'transfer' && (
             <>
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>หมวดหมู่</Label>
-                  {type === 'expense' && !splitEnabled && (
+              <FieldRow
+                icon={<Tag className="h-3.5 w-3.5" />}
+                label="หมวดหมู่"
+                action={
+                  type === 'expense' && !splitEnabled ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -568,12 +620,11 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                           ])
                         }
                       }}
-                      className="text-xs font-medium text-ios-blue"
+                      className="shrink-0 text-xs font-medium text-ios-blue"
                     >
                       แยกหมวดหมู่
                     </button>
-                  )}
-                  {splitEnabled && (
+                  ) : splitEnabled ? (
                     <button
                       type="button"
                       onClick={() => {
@@ -584,15 +635,16 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                         setSplitEnabled(false)
                         setSplits([])
                       }}
-                      className="text-xs font-medium text-ios-red"
+                      className="shrink-0 text-xs font-medium text-ios-red"
                     >
                       ยกเลิกการแยก
                     </button>
-                  )}
-                </div>
-
+                  ) : null
+                }
+              >
                 {!splitEnabled ? (
                   <SearchableMasterCombobox
+                    className="h-9 border-0 bg-transparent px-0 shadow-none focus:ring-0"
                     value={categoryId}
                     onChange={setCategoryId}
                     options={categorySelectOptions}
@@ -620,7 +672,12 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                     }}
                   />
                 ) : (
-                  <div className="space-y-2">
+                  <span className="text-sm text-ios-label-secondary">แยก {splits.length} หมวด</span>
+                )}
+              </FieldRow>
+
+              {splitEnabled && (
+                <div className="space-y-2 border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
                     {splits.map((split, index) => (
                       <div key={index} className="flex items-center gap-2">
                         <SearchableMasterCombobox
@@ -724,15 +781,12 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                     </div>
                   </div>
                 )}
-              </div>
 
               {budgetInfo && (
                 <div
                   className={cn(
-                    'rounded-ios px-3 py-2 text-xs',
-                    budgetInfo.after > budgetInfo.budget.amount
-                      ? 'bg-ios-red/10 text-ios-red'
-                      : 'bg-ios-green/10 text-ios-green'
+                    'border-t border-ios-gray-5 px-3 py-2 text-[11px] dark:border-gray-800',
+                    budgetInfo.after > budgetInfo.budget.amount ? 'text-ios-red' : 'text-ios-green'
                   )}
                 >
                   งบ {budgetInfo.category?.name}: ใช้ {formatMoney(budgetInfo.spent, preferences)} /{' '}
@@ -741,48 +795,69 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 </div>
               )}
 
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-2">
-                  <Label>ผู้รับ/จ่าย</Label>
-                  <SearchableMasterCombobox
-                    value={payeeId}
-                    onChange={setPayeeId}
-                    options={payeeSelectOptions}
-                    placeholder="ไม่ระบุ"
-                    clearable
-                    clearLabel="ไม่ระบุ"
-                    searchPlaceholder="ค้นหาผู้รับ/จ่าย…"
-                    onAdd={addPayeeInline}
-                    addLabel="เพิ่มผู้รับ/จ่าย"
-                    renderOption={(option) => (
-                      <span className="flex items-center gap-2">
-                        <EntityAvatar image={option.image} fallback="🏪" size="xs" />
-                        {option.name}
-                      </span>
-                    )}
-                    renderSelected={(option) => (
-                      <span className="flex items-center gap-2 truncate">
-                        <EntityAvatar image={option.image} fallback="🏪" size="xs" />
-                        {option.name}
-                      </span>
-                    )}
-                  />
-                </div>
+              <FieldRow icon={<Store className="h-3.5 w-3.5" />} label="ผู้รับ/จ่าย">
+                <SearchableMasterCombobox
+                  className="h-9 border-0 bg-transparent px-0 shadow-none focus:ring-0"
+                  value={payeeId}
+                  onChange={setPayeeId}
+                  options={payeeSelectOptions}
+                  placeholder="ไม่ระบุ"
+                  clearable
+                  clearLabel="ไม่ระบุ"
+                  searchPlaceholder="ค้นหาผู้รับ/จ่าย…"
+                  onAdd={addPayeeInline}
+                  addLabel="เพิ่มผู้รับ/จ่าย"
+                  renderOption={(option) => (
+                    <span className="flex items-center gap-2">
+                      <EntityAvatar image={option.image} fallback="🏪" size="xs" />
+                      {option.name}
+                    </span>
+                  )}
+                  renderSelected={(option) => (
+                    <span className="flex items-center gap-2 truncate">
+                      <EntityAvatar image={option.image} fallback="🏪" size="xs" />
+                      {option.name}
+                    </span>
+                  )}
+                />
+              </FieldRow>
 
-                <div className="space-y-2">
-                  <Label>แท็ก</Label>
-                  <SearchableTagMultiCombobox
-                    value={tagIds}
-                    onChange={setTagIds}
-                    options={tagSelectOptions}
-                    onAdd={addTagInline}
-                    placeholder="ไม่ระบุ"
-                  />
-                </div>
-              </div>
+              <FieldRow icon={<Tags className="h-3.5 w-3.5" />} label="แท็ก">
+                <SearchableTagMultiCombobox
+                  className="h-9 border-0 bg-transparent px-0 shadow-none focus:ring-0"
+                  value={tagIds}
+                  onChange={setTagIds}
+                  options={tagSelectOptions}
+                  onAdd={addTagInline}
+                  placeholder="ไม่ระบุ"
+                />
+              </FieldRow>
             </>
           )}
+          </div>
 
+          <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
+            <button
+              type="button"
+              onClick={() => setDetailsOpen((prev) => !prev)}
+              className="flex w-full items-center justify-between gap-2 px-3 py-2.5 text-left"
+              aria-expanded={detailsOpen}
+            >
+              <span className="text-xs font-semibold text-ios-label-primary">รายละเอียดเพิ่มเติม</span>
+              <span className="flex items-center gap-2 text-[11px] text-ios-label-tertiary">
+                {images.length > 0 && (
+                  <span className="rounded-full bg-ios-blue/10 px-2 py-0.5 font-medium text-ios-blue">
+                    {images.length} ไฟล์
+                  </span>
+                )}
+                <ChevronDown
+                  className={cn('h-4 w-4 transition-transform', detailsOpen && 'rotate-180')}
+                />
+              </span>
+            </button>
+
+            {detailsOpen && (
+              <div className="space-y-3 border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
           <div className="space-y-2">
             <Label htmlFor="tx-note">บันทึก</Label>
             <Input
@@ -870,7 +945,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
           </div>
 
           {/* Location */}
-          <div className="space-y-2 rounded-ios border border-ios-gray-5 p-3 dark:border-gray-800">
+          <div className="space-y-2 border-t border-ios-gray-5 pt-3 dark:border-gray-800">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <Label className="block">ตำแหน่งที่ตั้ง</Label>
@@ -926,30 +1001,6 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
             )}
           </div>
 
-          {/* Installment */}
-          {type === 'expense' && !initial && (
-            <div className="space-y-2 rounded-ios border border-ios-gray-5 p-3 dark:border-gray-800">
-              <label className="flex items-center gap-2 text-sm font-medium text-ios-label-primary">
-                <Switch checked={installment} onCheckedChange={setInstallment} />
-                ผ่อนชำระ
-              </label>
-              {installment && (
-                <div className="flex items-center gap-2">
-                  <Input
-                    type="number"
-                    min="2"
-                    value={months}
-                    onChange={(event) => setMonths(event.target.value)}
-                    className="w-24"
-                  />
-                  <span className="text-sm text-ios-label-tertiary">
-                    งวด • งวดละ {formatMoney(numericAmount / Math.max(2, Number(months) || 2), preferences, { decimals: 2 })}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-
           {initial?.installmentParentId && (
             <label className="flex items-start gap-2 rounded-ios border border-ios-blue/30 bg-ios-blue/5 p-3 text-sm">
               <Checkbox checked={updateAll} onCheckedChange={(value) => setUpdateAll(Boolean(value))} className="mt-0.5" />
@@ -961,17 +1012,57 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
               </span>
             </label>
           )}
+              </div>
+            )}
+          </div>
+        </div>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            ยกเลิก
-          </Button>
-          <Button onClick={submit} disabled={!valid}>
-            {initial ? 'บันทึกการแก้ไข' : 'บันทึกรายการ'}
-          </Button>
+        <DialogFooter className="gap-0 border-t border-ios-gray-5 bg-background/95 px-3 py-3 backdrop-blur sm:px-6">
+          <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[11px] text-ios-label-tertiary">
+              ยอดรวม{' '}
+              <span className="text-sm font-semibold text-ios-label-primary">
+                {formatMoney(numericAmount, preferences)}
+              </span>
+            </p>
+            <div className="flex gap-2">
+              <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => onOpenChange(false)}>
+                ยกเลิก
+              </Button>
+              <Button className="flex-1 sm:flex-none" onClick={submit} disabled={!valid}>
+                {initial ? 'บันทึกการแก้ไข' : 'บันทึกรายการ'}
+              </Button>
+            </div>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  )
+}
+
+/** Grouped-list row with a small leading icon and an inline label. */
+function FieldRow({
+  icon,
+  label,
+  action,
+  children,
+}: {
+  icon?: ReactNode
+  label: string
+  action?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="flex items-center gap-2.5 border-b border-ios-gray-5/70 px-3 py-1.5 last:border-b-0 dark:border-gray-800">
+      {icon && (
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ios-bg-secondary text-ios-label-secondary dark:bg-gray-900">
+          {icon}
+        </span>
+      )}
+      <span className="w-14 shrink-0 text-[11px] text-ios-label-tertiary">{label}</span>
+      <div className="min-w-0 flex-1">{children}</div>
+      {action}
+    </div>
   )
 }
