@@ -20,10 +20,10 @@ import {
   type DateRange,
   type TrendBucket,
 } from '@/lib/analytics'
-import { formatMoney } from '@/lib/format'
+import { formatMoney, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { categoryColor, type Transaction } from '@/lib/types'
-import { Edit, Eye, Filter, Link2, X } from 'lucide-react'
+import { Edit, Eye, Filter, Link2, Paperclip, X } from 'lucide-react'
 
 export interface DrilldownFilter {
   title: string
@@ -492,9 +492,204 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
             </div>
           </div>
 
-          {/* Table */}
+          {/* Rows: cards on phones (split-aware), table on larger screens */}
           <div className="ios-card overflow-hidden">
-            <div className="max-h-[42vh] overflow-auto">
+            <div className="sm:hidden">
+              <div className="flex items-center justify-between gap-2 border-b border-ios-gray-5 px-3 py-2 dark:border-gray-800">
+                <span className="text-[11px] text-ios-label-tertiary">เรียงตาม</span>
+                <div className="flex gap-1">
+                  {([
+                    { key: 'date', label: 'วันที่' },
+                    { key: 'amount', label: 'จำนวน' },
+                    { key: 'note', label: 'บันทึก' },
+                  ] as const).map((item) => (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => toggleDrillSort(item.key)}
+                      className={cn(
+                        'rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors',
+                        drillSortKey === item.key
+                          ? 'bg-ios-blue/10 text-ios-blue'
+                          : 'text-ios-label-tertiary'
+                      )}
+                    >
+                      {item.label}
+                      {drillSortKey === item.key ? (drillSortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
+                {sortedRows.length === 0 ? (
+                  <li className="px-3 py-8 text-center text-sm text-ios-label-tertiary">ไม่พบรายการ</li>
+                ) : (
+                  visibleRows.map((row) => {
+                    const tx = row.tx
+                    const category = categories.find((item) => item.id === row.categoryId)
+                    const account = accounts.find((item) => item.id === tx.accountId)
+                    const toAccount = accounts.find((item) => item.id === tx.toAccountId)
+                    const payee = payees.find((item) => item.id === tx.payeeId)
+                    const txTags = tags.filter((tag) => tx.tagIds?.includes(tag.id))
+                    const isSplit = (row.splitCount ?? 0) > 1
+                    const timeLabel = tx.date.includes('T') ? tx.date.slice(11, 16) : ''
+                    const attachmentCount = tx.images?.length ?? (tx.image ? 1 : 0)
+                    const isCreditCardExpense = tx.type === 'expense' && account?.type === 'credit'
+                    const paysCard = tx.type === 'transfer' && toAccount?.type === 'credit'
+                    const amountTone =
+                      tx.type === 'income'
+                        ? 'text-ios-green'
+                        : tx.type === 'transfer'
+                          ? 'text-ios-blue'
+                          : 'text-ios-red'
+                    return (
+                      <li key={row.key} className="stagger-row">
+                        <div
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setDetailTx(tx)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault()
+                              setDetailTx(tx)
+                            }
+                          }}
+                          className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors active:bg-ios-bg-secondary dark:active:bg-gray-900"
+                        >
+                          <CategoryAvatar category={category} size="sm" type={tx.type} />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="truncate text-sm font-medium text-ios-label-primary">
+                                {tx.note || payee?.name || category?.name || 'โอนเงิน'}
+                              </p>
+                              <span className={cn('shrink-0 text-sm font-semibold', amountTone)}>
+                                {formatMoney(row.amount, preferences, { sign: tx.type === 'income' })}
+                              </span>
+                            </div>
+
+                            <div className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-ios-label-tertiary">
+                              <span>
+                                {formatShortDate(tx.date)}
+                                {timeLabel ? ` · ${timeLabel}` : ''}
+                              </span>
+                              {isSplit && (
+                                <span
+                                  className="inline-flex items-center gap-1 rounded-full bg-ios-purple/10 px-1.5 py-0.5 text-[10px] font-medium text-ios-purple"
+                                  title={`รายการแยกหมวดหมู่ · จ่ายพร้อมกัน ${row.splitCount} ส่วน · รวม ${formatMoney(row.splitTotal, preferences)}`}
+                                >
+                                  <Link2 className="h-3 w-3" />
+                                  {row.splitIndex !== undefined ? row.splitIndex + 1 : 1}/{row.splitCount} · รวม{' '}
+                                  {formatMoney(row.splitTotal, preferences)}
+                                </span>
+                              )}
+                              {tx.installmentParentId && (
+                                <span className="text-ios-purple">
+                                  ผ่อน {tx.installmentNo}/{tx.installmentTotal}
+                                </span>
+                              )}
+                              {isCreditCardExpense && (
+                                <span className={tx.isPaid ? 'text-ios-green' : 'text-ios-orange'}>
+                                  {tx.isPaid ? 'ชำระแล้ว' : 'ค้างชำระ'}
+                                </span>
+                              )}
+                              {paysCard && <span className="text-ios-blue">ชำระบัตร</span>}
+                              {attachmentCount > 0 && (
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Paperclip className="h-3 w-3" />
+                                  {attachmentCount}
+                                </span>
+                              )}
+                            </div>
+
+                            <div className="mt-1 flex flex-wrap items-center gap-1">
+                              {category && (
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    applySubFilter('category', category.id, category.name)
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded-full bg-ios-bg-secondary px-1.5 py-0.5 text-[10px] text-ios-label-secondary dark:bg-gray-800"
+                                >
+                                  <CategoryAvatar
+                                    category={category}
+                                    size="xs"
+                                    className="h-3.5 w-3.5 text-[9px]"
+                                  />
+                                  {category.name}
+                                </button>
+                              )}
+                              {payee && (
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    applySubFilter('payee', payee.id, payee.name)
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded-full bg-ios-bg-secondary px-1.5 py-0.5 text-[10px] text-ios-label-secondary dark:bg-gray-800"
+                                >
+                                  <EntityAvatar
+                                    image={payee.image}
+                                    fallback="🏪"
+                                    size="xs"
+                                    className="h-3.5 w-3.5 text-[9px]"
+                                  />
+                                  {payee.name}
+                                </button>
+                              )}
+                              {account && (
+                                <button
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    applySubFilter('account', account.id, account.name)
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded-full bg-ios-bg-secondary px-1.5 py-0.5 text-[10px] text-ios-label-secondary dark:bg-gray-800"
+                                >
+                                  <EntityAvatar
+                                    image={account.image}
+                                    fallback="💳"
+                                    color="#007aff"
+                                    size="xs"
+                                    shape="rounded"
+                                    className="h-3.5 w-3.5 text-[9px]"
+                                  />
+                                  {account.name}
+                                  {tx.type === 'transfer' ? ` → ${toAccount?.name ?? ''}` : ''}
+                                </button>
+                              )}
+                              {txTags.map((tag) => (
+                                <button
+                                  key={tag.id}
+                                  type="button"
+                                  onClick={(event) => {
+                                    event.stopPropagation()
+                                    applySubFilter('tag', tag.id, `#${tag.name}`)
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded-full bg-ios-blue/10 px-1.5 py-0.5 text-[10px] text-ios-blue"
+                                >
+                                  {tag.image && (
+                                    <CachedImage
+                                      src={tag.image}
+                                      alt=""
+                                      className="h-3 w-3 rounded-[24%] object-contain"
+                                    />
+                                  )}
+                                  #{tag.name}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    )
+                  })
+                )}
+              </ul>
+            </div>
+
+            <div className="hidden max-h-[42vh] overflow-auto sm:block">
               <table className="w-full min-w-0 sm:min-w-[720px]">
                 <thead className="sticky top-0 z-10 bg-ios-bg-secondary dark:bg-gray-900">
                   <tr>
@@ -728,7 +923,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
 
           <div className="flex items-center justify-between">
             <span className="text-xs text-ios-label-tertiary">
-              คลิกหมวดหมู่ ผู้รับ หรือบัญชีในตารางเพื่อกรองต่อ (cross-filter)
+              แตะหมวดหมู่ ผู้รับ หรือบัญชีในรายการเพื่อกรองต่อ (cross-filter)
             </span>
             <Button variant="outline" className="gap-2" onClick={onClose}>
               <X className="h-4 w-4" />
