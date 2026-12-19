@@ -1,6 +1,7 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { ImagePlus, Trash2 } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { AttachmentThumb, isImageAttachmentUrl } from './AttachmentThumb'
 import { useLightbox } from './ImageLightbox'
@@ -46,9 +47,10 @@ async function fileToDataUrl(file: File): Promise<string> {
 /** Compact multi-file attachment picker shared by non-transaction forms. */
 export function AttachmentUpload({ value, onChange, label = 'แนบไฟล์', maxFiles = 6 }: AttachmentUploadProps) {
   const inputRef = useRef<HTMLInputElement>(null)
+  const [dragActive, setDragActive] = useState(false)
   const { openLightbox } = useLightbox()
 
-  const handleFiles = async (files: FileList | null) => {
+  const handleFiles = async (files: FileList | File[] | null) => {
     if (!files || files.length === 0) return
     const remaining = Math.max(0, maxFiles - value.length)
     const picked = Array.from(files).slice(0, remaining)
@@ -74,7 +76,32 @@ export function AttachmentUpload({ value, onChange, label = 'แนบไฟล�
     .filter((item) => isImageAttachmentUrl(item.url))
 
   return (
-    <div className="space-y-2">
+    <div
+      className={cn(
+        'space-y-2 rounded-xl border-2 border-dashed p-2 transition-colors',
+        dragActive ? 'border-ios-blue bg-ios-blue/5' : 'border-ios-gray-5/80 dark:border-gray-800'
+      )}
+      onDragOver={(event) => {
+        if (!Array.from(event.dataTransfer.types).includes('Files')) return
+        event.preventDefault()
+        if (!dragActive) setDragActive(true)
+      }}
+      onDragLeave={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return
+        setDragActive(false)
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        setDragActive(false)
+        void handleFiles(event.dataTransfer.files)
+      }}
+      onPaste={(event) => {
+        const files = Array.from(event.clipboardData?.files ?? [])
+        if (files.length === 0) return
+        event.preventDefault()
+        void handleFiles(files)
+      }}
+    >
       <div className="flex flex-wrap items-center gap-2">
         <input
           ref={inputRef}
@@ -89,7 +116,9 @@ export function AttachmentUpload({ value, onChange, label = 'แนบไฟล�
           {label}
           {value.length > 0 ? ` (${value.length})` : ''}
         </Button>
-        <span className="text-[11px] text-ios-label-tertiary">รูปภาพหรือ PDF</span>
+        <span className="text-[11px] text-ios-label-tertiary">
+          {dragActive ? 'วางไฟล์เพื่อแนบได้เลย' : 'รูปภาพหรือ PDF • ลากมาวางได้'}
+        </span>
       </div>
 
       {value.length > 0 && (
@@ -103,9 +132,9 @@ export function AttachmentUpload({ value, onChange, label = 'แนบไฟล�
                   alt={`ไฟล์แนบ ${index + 1}`}
                   clickable={false}
                   fallbackLabel="ไฟล์แนบ"
-                  fallbackClassName="h-16 w-full flex-col justify-center gap-1 rounded-xl text-[10px] text-ios-label-secondary ring-1 ring-black/5"
+                  fallbackClassName="h-20 w-full flex-col justify-center gap-1 rounded-xl text-[10px] text-ios-label-secondary ring-1 ring-black/5"
                   iconClassName="h-5 w-5 text-ios-red"
-                  imageClassName="h-16 w-full rounded-xl object-cover ring-1 ring-black/5 transition hover:opacity-90"
+                  imageClassName="h-20 w-full rounded-xl object-cover ring-1 ring-black/5 transition hover:opacity-90"
                   onPreview={
                     previewIndex >= 0
                       ? () =>
@@ -120,7 +149,7 @@ export function AttachmentUpload({ value, onChange, label = 'แนบไฟล�
                 <button
                   type="button"
                   onClick={() => onChange(value.filter((_, itemIndex) => itemIndex !== index))}
-                  className="absolute -right-1.5 -top-1.5 rounded-full bg-ios-red p-1 text-white"
+                  className="absolute -right-2 -top-2 rounded-full bg-ios-red p-1.5 text-white shadow-md"
                   aria-label={`ลบไฟล์แนบ ${index + 1}`}
                 >
                   <Trash2 className="h-3 w-3" />

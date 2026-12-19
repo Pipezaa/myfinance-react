@@ -6,7 +6,7 @@ import { useData } from '@/lib/store'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
 import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import { customDateRange, filterTransactions, periodRange, sumTransactions, type Period } from '@/lib/analytics'
-import { formatMoney, toISODate, todayISO } from '@/lib/format'
+import { formatMoney, formatShortDate, toISODate, todayISO } from '@/lib/format'
 import type { Transaction, TxType } from '@/lib/types'
 import { primaryCategoryForTx } from '@/lib/types'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
@@ -374,7 +374,112 @@ export function Transactions() {
       </div>
 
       <div className="ios-card overflow-hidden">
-        <div className="overflow-x-auto">
+        {/* Mobile: card list (keeps the table for sortable desktop) */}
+        <div className="flex items-center justify-between gap-2 border-b border-ios-gray-5 px-3 py-2 sm:hidden dark:border-gray-800">
+          <span className="text-[11px] text-ios-label-tertiary">เรียงตาม</span>
+          <div className="flex gap-1">
+            {([
+              { key: 'date', label: 'วันที่' },
+              { key: 'amount', label: 'จำนวน' },
+              { key: 'category', label: 'หมวด' },
+            ] as const).map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => toggleTxSort(item.key)}
+                className={cn(
+                  'rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors',
+                  txSortKey === item.key
+                    ? 'bg-ios-blue/10 text-ios-blue'
+                    : 'text-ios-label-tertiary'
+                )}
+              >
+                {item.label}
+                {txSortKey === item.key ? (txSortDir === 'asc' ? ' ↑' : ' ↓') : ''}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <ul className="divide-y divide-ios-gray-5 sm:hidden dark:divide-gray-800">
+          {sortedFiltered.length === 0 ? (
+            <li className="px-3 py-10 text-center text-sm text-ios-label-tertiary">
+              ไม่พบรายการที่ตรงกับเงื่อนไข
+            </li>
+          ) : (
+            visibleRows.map((tx) => {
+              const category = primaryCategoryForTx(tx, categories)
+              const payee = payees.find((item) => item.id === tx.payeeId)
+              const account = accounts.find((item) => item.id === tx.accountId)
+              const txTags = tags.filter((tag) => tx.tagIds?.includes(tag.id))
+              const categoryNames =
+                tx.splits && tx.splits.length > 0
+                  ? tx.splits
+                      .map((split) => categories.find((item) => item.id === split.categoryId)?.name)
+                      .filter((name): name is string => Boolean(name))
+                  : category
+                    ? [category.name]
+                    : []
+              return (
+                <li key={tx.id} className="stagger-row">
+                  <button
+                    type="button"
+                    onClick={() => setDetail(tx)}
+                    className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors active:bg-ios-bg-secondary dark:active:bg-gray-900"
+                  >
+                    <CategoryAvatar category={category} size="sm" type={tx.type} />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="truncate text-sm font-medium text-ios-label-primary">
+                          {tx.note || payee?.name || categoryNames.join(' • ') || 'โอนเงิน'}
+                        </span>
+                        <span
+                          className={cn(
+                            'shrink-0 text-sm font-semibold',
+                            tx.type === 'income'
+                              ? 'text-ios-green'
+                              : tx.type === 'transfer'
+                                ? 'text-ios-blue'
+                                : 'text-ios-red'
+                          )}
+                        >
+                          {formatMoney(tx.amount, preferences, { sign: tx.type === 'income' })}
+                        </span>
+                      </span>
+                      <span className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-ios-label-tertiary">
+                        <span>{formatShortDate(tx.date)}</span>
+                        {categoryNames.length > 0 && <span>• {categoryNames.join(' • ')}</span>}
+                        {payee && <span>• {payee.name}</span>}
+                        {tx.installmentParentId && (
+                          <span className="text-ios-purple">
+                            • ผ่อน {tx.installmentNo}/{tx.installmentTotal}
+                          </span>
+                        )}
+                        {tx.type === 'expense' && account?.type === 'credit' && !tx.isPaid && (
+                          <span className="text-ios-orange">• ค้างชำระ</span>
+                        )}
+                      </span>
+                      {txTags.length > 0 && (
+                        <span className="mt-1 flex flex-wrap gap-1">
+                          {txTags.map((tag) => (
+                            <span
+                              key={tag.id}
+                              className="rounded-full bg-ios-blue/10 px-1.5 text-[10px] text-ios-blue"
+                            >
+                              #{tag.name}
+                            </span>
+                          ))}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              )
+            })
+          )}
+        </ul>
+
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full min-w-0 sm:min-w-[820px]">
             <thead className="bg-ios-bg-secondary dark:bg-gray-900">
               <tr>

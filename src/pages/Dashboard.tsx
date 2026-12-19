@@ -28,7 +28,7 @@ import {
   trendTotals,
   type Period,
 } from '@/lib/analytics'
-import { formatMoney, currentMonthKey, formatPrice, toISODate, todayISO } from '@/lib/format'
+import { formatMoney, currentMonthKey, formatPrice, formatShortDate, toISODate, todayISO } from '@/lib/format'
 import type { Transaction } from '@/lib/types'
 import { categoryLabelForTx, primaryCategoryForTx, ACCOUNT_TYPE_LABELS } from '@/lib/types'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
@@ -126,6 +126,30 @@ export function Dashboard() {
   const savingsRate = income > 0 ? Math.round(((income - expense) / income) * 100) : 0
   const savingsGoal = Math.min(100, Math.max(0, preferences.savingsGoal || 0))
   const goals = budgetStatuses(data)
+
+  // Compare this period's net cash flow with the previous equivalent period.
+  const previousRange = useMemo(() => {
+    if (period === 'all') return null
+    if (period === 'custom') {
+      const length = range.end.getTime() - range.start.getTime()
+      return {
+        start: new Date(range.start.getTime() - length - 86_400_000),
+        end: new Date(range.start.getTime() - 1),
+      }
+    }
+    const anchor = new Date(range.start)
+    anchor.setDate(anchor.getDate() - 1)
+    return periodRange(period as Period, anchor)
+  }, [period, range])
+
+  const previousFlow = useMemo(() => {
+    if (!previousRange) return null
+    const prevTx = filterTransactions(transactions, { range: previousRange })
+    return sumTransactions(prevTx, 'income') - sumTransactions(prevTx, 'expense')
+  }, [transactions, previousRange])
+
+  const currentFlow = income - expense
+  const flowChange = previousFlow === null ? null : currentFlow - previousFlow
 
   const previousSavingsRate = useRef(savingsRate)
   const celebratedSavingsKey = useRef<string | null>(null)
@@ -298,12 +322,29 @@ export function Dashboard() {
           <p className="mt-1 truncate text-3xl font-bold tracking-tight">
             <CountUp value={netWorth} format={(next) => formatMoney(next, preferences)} />
           </p>
-          <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-white/70">
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-white/70">
+            <span>กระแสเงินสดสุทธิ {formatMoney(currentFlow, preferences, { sign: true })}</span>
+            {flowChange !== null && Math.abs(flowChange) > 0.005 && (
+              <>
+                <span
+                  className={cn(
+                    'rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white',
+                    flowChange >= 0 ? 'bg-ios-green/25' : 'bg-ios-red/30'
+                  )}
+                  title={`ช่วงก่อน ${formatMoney(previousFlow ?? 0, preferences, { sign: true })}`}
+                >
+                  {flowChange >= 0 ? '↑' : '↓'} {formatMoney(Math.abs(flowChange), preferences)}
+                </span>
+                <span className="text-white/50">เทียบช่วงก่อน</span>
+              </>
+            )}
+          </div>
+          <div className="no-scrollbar mt-1 flex items-center gap-1.5 overflow-x-auto text-xs text-white/70 sm:flex-wrap sm:overflow-visible">
             <button
               type="button"
               onClick={openCashSummary}
               title="ดูสรุปเงินสดและบัญชี"
-              className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
             >
               เงินสด {formatMoney(cash, preferences)}
               <ChevronRight className="h-3 w-3" />
@@ -312,7 +353,7 @@ export function Dashboard() {
               type="button"
               onClick={openInvestmentSummary}
               title="ดูสรุปการลงทุน"
-              className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
             >
               ลงทุน {formatMoney(investmentValue, preferences)}
               <ChevronRight className="h-3 w-3" />
@@ -321,7 +362,7 @@ export function Dashboard() {
               type="button"
               onClick={openCardDebtSummary}
               title="ดูสรุปยอดค้างบัตร"
-              className="inline-flex items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
+              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
             >
               บัตร {formatMoney(cardDebt, preferences)}
               <ChevronRight className="h-3 w-3" />
@@ -426,7 +467,12 @@ export function Dashboard() {
           label: 'ออม',
           value: savingsRate,
           kind: 'percent',
-          tone: savingsRate >= savingsGoal ? 'text-ios-green' : 'text-ios-purple',
+          tone:
+            savingsRate >= savingsGoal
+              ? 'text-ios-green'
+              : savingsRate < 0
+                ? 'text-ios-red'
+                : 'text-ios-purple',
           hint: savingsGoal > 0 ? `เป้า ${savingsGoal}%` : undefined,
         },
       ] as Array<{
@@ -684,11 +730,15 @@ export function Dashboard() {
         </div>
       ) : (
         <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
-          {recent.map((tx) => {
+          {recent.map((tx, index) => {
             const category = primaryCategoryForTx(tx, categories)
             const categoryLabel = categoryLabelForTx(tx, categories)
             return (
-              <li key={tx.id}>
+              <li
+                key={tx.id}
+                className="stagger-row"
+                style={{ animationDelay: `${Math.min(index, 6) * 30}ms` }}
+              >
                 <button
                   type="button"
                   onClick={() => openTx(tx)}
@@ -705,7 +755,7 @@ export function Dashboard() {
                       {tx.note || categoryLabel}
                     </span>
                     <span className="block truncate text-xs text-ios-label-tertiary">
-                      {new Date(tx.date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })} •{' '}
+                      {formatShortDate(tx.date)} •{' '}
                       {categoryLabel}
                       {tx.installmentParentId ? ' • ผ่อน' : ''}
                       {tx.type === 'expense' &&

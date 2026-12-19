@@ -4,7 +4,6 @@ import { useData } from '@/lib/store'
 import type { DateRange } from '@/lib/analytics'
 import { formatMoney } from '@/lib/format'
 import { useDrilldown } from './DrilldownProvider'
-import { CountUp } from '@/components/common/CountUp'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { Users } from 'lucide-react'
 
@@ -110,22 +109,24 @@ export function GroupedEntityReport({ entity, range, periodLabel }: GroupedEntit
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {[
-          { label: 'รายรับรวม', value: totals.income, tone: 'text-ios-green' },
-          { label: 'รายจ่ายรวม', value: totals.expense, tone: 'text-ios-red' },
-          { label: 'สุทธิ', value: totals.net, tone: totals.net >= 0 ? 'text-ios-green' : 'text-ios-red', signed: true },
-        ].map((item) => (
-          <div key={item.label} className="ios-card p-3">
-            <p className="text-[11px] font-medium text-ios-label-tertiary">{item.label}</p>
-            <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>
-              <CountUp
-                value={item.value}
-                format={(next) => formatMoney(next, preferences, { sign: item.signed })}
-              />
-            </p>
-          </div>
-        ))}
+      <div className="ios-card flex flex-wrap items-center gap-2 p-3">
+        <span className="text-[11px] text-ios-label-tertiary">
+          รวมตาม{entity === 'tag' ? 'แท็ก' : 'ผู้รับ/จ่าย'}
+        </span>
+        <span className="rounded-full bg-ios-green/10 px-2.5 py-1 text-[11px] font-semibold text-ios-green">
+          รับ {formatMoney(totals.income, preferences)}
+        </span>
+        <span className="rounded-full bg-ios-red/10 px-2.5 py-1 text-[11px] font-semibold text-ios-red">
+          จ่าย {formatMoney(totals.expense, preferences)}
+        </span>
+        <span
+          className={cn(
+            'rounded-full px-2.5 py-1 text-[11px] font-semibold',
+            totals.net >= 0 ? 'bg-ios-green/10 text-ios-green' : 'bg-ios-red/10 text-ios-red'
+          )}
+        >
+          สุทธิ {formatMoney(totals.net, preferences, { sign: true })}
+        </span>
       </div>
 
       <div className="ios-card overflow-hidden">

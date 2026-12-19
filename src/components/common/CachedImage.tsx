@@ -9,8 +9,8 @@ interface CachedImageProps extends ImgHTMLAttributes<HTMLImageElement> {
  * <img> backed by the local master-image cache (IndexedDB), so remote images
  * render from a blob instantly on the next app open.
  */
-export function CachedImage({ src, ...props }: CachedImageProps) {
+export function CachedImage({ src, loading = 'lazy', decoding = 'async', ...props }: CachedImageProps) {
   const resolved = useCachedImage(src)
   if (!resolved) return null
-  return <img {...props} src={resolved} />
+  return <img {...props} src={resolved} loading={loading} decoding={decoding} />
 }

@@ -101,6 +101,18 @@ export function formatTime(iso: string): string {
   return iso.slice(11, 16)
 }
 
+/** Compact date for lists: "16 ธ.ค." and adds the year when it is not the current year. */
+export function formatShortDate(iso: string, now = new Date()): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return '-'
+  const sameYear = date.getFullYear() === now.getFullYear()
+  return date.toLocaleDateString('th-TH', {
+    day: '2-digit',
+    month: 'short',
+    ...(sameYear ? {} : { year: '2-digit' }),
+  })
+}
+
 /** Time the row was actually saved (server `timestamp`), falling back to the transaction date. */
 export function recordedTime(tx: { date: string; recordedAt?: string }): number {
   const raw = tx.recordedAt || tx.date

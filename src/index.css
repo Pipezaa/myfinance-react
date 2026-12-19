@@ -124,6 +124,11 @@
     color-scheme: dark;
   }
 
+  /* Align numeric columns in every table. */
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+
   input[type="date"],
   input[type="datetime-local"],
   input[type="time"] {
@@ -315,6 +320,34 @@
 .calendar-slide-prev {
   animation: calendar-slide-prev 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
+@keyframes skeleton-sweep {
+  100% { transform: translateX(100%); }
+}
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-ios-label-primary) 8%, transparent);
+}
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-ios-label-primary) 6%, transparent),
+    transparent
+  );
+  animation: skeleton-sweep 1.4s ease-in-out infinite;
+}
+@keyframes row-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.stagger-row {
+  animation: row-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 @keyframes toast-icon-pop {
   from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
   to { opacity: 1; transform: none; }
@@ -409,6 +442,8 @@
   .waterfall-bar,
   .calendar-slide-next,
   .calendar-slide-prev,
+  .stagger-row,
+  .skeleton::after,
   [data-sonner-toast][data-styled="true"] [data-icon] {
     animation: none;
   }

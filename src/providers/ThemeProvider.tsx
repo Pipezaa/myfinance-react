@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { VISUAL_THEMES, VISUAL_THEME_IDS } from '@/lib/themes'
+import { ensureThemeFonts } from '@/lib/fonts'
 
 type ThemeMode = 'light' | 'dark' | 'system'
 
@@ -133,6 +134,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement
     const meta = VISUAL_THEMES.find((item) => item.id === visualTheme)
     root.dataset.theme = visualTheme
+    ensureThemeFonts(visualTheme)
 
     const artwork = customBackground || meta?.bg
     if (artwork) {

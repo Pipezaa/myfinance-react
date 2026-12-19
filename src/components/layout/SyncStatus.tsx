@@ -39,6 +39,7 @@ export function SyncIndicator() {
         <span className="hidden sm:inline">
           {syncState === 'saving' ? `กำลังบันทึก${pendingWrites > 1 ? ` (${pendingWrites})` : ''}…` : 'กำลังซิงค์…'}
         </span>
+        <span className="sm:hidden">{syncState === 'saving' ? 'บันทึก…' : 'ซิงค์…'}</span>
       </span>
     )
   }

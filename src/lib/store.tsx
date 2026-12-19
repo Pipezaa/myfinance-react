@@ -12,6 +12,7 @@ import { toast } from 'sonner'
 import { addMonths, currentMonthKey, formatMoney, toISODate } from './format'
 import { backend, fetchState } from './backend'
 import { idbGet, idbSet } from './idb'
+import { PageSkeleton } from '@/components/common/Skeleton'
 import {
   CATEGORY_COLORS,
   DEFAULT_CATEGORY_COLORS,
@@ -1538,9 +1539,10 @@ export function DataProvider({
 
   if (live && backendStatus === 'loading') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-ios-bg-primary text-ios-label-primary">
-        <div className="h-9 w-9 animate-spin rounded-full border-4 border-ios-gray-5 border-t-ios-blue" />
-        <p className="text-sm text-ios-label-secondary">กำลังโหลดข้อมูลจากเซิร์ฟเวอร์…</p>
+      <div className="app-backdrop min-h-screen px-4 pt-6">
+        <div className="mx-auto w-full max-w-7xl">
+          <PageSkeleton withHero />
+        </div>
       </div>
     )
   }

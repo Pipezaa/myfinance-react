@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
 import { budgetStatuses } from '@/lib/analytics'
-import { formatMoney } from '@/lib/format'
+import { formatMoney, formatShortDate } from '@/lib/format'
 import type { Transaction } from '@/lib/types'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
@@ -263,10 +263,7 @@ export function BudgetDetailDialog({ target, onClose }: BudgetDetailDialogProps)
                             />
                             <span className="min-w-0 flex-1">
                               <span className="block text-[11px] text-ios-label-tertiary">
-                                {new Date(tx.date).toLocaleDateString('th-TH', {
-                                  day: '2-digit',
-                                  month: 'short',
-                                })}
+                                {formatShortDate(tx.date)}
                               </span>
                               <span className="block truncate text-xs font-medium text-ios-label-primary">
                                 {payee?.name ?? 'ไม่ระบุผู้รับ/จ่าย'}

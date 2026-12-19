@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS, PRIMARY_NAV_ITEMS } from '@/lib/nav'
@@ -14,16 +14,38 @@ import { LayoutGrid, Plus } from 'lucide-react'
 
 export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
+  const [fabHidden, setFabHidden] = useState(false)
   const { openAdd } = useTxDialog()
   const navigate = useNavigate()
+
+  // Get out of the way while reading: hide the FAB when scrolling down,
+  // bring it back when scrolling up or near the top.
+  useEffect(() => {
+    let lastY = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      const delta = y - lastY
+      if (Math.abs(delta) < 6) return
+      if (y < 120) setFabHidden(false)
+      else setFabHidden(delta > 0)
+      lastY = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   return (
     <>
       <button
         type="button"
         onClick={() => openAdd('expense')}
-        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-ios-blue text-white shadow-ios-lg transition-transform active:scale-95 lg:hidden"
+        className={cn(
+          'fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-ios-blue text-white shadow-ios-lg transition-[transform,opacity] duration-200 active:scale-95 lg:hidden',
+          fabHidden ? 'pointer-events-none translate-y-3 opacity-0' : 'opacity-100'
+        )}
         aria-label="เพิ่มรายการ"
+        aria-hidden={fabHidden}
+        tabIndex={fabHidden ? -1 : 0}
       >
         <Plus className="h-6 w-6" />
       </button>

@@ -339,7 +339,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     return { id: created.id, name: created.name, image: created.image }
   }
 
-  const handleFilesPicked = async (files: FileList | null) => {
+  const handleFilesPicked = async (files: FileList | File[] | null) => {
     if (!files || files.length === 0) return
     const picked = Array.from(files)
     const encoded: string[] = []
@@ -424,6 +424,12 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
           event.preventDefault()
           setDragActive(false)
           void handleFilesPicked(event.dataTransfer.files)
+        }}
+        onPaste={(event) => {
+          const files = Array.from(event.clipboardData?.files ?? [])
+          if (files.length === 0) return
+          event.preventDefault()
+          void handleFilesPicked(files)
         }}
       >
         <DialogHeader>
@@ -834,9 +840,9 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                       alt={`แนบ ${index + 1}`}
                       clickable={false}
                       fallbackLabel="ไฟล์แนบ"
-                      fallbackClassName="h-16 w-full flex-col justify-center gap-1 rounded-xl text-[10px] text-ios-label-secondary ring-1 ring-black/5"
+                      fallbackClassName="h-20 w-full flex-col justify-center gap-1 rounded-xl text-[10px] text-ios-label-secondary ring-1 ring-black/5"
                       iconClassName="h-5 w-5 text-ios-red"
-                      imageClassName="h-16 w-full rounded-xl object-cover ring-1 ring-black/5 transition hover:opacity-90"
+                      imageClassName="h-20 w-full rounded-xl object-cover ring-1 ring-black/5 transition hover:opacity-90"
                       onPreview={
                         previewIndex >= 0
                           ? () =>
@@ -851,7 +857,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                     <button
                       type="button"
                       onClick={() => setImages((prev) => prev.filter((_, itemIndex) => itemIndex !== index))}
-                      className="absolute -right-1.5 -top-1.5 rounded-full bg-ios-red p-1 text-white"
+                      className="absolute -right-2 -top-2 rounded-full bg-ios-red p-1.5 text-white shadow-md"
                       aria-label={`ลบไฟล์แนบ ${index + 1}`}
                     >
                       <Trash2 className="h-3 w-3" />

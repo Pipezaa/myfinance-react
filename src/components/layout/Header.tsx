@@ -199,7 +199,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         <button
           type="button"
           onClick={onMenuClick}
-          className="rounded-lg p-2 text-ios-label-primary transition-colors hover:bg-ios-gray-6 lg:hidden dark:hover:bg-gray-800"
+          className="flex h-10 w-10 items-center justify-center rounded-lg text-ios-label-primary transition-colors hover:bg-ios-gray-6 lg:hidden dark:hover:bg-gray-800"
           aria-label="เปิดเมนู"
         >
           <Menu className="h-6 w-6" />
@@ -245,7 +245,7 @@ export function Header({ onMenuClick }: HeaderProps) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="rounded-lg p-2 text-ios-label-primary transition-colors hover:bg-ios-gray-6 dark:hover:bg-gray-800"
+              className="flex h-10 w-10 items-center justify-center rounded-lg text-ios-label-primary transition-colors hover:bg-ios-gray-6 dark:hover:bg-gray-800"
               aria-label="เปลี่ยนธีม"
             >
               <ThemeIcon className="h-5 w-5" />
@@ -319,7 +319,7 @@ export function Header({ onMenuClick }: HeaderProps) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="relative rounded-lg p-2 text-ios-label-primary transition-colors hover:bg-ios-gray-6 dark:hover:bg-gray-800"
+              className="relative flex h-10 w-10 items-center justify-center rounded-lg text-ios-label-primary transition-colors hover:bg-ios-gray-6 dark:hover:bg-gray-800"
               aria-label={unread > 0 ? `การแจ้งเตือน ${unread} รายการ` : 'การแจ้งเตือน'}
             >
               <Bell className="h-5 w-5" />

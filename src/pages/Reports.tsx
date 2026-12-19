@@ -35,7 +35,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Download, FileText } from 'lucide-react'
+import { Download, FileText, LayoutDashboard, ArrowUpRight, ArrowDownRight, TrendingUp, Scale, Target, Landmark, Waves, Table2, Tags, Users, CalendarDays } from 'lucide-react'
 
 type PresetReportPeriod = Extract<Period, 'month' | 'quarter' | 'year' | 'all'>
 type ReportPeriod = PresetReportPeriod | 'custom'
@@ -252,7 +252,7 @@ export function Reports() {
           { label: 'รายรับ', value: income, kind: 'money', tone: 'text-ios-green' },
           { label: 'รายจ่าย', value: expense, kind: 'money', tone: 'text-ios-red' },
           { label: 'สุทธิ', value: net, kind: 'signed', tone: 'text-ios-blue' },
-          { label: 'อัตราออม', value: savingsRate, kind: 'percent', tone: 'text-ios-purple' },
+          { label: 'อัตราออม', value: savingsRate, kind: 'percent', tone: savingsRate < 0 ? 'text-ios-red' : 'text-ios-purple' },
         ] as Array<{ label: string; value: number; kind: 'money' | 'signed' | 'percent'; tone: string }>).map((card) => (
           <div key={card.label} className="ios-card p-3">
             <p className="text-[11px] font-medium text-ios-label-tertiary">{card.label}</p>
@@ -271,19 +271,19 @@ export function Reports() {
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="flex h-auto flex-wrap gap-1">
-          <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
-          <TabsTrigger value="income">รายรับ</TabsTrigger>
-          <TabsTrigger value="expense">รายจ่าย</TabsTrigger>
-          <TabsTrigger value="trend">แนวโน้ม</TabsTrigger>
-          <TabsTrigger value="pl">P/L</TabsTrigger>
-          <TabsTrigger value="budgets">งบประมาณ</TabsTrigger>
-          <TabsTrigger value="bs">งบดุล</TabsTrigger>
-          <TabsTrigger value="cf">กระแสเงินสด</TabsTrigger>
-          <TabsTrigger value="pivot">Pivot</TabsTrigger>
-          <TabsTrigger value="tags">ตามแท็ก</TabsTrigger>
-          <TabsTrigger value="payees">ตามผู้รับ/จ่าย</TabsTrigger>
-          <TabsTrigger value="calendar">ปฏิทิน</TabsTrigger>
+        <TabsList className="no-scrollbar flex h-auto flex-nowrap justify-start gap-1 overflow-x-auto sm:flex-wrap">
+          <TabsTrigger value="overview"><LayoutDashboard className="h-3.5 w-3.5" />ภาพรวม</TabsTrigger>
+          <TabsTrigger value="income"><ArrowUpRight className="h-3.5 w-3.5" />รายรับ</TabsTrigger>
+          <TabsTrigger value="expense"><ArrowDownRight className="h-3.5 w-3.5" />รายจ่าย</TabsTrigger>
+          <TabsTrigger value="trend"><TrendingUp className="h-3.5 w-3.5" />แนวโน้ม</TabsTrigger>
+          <TabsTrigger value="pl"><Scale className="h-3.5 w-3.5" />P/L</TabsTrigger>
+          <TabsTrigger value="budgets"><Target className="h-3.5 w-3.5" />งบประมาณ</TabsTrigger>
+          <TabsTrigger value="bs"><Landmark className="h-3.5 w-3.5" />งบดุล</TabsTrigger>
+          <TabsTrigger value="cf"><Waves className="h-3.5 w-3.5" />กระแสเงินสด</TabsTrigger>
+          <TabsTrigger value="pivot"><Table2 className="h-3.5 w-3.5" />Pivot</TabsTrigger>
+          <TabsTrigger value="tags"><Tags className="h-3.5 w-3.5" />ตามแท็ก</TabsTrigger>
+          <TabsTrigger value="payees"><Users className="h-3.5 w-3.5" />ตามผู้รับ/จ่าย</TabsTrigger>
+          <TabsTrigger value="calendar"><CalendarDays className="h-3.5 w-3.5" />ปฏิทิน</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-4">

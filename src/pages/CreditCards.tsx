@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
 import { creditCardSummary, creditUsed, accountBalance } from '@/lib/analytics'
-import { daysUntilDate, formatDate, formatMoney, toISODate } from '@/lib/format'
+import { daysUntilDate, formatDate, formatMoney, formatShortDate, toISODate } from '@/lib/format'
 import type { Account } from '@/lib/types'
 import { MasterDialog } from '@/components/masters/MasterDialog'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
@@ -435,10 +435,7 @@ export function CreditCards() {
                                 {item.note || payee?.name || categoryNames.join(' • ') || 'รายการ'}
                               </p>
                               <p className="truncate text-[11px] text-ios-label-tertiary">
-                                {new Date(item.date).toLocaleDateString('th-TH', {
-                                  day: '2-digit',
-                                  month: 'short',
-                                })}
+                                {formatShortDate(item.date)}
                                 {categoryNames.length > 0 ? ` • ${categoryNames.join(' • ')}` : ''}
                                 {item.installmentNo
                                   ? ` • ผ่อน ${item.installmentNo}/${item.installmentTotal}`

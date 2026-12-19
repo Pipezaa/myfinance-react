@@ -8,7 +8,7 @@ import {
   creditCardSummary,
   rangeFromKey,
 } from '@/lib/analytics'
-import { daysUntilDate, formatDate, formatMoney, toISODate } from '@/lib/format'
+import { daysUntilDate, formatDate, formatMoney, formatShortDate, toISODate } from '@/lib/format'
 import type { Account, Transaction } from '@/lib/types'
 import { categoryLabelForTx, primaryCategoryForTx } from '@/lib/types'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
@@ -212,7 +212,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs text-ios-label-primary sm:text-sm">{tx.note || label}</p>
                 <p className="hidden text-[11px] text-ios-label-tertiary sm:block">
-                  {new Date(tx.date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })} •{' '}
+                  {formatShortDate(tx.date)} •{' '}
                   {hasSplits ? (
                     label
                   ) : category ? (

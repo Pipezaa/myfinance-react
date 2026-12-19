@@ -17,6 +17,7 @@ import { BottomNav } from '@/components/layout/BottomNav'
 import { SyncBanner } from '@/components/layout/SyncStatus'
 import { Login } from '@/pages/Login'
 import { Toaster } from 'sonner'
+import { PageSkeleton } from '@/components/common/Skeleton'
 
 const Dashboard = lazy(() => import('@/pages/Dashboard').then((module) => ({ default: module.Dashboard })))
 const Transactions = lazy(() => import('@/pages/Transactions').then((module) => ({ default: module.Transactions })))
@@ -33,12 +34,32 @@ const MapReport = lazy(() => import('@/pages/MapReport').then((module) => ({ def
 
 function RouteFallback() {
   return (
-    <div className="flex min-h-[50vh] items-center justify-center">
-      <div className="flex flex-col items-center gap-2">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-ios-gray-5 border-t-ios-blue" />
-        <p className="text-xs text-ios-label-tertiary">กำลังโหลดหน้า…</p>
-      </div>
+    <div className="pt-2">
+      <PageSkeleton />
     </div>
+  )
+}
+
+/** Toasts sit above the header on desktop and above the tab bar on phones. */
+function ResponsiveToaster() {
+  const [mobile, setMobile] = useState(() =>
+    typeof window === 'undefined' ? false : window.matchMedia('(max-width: 639px)').matches
+  )
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 639px)')
+    const onChange = (event: MediaQueryListEvent) => setMobile(event.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
+  }, [])
+
+  return (
+    <Toaster
+      position={mobile ? 'bottom-center' : 'top-right'}
+      mobileOffset={{ bottom: 88 }}
+      richColors
+      closeButton
+    />
   )
 }
 
@@ -64,7 +85,7 @@ function AppShell() {
       >
         <Header onMenuClick={() => setMobileOpen(true)} />
 
-        <main className="mx-auto w-full max-w-7xl px-4 pb-28 pt-4 md:px-6 md:pt-5 lg:pb-10">
+        <main className="mx-auto w-full max-w-7xl px-4 pb-36 pt-4 md:px-6 md:pt-5 lg:pb-10">
           <SyncBanner />
           <ErrorBoundary key={location.pathname} label="หน้านี้">
             <Suspense fallback={<RouteFallback />}>
@@ -118,7 +139,7 @@ function Gate() {
           <DrilldownProvider>
             <BudgetDetailProvider>
               <CelebrationProvider>
-                <Toaster position="top-right" richColors closeButton />
+                <ResponsiveToaster />
                 <AppShell />
                 <SpecialDrilldownHost />
               </CelebrationProvider>
