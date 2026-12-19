@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import {
@@ -36,6 +36,7 @@ import {
 import { ArrowLeftRight, CalendarRange, ChevronDown, ImagePlus, Loader2, MapPin, Plus, Store, Tag, Tags, Trash2, Wallet, X } from 'lucide-react'
 import { AttachmentThumb, isImageAttachmentUrl } from '@/components/common/AttachmentThumb'
 import { LocationMap } from '@/components/common/LocationMap'
+import { FormRow } from '@/components/common/FormRow'
 import { useLightbox } from '@/components/common/ImageLightbox'
 
 interface TransactionDialogProps {
@@ -543,7 +544,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
             ข้อมูลหลัก
           </p>
           <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
-            <FieldRow icon={<Wallet className="h-3.5 w-3.5" />} label={type === 'transfer' ? 'จากบัญชี' : 'บัญชี'}>
+            <FormRow icon={<Wallet className="h-3.5 w-3.5" />} label={type === 'transfer' ? 'จากบัญชี' : 'บัญชี'}>
               <Select value={accountId || undefined} onValueChange={setAccountId}>
                 <SelectTrigger className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus:ring-0">
                   <SelectValue placeholder="เลือกบัญชี" />
@@ -565,10 +566,10 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                   ))}
                 </SelectContent>
               </Select>
-            </FieldRow>
+            </FormRow>
 
             {type === 'transfer' && (
-              <FieldRow icon={<ArrowLeftRight className="h-3.5 w-3.5" />} label="ไปยังบัญชี">
+              <FormRow icon={<ArrowLeftRight className="h-3.5 w-3.5" />} label="ไปยังบัญชี">
                 <Select value={toAccountId || undefined} onValueChange={setToAccountId}>
                   <SelectTrigger className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus:ring-0">
                     <SelectValue placeholder="ปลายทาง" />
@@ -590,21 +591,21 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                     ))}
                   </SelectContent>
                 </Select>
-              </FieldRow>
+              </FormRow>
             )}
 
-            <FieldRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่">
+            <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่">
               <Input
                 type="datetime-local"
                 value={date}
                 onChange={(event) => setDate(event.target.value)}
                 className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
               />
-            </FieldRow>
+            </FormRow>
 
           {type !== 'transfer' && (
             <>
-              <FieldRow
+              <FormRow
                 icon={<Tag className="h-3.5 w-3.5" />}
                 label="หมวดหมู่"
                 action={
@@ -674,7 +675,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 ) : (
                   <span className="text-sm text-ios-label-secondary">แยก {splits.length} หมวด</span>
                 )}
-              </FieldRow>
+              </FormRow>
 
               {splitEnabled && (
                 <div className="space-y-2 border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
@@ -795,7 +796,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 </div>
               )}
 
-              <FieldRow icon={<Store className="h-3.5 w-3.5" />} label="ผู้รับ/จ่าย">
+              <FormRow icon={<Store className="h-3.5 w-3.5" />} label="ผู้รับ/จ่าย">
                 <SearchableMasterCombobox
                   className="h-9 border-0 bg-transparent px-0 shadow-none focus:ring-0"
                   value={payeeId}
@@ -820,9 +821,9 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                     </span>
                   )}
                 />
-              </FieldRow>
+              </FormRow>
 
-              <FieldRow icon={<Tags className="h-3.5 w-3.5" />} label="แท็ก">
+              <FormRow icon={<Tags className="h-3.5 w-3.5" />} label="แท็ก">
                 <SearchableTagMultiCombobox
                   className="h-9 border-0 bg-transparent px-0 shadow-none focus:ring-0"
                   value={tagIds}
@@ -831,7 +832,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                   onAdd={addTagInline}
                   placeholder="ไม่ระบุ"
                 />
-              </FieldRow>
+              </FormRow>
             </>
           )}
           </div>
@@ -1038,31 +1039,5 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  )
-}
-
-/** Grouped-list row with a small leading icon and an inline label. */
-function FieldRow({
-  icon,
-  label,
-  action,
-  children,
-}: {
-  icon?: ReactNode
-  label: string
-  action?: ReactNode
-  children: ReactNode
-}) {
-  return (
-    <div className="flex items-center gap-2.5 border-b border-ios-gray-5/70 px-3 py-1.5 last:border-b-0 dark:border-gray-800">
-      {icon && (
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ios-bg-secondary text-ios-label-secondary dark:bg-gray-900">
-          {icon}
-        </span>
-      )}
-      <span className="w-14 shrink-0 text-[11px] text-ios-label-tertiary">{label}</span>
-      <div className="min-w-0 flex-1">{children}</div>
-      {action}
-    </div>
   )
 }

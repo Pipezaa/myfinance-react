@@ -129,6 +129,12 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Let the app handle pull-to-refresh instead of the browser. */
+  html,
+  body {
+    overscroll-behavior-y: contain;
+  }
+
   input[type="date"],
   input[type="datetime-local"],
   input[type="time"] {

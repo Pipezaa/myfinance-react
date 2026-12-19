@@ -8,11 +8,11 @@ import type { Account } from '@/lib/types'
 import { MasterDialog } from '@/components/masters/MasterDialog'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { FormRow } from '@/components/common/FormRow'
 import { AttachmentUpload } from '@/components/common/AttachmentUpload'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import {
   Dialog,
@@ -29,7 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { AlertCircle, CreditCard as CardIcon, Plus, Settings2, TrendingUp, Wallet } from 'lucide-react'
+import { AlertCircle, CalendarRange, CreditCard as CardIcon, Plus, Settings2, TrendingUp, Wallet } from 'lucide-react'
 import { CreditCardDetailDialog } from '@/components/credit-cards/CreditCardDetailDialog'
 
 export function CreditCards() {
@@ -322,161 +322,182 @@ export function CreditCards() {
           if (!open) setPayCard(null)
         }}
       >
-        <DialogContent className="max-h-[92vh] max-w-lg overflow-y-auto overflow-x-hidden">
-          <DialogHeader>
-            <DialogTitle>ชำระบิลบัตรเครดิต</DialogTitle>
-            <DialogDescription>
-              {payCard
-                ? `${payCard.name} • ยอดที่ต้องชำระรอบนี้ ${formatMoney(paySummary?.outstandingBalance ?? 0, preferences)}`
-                : undefined}
-            </DialogDescription>
-          </DialogHeader>
+        <DialogContent className="flex max-h-[92vh] max-w-lg flex-col gap-0 overflow-hidden p-0 sm:p-0">
+          <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-6">
+            <DialogHeader>
+              <DialogTitle>ชำระบิลบัตรเครดิต</DialogTitle>
+              <DialogDescription>{payCard?.name ?? undefined}</DialogDescription>
+            </DialogHeader>
 
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="min-w-0 space-y-2">
-                <Label htmlFor="cc-pay-date">วันที่ชำระเงิน</Label>
-                <Input
-                  id="cc-pay-date"
-                  type="datetime-local"
-                  value={payDate}
-                  onChange={(event) => setPayDate(event.target.value)}
-                />
-              </div>
-              <div className="min-w-0 space-y-2">
-                <Label>ชำระจากบัญชี</Label>
-                <Select value={payFrom || undefined} onValueChange={setPayFrom}>
-                  <SelectTrigger>
-                    <span className="flex! min-w-0 flex-1 items-center gap-2 overflow-hidden">
-                      <SelectValue placeholder="เลือกบัญชี" />
-                    </span>
-                  </SelectTrigger>
-                  <SelectContent>
-                    {sourceAccounts.map((account) => (
-                      <SelectItem key={account.id} value={account.id} textValue={account.name}>
-                        <span className="flex items-center gap-2">
-                          <EntityAvatar
-                            image={account.image}
-                            fallback="💳"
-                            color="#007aff"
-                            size="xs"
-                            shape="rounded"
-                            className="h-5 w-5 text-[10px]"
-                            alt={account.name}
-                          />
-                          <span className="truncate">{account.name}</span>
-                        </span>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-1.5 flex items-center justify-between">
-                <Label>เลือกรายการที่ต้องการชำระ</Label>
-                <button
-                  type="button"
-                  className="text-xs font-medium text-ios-blue"
-                  onClick={toggleAll}
-                  disabled={unpaidItems.length === 0}
-                >
-                  {allSelected ? 'ยกเลิกเลือกทั้งหมด' : 'เลือกทั้งหมด'}
-                </button>
+            <div className="mt-3 space-y-3">
+              <div className="rounded-ios border border-ios-gray-5 bg-ios-card px-3 pb-3 pt-2 text-center dark:border-gray-800">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-ios-label-tertiary">
+                  ยอดที่เลือกชำระ
+                </p>
+                <p className="mt-0.5 text-3xl font-bold tracking-tight text-ios-label-primary">
+                  {formatMoney(selectedTotal, preferences)}
+                </p>
+                <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
+                  {selectedIds.length}/{unpaidItems.length} รายการ • รอบบิลรวม{' '}
+                  {formatMoney(paySummary?.outstandingBalance ?? 0, preferences)}
+                </p>
               </div>
 
-              <div className="max-h-64 overflow-y-auto rounded-ios border border-ios-gray-5 dark:border-gray-800">
-                {unpaidItems.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-ios-label-tertiary">
-                    ไม่มีรายการค้างชำระในรอบบิลนี้
-                  </p>
-                ) : (
-                  <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
-                    <li className="sticky top-0 z-10 flex items-center gap-3 bg-ios-bg-secondary px-3 py-2 text-xs font-semibold text-ios-label-tertiary dark:bg-gray-900">
-                      <Checkbox checked={allSelected} onCheckedChange={toggleAll} />
-                      <span>เลือกทั้งหมด ({unpaidItems.length})</span>
-                    </li>
-                    {unpaidItems.map((item) => {
-                      const category = categories.find((entry) => entry.id === item.categoryId)
-                      const payee = item.payeeId
-                        ? payees.find((entry) => entry.id === item.payeeId)
-                        : undefined
-                      // Splits have no single category: list every split category, chained together.
-                      const splitCategories = (item.splits ?? []).flatMap((split) => {
-                        const entry = categories.find((option) => option.id === split.categoryId)
-                        return entry ? [entry] : []
-                      })
-                      const categoryNames =
-                        splitCategories.length > 0
-                          ? splitCategories.map((entry) => entry.name)
-                          : category
-                            ? [category.name]
-                            : []
-                      const primaryCategory = splitCategories[0] ?? category
-                      const checked = selectedIds.includes(item.id)
-                      return (
-                        <li key={item.id}>
-                          <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900">
-                            <Checkbox checked={checked} onCheckedChange={() => toggleItem(item.id)} />
-                            {payee ? (
-                              <EntityAvatar
-                                image={payee.image}
-                                fallback="🏪"
-                                size="sm"
-                                shape="rounded"
-                                alt={payee.name}
-                              />
-                            ) : (
-                              <CategoryAvatar category={primaryCategory} size="sm" />
-                            )}
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-sm text-ios-label-primary">
-                                {payee?.name || item.note || categoryNames.join(' • ') || 'รายการ'}
-                              </p>
-                              <p className="truncate text-[11px] text-ios-label-tertiary">
-                                {formatShortDate(item.date)}
-                                {categoryNames.length > 0 ? ` • ${categoryNames.join(' • ')}` : ''}
-                                {payee && item.note && item.note !== payee.name ? ` • ${item.note}` : ''}
-                                {item.installmentNo
-                                  ? ` • ผ่อน ${item.installmentNo}/${item.installmentTotal}`
-                                  : ''}
-                              </p>
-                            </div>
-                            <span className="shrink-0 text-sm font-semibold text-ios-red">
-                              {formatMoney(item.amount, preferences)}
-                            </span>
-                          </label>
-                        </li>
-                      )
-                    })}
-                  </ul>
-                )}
+              <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary">
+                ข้อมูลการชำระ
+              </p>
+              <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
+                <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่ชำระเงิน">
+                  <Input
+                    id="cc-pay-date"
+                    type="datetime-local"
+                    value={payDate}
+                    onChange={(event) => setPayDate(event.target.value)}
+                    className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+                  />
+                </FormRow>
+                <FormRow icon={<Wallet className="h-3.5 w-3.5" />} label="ชำระจากบัญชี">
+                  <Select value={payFrom || undefined} onValueChange={setPayFrom}>
+                    <SelectTrigger className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus:ring-0">
+                      <span className="flex! min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                        <SelectValue placeholder="เลือกบัญชี" />
+                      </span>
+                    </SelectTrigger>
+                    <SelectContent>
+                      {sourceAccounts.map((account) => (
+                        <SelectItem key={account.id} value={account.id} textValue={account.name}>
+                          <span className="flex items-center gap-2">
+                            <EntityAvatar
+                              image={account.image}
+                              fallback="💳"
+                              color="#007aff"
+                              size="xs"
+                              shape="rounded"
+                              className="h-5 w-5 text-[10px]"
+                              alt={account.name}
+                            />
+                            <span className="truncate">{account.name}</span>
+                          </span>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </FormRow>
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <Label>ไฟล์แนบ</Label>
-              <AttachmentUpload value={paymentImages} onChange={setPaymentImages} label="แนบหลักฐานการชำระ" />
+              <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
+                <div className="flex items-center justify-between gap-2 border-b border-ios-gray-5 px-3 py-2.5 dark:border-gray-800">
+                  <span className="text-xs font-semibold text-ios-label-primary">
+                    เลือกรายการ ({unpaidItems.length})
+                  </span>
+                  <button
+                    type="button"
+                    className="text-xs font-medium text-ios-blue disabled:opacity-50"
+                    onClick={toggleAll}
+                    disabled={unpaidItems.length === 0}
+                  >
+                    {allSelected ? 'ยกเลิกเลือกทั้งหมด' : 'เลือกทั้งหมด'}
+                  </button>
+                </div>
+
+                <div className="max-h-72 overflow-y-auto">
+                  {unpaidItems.length === 0 ? (
+                    <p className="py-8 text-center text-sm text-ios-label-tertiary">
+                      ไม่มีรายการค้างชำระในรอบบิลนี้
+                    </p>
+                  ) : (
+                    <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
+                      {unpaidItems.map((item) => {
+                        const category = categories.find((entry) => entry.id === item.categoryId)
+                        const payee = item.payeeId
+                          ? payees.find((entry) => entry.id === item.payeeId)
+                          : undefined
+                        // Splits have no single category: list every split category, chained together.
+                        const splitCategories = (item.splits ?? []).flatMap((split) => {
+                          const entry = categories.find((option) => option.id === split.categoryId)
+                          return entry ? [entry] : []
+                        })
+                        const categoryNames =
+                          splitCategories.length > 0
+                            ? splitCategories.map((entry) => entry.name)
+                            : category
+                              ? [category.name]
+                              : []
+                        const primaryCategory = splitCategories[0] ?? category
+                        const checked = selectedIds.includes(item.id)
+                        return (
+                          <li key={item.id}>
+                            <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900">
+                              <Checkbox checked={checked} onCheckedChange={() => toggleItem(item.id)} />
+                              {payee ? (
+                                <EntityAvatar
+                                  image={payee.image}
+                                  fallback="🏪"
+                                  size="sm"
+                                  shape="rounded"
+                                  alt={payee.name}
+                                />
+                              ) : (
+                                <CategoryAvatar category={primaryCategory} size="sm" />
+                              )}
+                              <div className="min-w-0 flex-1">
+                                <p className="truncate text-sm text-ios-label-primary">
+                                  {payee?.name || item.note || categoryNames.join(' • ') || 'รายการ'}
+                                </p>
+                                <p className="truncate text-[11px] text-ios-label-tertiary">
+                                  {formatShortDate(item.date)}
+                                  {categoryNames.length > 0 ? ` • ${categoryNames.join(' • ')}` : ''}
+                                  {payee && item.note && item.note !== payee.name ? ` • ${item.note}` : ''}
+                                  {item.installmentNo
+                                    ? ` • ผ่อน ${item.installmentNo}/${item.installmentTotal}`
+                                    : ''}
+                                </p>
+                              </div>
+                              <span className="shrink-0 text-sm font-semibold text-ios-red">
+                                {formatMoney(item.amount, preferences)}
+                              </span>
+                            </label>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  )}
+                </div>
+              </div>
+
+              <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
+                <div className="px-3 py-2.5">
+                  <span className="text-xs font-semibold text-ios-label-primary">รายละเอียดเพิ่มเติม</span>
+                </div>
+                <div className="border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
+                  <AttachmentUpload value={paymentImages} onChange={setPaymentImages} label="แนบหลักฐานการชำระ" />
+                </div>
+              </div>
             </div>
           </div>
 
-          <DialogFooter className="flex-wrap gap-3 sm:items-center sm:justify-between">
-            <div className="text-left">
-              <p className="text-[11px] uppercase tracking-wide text-ios-label-tertiary">
-                ยอดรวมที่เลือก ({selectedIds.length} รายการ)
-              </p>
-              <p className="text-xl font-bold text-ios-label-primary">
-                {formatMoney(selectedTotal, preferences)}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={() => setPayCard(null)}>
-                ยกเลิก
-              </Button>
-              <Button onClick={submitPayment} disabled={selectedIds.length === 0}>
-                ยืนยันการชำระ
-              </Button>
+          <DialogFooter className="gap-0 border-t border-ios-gray-5 bg-background/95 px-3 py-3 backdrop-blur sm:px-6">
+            <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[11px] text-ios-label-tertiary">
+                  ยอดรวมที่เลือก ({selectedIds.length} รายการ)
+                </p>
+                <p className="text-base font-bold text-ios-label-primary">
+                  {formatMoney(selectedTotal, preferences)}
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => setPayCard(null)}>
+                  ยกเลิก
+                </Button>
+                <Button
+                  className="flex-1 sm:flex-none"
+                  onClick={submitPayment}
+                  disabled={selectedIds.length === 0}
+                >
+                  ยืนยันการชำระ
+                </Button>
+              </div>
             </div>
           </DialogFooter>
         </DialogContent>

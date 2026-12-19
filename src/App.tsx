@@ -14,6 +14,7 @@ import { CelebrationProvider } from '@/components/common/CelebrationProvider'
 import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
 import { BottomNav } from '@/components/layout/BottomNav'
+import { PullToRefresh } from '@/components/layout/PullToRefresh'
 import { SyncBanner } from '@/components/layout/SyncStatus'
 import { Login } from '@/pages/Login'
 import { Toaster } from 'sonner'
@@ -70,6 +71,7 @@ function AppShell() {
 
   return (
     <div className="app-backdrop min-h-screen">
+      <PullToRefresh />
       <Sidebar
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}

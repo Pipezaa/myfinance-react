@@ -59,13 +59,16 @@ export function SyncIndicator() {
   }
 
   return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-ios-green/20 bg-ios-green/10 px-2.5 py-1 text-[11px] font-medium text-ios-green"
-      title={`ซิงค์ล่าสุด ${formatSyncTime(lastSyncedAt)}`}
+    <button
+      type="button"
+      onClick={retrySync}
+      className="inline-flex items-center gap-1.5 rounded-full border border-ios-green/20 bg-ios-green/10 px-2.5 py-1 text-[11px] font-medium text-ios-green transition-colors hover:bg-ios-green/20"
+      title={`ซิงค์ล่าสุด ${formatSyncTime(lastSyncedAt)} • กดเพื่อซิงค์เดี๋ยวนี้`}
+      aria-label="ซิงค์ข้อมูลเดี๋ยวนี้"
     >
       <CheckCircle2 className="h-3.5 w-3.5" />
       <span className="hidden sm:inline">ซิงค์แล้ว</span>
-    </span>
+    </button>
   )
 }
 
