@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Button } from '@/components/ui/button'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { CachedImage } from '@/components/common/CachedImage'
 import { SortableTh } from '@/components/common/SortableHeader'
 import { useTableSort } from '@/lib/tableSort'
 import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
@@ -20,6 +21,7 @@ import {
   type TrendBucket,
 } from '@/lib/analytics'
 import { formatMoney } from '@/lib/format'
+import { cn } from '@/lib/utils'
 import { categoryColor, type Transaction } from '@/lib/types'
 import { Edit, Eye, Filter, Link2, X } from 'lucide-react'
 
@@ -74,6 +76,12 @@ const TREND_PERIODS: Array<{ value: TrendBucket; label: string }> = [
   { value: 'week', label: 'สัปดาห์' },
   { value: 'month', label: 'เดือน' },
   { value: 'year', label: 'ปี' },
+]
+
+/** Stable color palette for payee slices. */
+const PAYEE_COLORS = [
+  '#007aff', '#34c759', '#ff9f0a', '#af52de', '#ff3b30',
+  '#5ac8fa', '#5856d6', '#ffcc00', '#ff2d55', '#8e8e93',
 ]
 
 /**
@@ -139,6 +147,8 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
   const [subFilter, setSubFilter] = useState<SubFilter | null>(null)
   const [dateFilter, setDateFilter] = useState<{ startKey: string; endKey: string; label: string } | null>(null)
   const [trendPeriod, setTrendPeriod] = useState<TrendBucket>('month')
+  const [chartMetric, setChartMetric] = useState<'income' | 'expense' | null>(null)
+  const [chartDimension, setChartDimension] = useState<'category' | 'payee'>('category')
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
   const [visibleCount, setVisibleCount] = useState(100)
 
@@ -146,6 +156,8 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
     setSubFilter(null)
     setDateFilter(null)
     setTrendPeriod('month')
+    setChartMetric(null)
+    setChartDimension('category')
     setVisibleCount(100)
   }, [filter])
 
@@ -245,20 +257,47 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
   } = useTableSort<DrillRow, DrillSortKey>(rows, getDrillSortValue, 'date', 'desc')
   const visibleRows = sortedRows.slice(0, visibleCount)
 
-  const breakdownType: 'income' | 'expense' =
+  const breakdownDefault: 'income' | 'expense' =
     filter?.type === 'income' || (filter?.type !== 'expense' && income > expense) ? 'income' : 'expense'
+  const activeChartType = chartMetric ?? breakdownDefault
+  const canSwitchMetric = filter?.type !== 'income' && filter?.type !== 'expense'
 
-  const slices = useMemo<DonutSlice[]>(
-    () =>
-      categoryBreakdown(rowsAsTransactions(rows), categories, breakdownType).map((row) => ({
-        id: row.categoryId,
-        name: row.name,
-        value: row.amount,
-        color: row.color || categoryColor(categories.find((item) => item.id === row.categoryId)),
-        category: categories.find((item) => item.id === row.categoryId),
-      })),
-    [rows, categories, breakdownType]
-  )
+  const slices = useMemo<DonutSlice[]>(() => {
+    if (chartDimension === 'payee') {
+      const totals = new Map<string, { name: string; value: number; image?: string }>()
+      rows.forEach((row) => {
+        if (row.tx.type !== activeChartType) return
+        const id = row.tx.payeeId ?? 'unknown'
+        const payee = row.tx.payeeId ? payees.find((item) => item.id === row.tx.payeeId) : undefined
+        const current = totals.get(id) ?? {
+          name: payee?.name ?? 'ไม่ระบุผู้รับ/จ่าย',
+          value: 0,
+          image: payee?.image,
+        }
+        current.value += row.amount
+        totals.set(id, current)
+      })
+      return [...totals.entries()]
+        .filter(([, item]) => item.value > 0.005)
+        .sort((a, b) => b[1].value - a[1].value)
+        .map(([id, item], index) => ({
+          id,
+          name: item.name,
+          value: item.value,
+          color: PAYEE_COLORS[index % PAYEE_COLORS.length],
+          image: item.image,
+          icon: '🏪',
+        }))
+    }
+
+    return categoryBreakdown(rowsAsTransactions(rows), categories, activeChartType).map((row) => ({
+      id: row.categoryId,
+      name: row.name,
+      value: row.amount,
+      color: row.color || categoryColor(categories.find((item) => item.id === row.categoryId)),
+      category: categories.find((item) => item.id === row.categoryId),
+    }))
+  }, [rows, categories, payees, activeChartType, chartDimension])
 
   const trend = useMemo<TrendPoint[]>(() => {
     let bucket: TrendBucket = trendPeriod
@@ -392,14 +431,63 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
             </div>
 
             <div className="ios-card p-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ios-label-tertiary">
-                สัดส่วน{breakdownType === 'income' ? 'รายรับ' : 'รายจ่าย'}
-              </p>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ios-label-tertiary">
+                  สัดส่วน{activeChartType === 'income' ? 'รายรับ' : 'รายจ่าย'}
+                </p>
+                <div className="flex items-center gap-1">
+                  {canSwitchMetric && (
+                    <div className="flex rounded-full bg-ios-bg-secondary p-0.5 dark:bg-gray-900">
+                      {(['income', 'expense'] as const).map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => setChartMetric(item)}
+                          className={cn(
+                            'rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors',
+                            activeChartType === item
+                              ? 'bg-ios-bg-primary text-ios-label-primary shadow-sm dark:bg-gray-800'
+                              : 'text-ios-label-tertiary'
+                          )}
+                        >
+                          {item === 'income' ? 'รับ' : 'จ่าย'}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex rounded-full bg-ios-bg-secondary p-0.5 dark:bg-gray-900">
+                    {(
+                      [
+                        { value: 'category', label: 'หมวด' },
+                        { value: 'payee', label: 'ผู้รับ' },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.value}
+                        type="button"
+                        onClick={() => setChartDimension(item.value)}
+                        className={cn(
+                          'rounded-full px-2 py-0.5 text-[11px] font-semibold transition-colors',
+                          chartDimension === item.value
+                            ? 'bg-ios-bg-primary text-ios-label-primary shadow-sm dark:bg-gray-800'
+                            : 'text-ios-label-tertiary'
+                        )}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
               <DonutChart
                 data={slices}
                 preferences={preferences}
                 height={150}
-                onSelect={(slice) => applySubFilter('category', slice.id, slice.name)}
+                legendLabel={chartDimension === 'payee' ? 'ผู้รับ/จ่าย' : 'หมวด'}
+                onSelect={(slice) => {
+                  if (slice.id === 'unknown') return
+                  applySubFilter(chartDimension === 'payee' ? 'payee' : 'category', slice.id, slice.name)
+                }}
               />
             </div>
           </div>
@@ -441,7 +529,11 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                           onClick={() => setDetailTx(tx)}
                         >
                           <td className="whitespace-nowrap px-2 py-2 text-xs text-ios-label-secondary sm:px-3">
-                            {new Date(tx.date).toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}
+                            {new Date(tx.date).toLocaleDateString('th-TH', {
+                              day: '2-digit',
+                              month: 'short',
+                              year: '2-digit',
+                            })}
                           </td>
                           <td className="px-2 py-2 sm:px-3">
                             {category ? (
@@ -507,7 +599,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                                     className="inline-flex h-5 min-w-5 items-center justify-center overflow-hidden rounded-full bg-ios-blue/10 px-1 text-[10px] text-ios-blue"
                                   >
                                     {tag.image ? (
-                                      <img src={tag.image} alt={tag.name} className="h-5 w-5 rounded-[24%] object-contain" />
+                                      <CachedImage src={tag.image} alt={tag.name} className="h-5 w-5 rounded-[24%] object-contain" />
                                     ) : (
                                       '#'
                                     )}
@@ -544,7 +636,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                                   }}
                                   className="flex items-center gap-0.5 rounded-full bg-ios-blue/10 px-1.5 text-[10px] text-ios-blue"
                                 >
-                                  {tag.image && <img src={tag.image} alt="" className="h-3 w-3 rounded-[24%] object-contain" />}
+                                  {tag.image && <CachedImage src={tag.image} alt="" className="h-3 w-3 rounded-[24%] object-contain" />}
                                   #{tag.name}
                                 </button>
                               ))}

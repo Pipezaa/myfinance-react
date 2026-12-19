@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -12,7 +12,8 @@ import { useAuth } from '@/providers/AuthProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
 import { SyncIndicator } from '@/components/layout/SyncStatus'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
-import { currentMonthKey, daysUntilDate, formatMoney } from '@/lib/format'
+import { currentMonthKey, daysUntilDate, formatMoney, toISODate } from '@/lib/format'
+import { idbGet, idbSet } from '@/lib/idb'
 import type { Transaction } from '@/lib/types'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -29,6 +30,9 @@ import { Bell, ChevronDown, Menu, Moon, Search, Sun, User, Monitor, CreditCard, 
 interface HeaderProps {
   onMenuClick: () => void
 }
+
+/** Per-device read state for notifications (kept in IndexedDB). */
+const READ_ALERTS_KEY = 'myfin:read-alerts:v1'
 
 type AlertTone = 'danger' | 'warning' | 'info' | 'success'
 
@@ -59,7 +63,26 @@ export function Header({ onMenuClick }: HeaderProps) {
   const [query, setQuery] = useState('')
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
+  const [alertsLoaded, setAlertsLoaded] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+
+  // Restore which alerts this device already read, then persist every change.
+  useEffect(() => {
+    let cancelled = false
+    void idbGet<string[]>(READ_ALERTS_KEY).then((ids) => {
+      if (cancelled) return
+      if (Array.isArray(ids) && ids.length > 0) setDismissed(new Set(ids))
+      setAlertsLoaded(true)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!alertsLoaded) return
+    void idbSet(READ_ALERTS_KEY, [...dismissed].slice(-200))
+  }, [dismissed, alertsLoaded])
 
   const active = NAV_ITEMS.find((item) => location.pathname.startsWith(item.href))
 
@@ -83,7 +106,7 @@ export function Header({ onMenuClick }: HeaderProps) {
                   ? 'ครบกำหนดชำระวันนี้'
                   : `ครบกำหนดชำระอีก ${days} วัน`
             list.push({
-              id: `card-due-${card.id}`,
+              id: `card-due-${card.id}-${toISODate(summary.dueDate)}`,
               title: `${card.name}: ${dueText}`,
               description: `ยอดที่ต้องชำระ ${formatMoney(summary.outstandingBalance, preferences)} • กำหนด ${summary.dueDate.toLocaleDateString('th-TH', { day: '2-digit', month: 'short' })}`,
               tone: days < 0 ? 'danger' : 'warning',
@@ -97,7 +120,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         const used = creditUsed(data, card.id)
         if (limit > 0 && used / limit >= 0.8) {
           list.push({
-            id: `card-usage-${card.id}`,
+            id: `card-usage-${card.id}-${monthKey}`,
             title: `วงเงินใกล้เต็ม: ${card.name}`,
             description: `ใช้ไป ${Math.round((used / limit) * 100)}% (${formatMoney(used, preferences)} / ${formatMoney(limit, preferences)})`,
             tone: used >= limit ? 'danger' : 'warning',
@@ -116,7 +139,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         const remaining = Math.abs(status.remaining)
         if (status.spent > status.budget.amount) {
           list.push({
-            id: `budget-over-${status.budget.id}`,
+            id: `budget-over-${status.budget.id}-${monthKey}`,
             title: `เกินงบ: ${name}`,
             description: `เกินไป ${formatMoney(status.spent - status.budget.amount, preferences)} • ใช้ไป ${Math.round(status.percent)}%`,
             tone: 'danger',
@@ -125,7 +148,7 @@ export function Header({ onMenuClick }: HeaderProps) {
           })
         } else if (status.percent > 90) {
           list.push({
-            id: `budget-warn-${status.budget.id}`,
+            id: `budget-warn-${status.budget.id}-${monthKey}`,
             title: `ใกล้เต็มงบ: ${name}`,
             description: `ใช้ไปแล้ว ${Math.round(status.percent)}% • เหลือ ${formatMoney(remaining, preferences)}`,
             tone: 'warning',
@@ -134,7 +157,7 @@ export function Header({ onMenuClick }: HeaderProps) {
           })
         } else if (status.percent / 100 > monthProgress + 0.15) {
           list.push({
-            id: `budget-fast-${status.budget.id}`,
+            id: `budget-fast-${status.budget.id}-${monthKey}`,
             title: `ใช้จ่ายเร็วกว่าแผน: ${name}`,
             description: `ใช้ไปแล้ว ${Math.round(status.percent)}% • เหลือ ${formatMoney(remaining, preferences)}`,
             tone: 'info',

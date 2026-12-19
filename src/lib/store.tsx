@@ -497,6 +497,8 @@ export function DataProvider({
   const [backendStatus, setBackendStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
     live ? 'loading' : 'ready'
   )
+  /** A silent refresh after cached data is shown (first open / after writes). */
+  const [backgroundSyncing, setBackgroundSyncing] = useState(false)
   const [backendError, setBackendError] = useState('')
   const [isOnline, setIsOnline] = useState(() =>
     typeof navigator === 'undefined' ? true : navigator.onLine
@@ -522,6 +524,7 @@ export function DataProvider({
     ): Promise<AppState | null> => {
       const { fullSync = false, freshAssets = false, optimisticIds } = options
       if (!silent) setBackendStatus('loading')
+      else setBackgroundSyncing(true)
       try {
         let lastSyncTime: string | null = null
         try {
@@ -568,6 +571,8 @@ export function DataProvider({
           setBackendError(message)
         }
         return null
+      } finally {
+        if (silent) setBackgroundSyncing(false)
       }
     },
     []
@@ -714,9 +719,9 @@ export function DataProvider({
     if (!isOnline) return 'offline'
     if (pendingWrites > 0) return 'saving'
     if (syncError || backendStatus === 'error') return 'error'
-    if (backendStatus === 'loading') return 'syncing'
+    if (backendStatus === 'loading' || backgroundSyncing) return 'syncing'
     return 'idle'
-  }, [live, isOnline, pendingWrites, syncError, backendStatus])
+  }, [live, isOnline, pendingWrites, syncError, backendStatus, backgroundSyncing])
 
   useEffect(() => {
     if (live) {

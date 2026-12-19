@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { useCachedImage } from '@/lib/imageCache'
 
 interface EntityAvatarProps {
   image?: string
@@ -35,7 +36,8 @@ export function EntityAvatar({
   className,
   alt = '',
 }: EntityAvatarProps) {
-  if (image) {
+  const src = useCachedImage(image)
+  if (src) {
     return (
       <span
         className={cn(
@@ -45,7 +47,7 @@ export function EntityAvatar({
           className
         )}
       >
-        <img src={image} alt={alt} className="h-full w-full object-contain" loading="lazy" />
+        <img src={src} alt={alt} className="h-full w-full object-contain" loading="lazy" />
       </span>
     )
   }

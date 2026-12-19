@@ -7,6 +7,7 @@ import type { Account, Category, Liability, Transaction } from '@/lib/types'
 import { monthDueEvents, type DueEvent } from '@/lib/calendar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
+import { CachedImage } from '@/components/common/CachedImage'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
 import { LiabilityDetailDialog } from '@/components/liabilities/LiabilityDetailDialog'
 import { ChevronLeft, ChevronRight, CreditCard, Landmark, Plus } from 'lucide-react'
@@ -425,7 +426,7 @@ export function FinancialCalendar({
                     <span className="mt-1 flex flex-wrap items-center gap-0.5">
                       {shown.map((item) =>
                         item.image ? (
-                          <img
+                          <CachedImage
                             key={item.id}
                             src={item.image}
                             alt={item.name}

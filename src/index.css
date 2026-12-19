@@ -202,11 +202,22 @@
   }
 
   .app-backdrop {
+    position: relative;
+    isolation: isolate;
     background-color: var(--color-ios-bg-primary);
+  }
+
+  /* A fixed pseudo-element keeps the artwork pinned on iOS Safari, where
+     `background-attachment: fixed` scrolls with the page. */
+  .app-backdrop::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image: var(--theme-bg-image, none);
     background-size: cover;
     background-position: center;
-    background-attachment: fixed;
   }
 
   .glass {

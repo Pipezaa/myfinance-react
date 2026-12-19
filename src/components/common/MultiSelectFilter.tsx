@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronDown, Search, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
+import { CachedImage } from '@/components/common/CachedImage'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 export interface MultiSelectOption {
@@ -124,7 +125,7 @@ export function MultiSelectFilter({
                     {checked && <Check className="h-3 w-3" />}
                   </span>
                   {option.image ? (
-                    <img
+                    <CachedImage
                       src={option.image}
                       alt=""
                       loading="lazy"

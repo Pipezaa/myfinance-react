@@ -1,5 +1,6 @@
 import { ArrowLeftRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useCachedImage } from '@/lib/imageCache'
 import type { Category, TxType } from '@/lib/types'
 import { DEFAULT_CATEGORY_ICONS, categoryColor } from '@/lib/types'
 
@@ -28,8 +29,9 @@ const ICON_SIZES: Record<NonNullable<CategoryAvatarProps['size']>, string> = {
 export function CategoryAvatar({ category, size = 'md', className, type }: CategoryAvatarProps) {
   const color = categoryColor(category)
   const emoji = category?.icon || DEFAULT_CATEGORY_ICONS[category?.name ?? ''] || '📦'
+  const src = useCachedImage(category?.image)
 
-  if (category?.image) {
+  if (src) {
     return (
       <span
         className={cn(
@@ -38,7 +40,7 @@ export function CategoryAvatar({ category, size = 'md', className, type }: Categ
           className
         )}
       >
-        <img src={category.image} alt={category.name} className="h-full w-full object-contain" loading="lazy" />
+        <img src={src} alt={category?.name} className="h-full w-full object-contain" loading="lazy" />
       </span>
     )
   }

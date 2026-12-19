@@ -29,6 +29,7 @@ import { useTableSort } from '@/lib/tableSort'
 import { BalanceSheetReport } from '@/components/reports/BalanceSheetReport'
 import { CashFlowReport } from '@/components/reports/CashFlowReport'
 import { PivotReport } from '@/components/reports/PivotReport'
+import { GroupedEntityReport } from '@/components/reports/GroupedEntityReport'
 import { FinancialCalendar } from '@/components/calendar/FinancialCalendar'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
@@ -280,6 +281,8 @@ export function Reports() {
           <TabsTrigger value="bs">งบดุล</TabsTrigger>
           <TabsTrigger value="cf">กระแสเงินสด</TabsTrigger>
           <TabsTrigger value="pivot">Pivot</TabsTrigger>
+          <TabsTrigger value="tags">ตามแท็ก</TabsTrigger>
+          <TabsTrigger value="payees">ตามผู้รับ/จ่าย</TabsTrigger>
           <TabsTrigger value="calendar">ปฏิทิน</TabsTrigger>
         </TabsList>
 
@@ -449,6 +452,14 @@ export function Reports() {
 
         <TabsContent value="pivot" className="mt-4">
           <PivotReport range={range} periodLabel={periodLabel} />
+        </TabsContent>
+
+        <TabsContent value="tags" className="mt-4">
+          <GroupedEntityReport entity="tag" range={range} periodLabel={periodLabel} />
+        </TabsContent>
+
+        <TabsContent value="payees" className="mt-4">
+          <GroupedEntityReport entity="payee" range={range} periodLabel={periodLabel} />
         </TabsContent>
 
         <TabsContent value="calendar" className="mt-4">

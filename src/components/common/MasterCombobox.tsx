@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Check, ChevronDown, Loader2, Plus, Search } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
+import { CachedImage } from '@/components/common/CachedImage'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 export interface MasterOption {
@@ -295,7 +296,7 @@ export function SearchableTagMultiCombobox({
                   {checked && <Check className="h-3 w-3" />}
                 </span>
                 {option.image && (
-                  <img src={option.image} alt="" className="h-4 w-4 rounded-[24%] object-contain" />
+                  <CachedImage src={option.image} alt="" className="h-4 w-4 rounded-[24%] object-contain" />
                 )}
                 <span className="min-w-0 flex-1 truncate">#{option.name}</span>
               </button>

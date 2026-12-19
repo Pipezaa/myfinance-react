@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { CachedImage } from '@/components/common/CachedImage'
 import { AttachmentThumb, isImageAttachmentUrl } from '@/components/common/AttachmentThumb'
 import { LocationMap } from '@/components/common/LocationMap'
 import { useLightbox } from '@/components/common/ImageLightbox'
@@ -399,7 +400,7 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                         className="inline-flex items-center gap-1 rounded-lg bg-ios-blue/10 px-1.5 py-1 text-[11px] font-medium text-ios-blue transition-colors hover:bg-ios-blue/20"
                       >
                         {tag.image && (
-                          <img src={tag.image} alt="" className="h-4 w-4 rounded-[24%] object-contain" />
+                          <CachedImage src={tag.image} alt="" className="h-4 w-4 rounded-[24%] object-contain" />
                         )}
                         #{tag.name}
                       </button>

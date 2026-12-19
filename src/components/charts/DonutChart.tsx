@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { CachedImage } from '@/components/common/CachedImage'
 import { formatMoney } from '@/lib/format'
 import { DEFAULT_CATEGORY_ICONS, type Category, type Preferences } from '@/lib/types'
 
@@ -27,6 +28,8 @@ interface DonutChartProps {
   legendColumns?: 1 | 2
   /** Wrap the legend list in a collapsed disclosure (reduces page length). */
   collapsibleLegend?: boolean
+  /** Label for the collapsible legend summary (defaults to หมวด). */
+  legendLabel?: string
 }
 
 function sliceImage(slice: DonutSlice): string | undefined {
@@ -51,6 +54,7 @@ export function DonutChart({
   height = 224,
   legendColumns = 2,
   collapsibleLegend = true,
+  legendLabel = 'หมวด',
 }: DonutChartProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const [hovered, setHovered] = useState<number | null>(null)
@@ -212,7 +216,7 @@ export function DonutChart({
               style={{ maxWidth: Math.min(height * 0.56, 168) }}
             >
               {hoveredArc.image ? (
-                <img
+                <CachedImage
                   src={hoveredArc.image}
                   alt=""
                   className="h-5 w-5 rounded-md object-contain"
@@ -248,7 +252,7 @@ export function DonutChart({
           aria-expanded={legendOpen}
           className="flex w-full items-center justify-between gap-2 rounded-lg border border-ios-gray-5 px-2.5 py-1.5 text-xs font-medium text-ios-label-secondary transition-colors hover:bg-ios-bg-secondary dark:border-gray-800 dark:hover:bg-gray-900"
         >
-          <span>รายละเอียดหมวด ({data.length})</span>
+          <span>รายละเอียด{legendLabel} ({data.length})</span>
           <ChevronDown
             className={cn('h-3.5 w-3.5 transition-transform', legendOpen && 'rotate-180')}
           />
@@ -281,7 +285,7 @@ export function DonutChart({
               >
                 {image ? (
                   <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-transparent">
-                    <img src={image} alt={item.name} className="h-full w-full object-contain" loading="lazy" />
+                    <CachedImage src={image} alt={item.name} className="h-full w-full object-contain" loading="lazy" />
                   </span>
                 ) : (
                   <span
