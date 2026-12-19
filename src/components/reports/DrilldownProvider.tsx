@@ -656,7 +656,20 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                                     className="h-3.5 w-3.5 text-[9px]"
                                   />
                                   {account.name}
-                                  {tx.type === 'transfer' ? ` → ${toAccount?.name ?? ''}` : ''}
+                                  {tx.type === 'transfer' && toAccount && (
+                                    <>
+                                      <span className="mx-0.5">→</span>
+                                      <EntityAvatar
+                                        image={toAccount.image}
+                                        fallback="💳"
+                                        color="#34c759"
+                                        size="xs"
+                                        shape="rounded"
+                                        className="h-3.5 w-3.5 text-[9px]"
+                                      />
+                                      {toAccount.name}
+                                    </>
+                                  )}
                                 </button>
                               )}
                               {txTags.map((tag) => (
@@ -717,6 +730,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                       const payee = payees.find((item) => item.id === tx.payeeId)
                       const txTags = tags.filter((tag) => tx.tagIds?.includes(tag.id))
                       const isSplit = (row.splitCount ?? 0) > 1
+                      const tableTime = tx.date.includes('T') ? tx.date.slice(11, 16) : ''
                       return (
                         <tr
                           key={row.key}
@@ -724,11 +738,16 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                           onClick={() => setDetailTx(tx)}
                         >
                           <td className="whitespace-nowrap px-2 py-2 text-xs text-ios-label-secondary sm:px-3">
-                            {new Date(tx.date).toLocaleDateString('th-TH', {
-                              day: '2-digit',
-                              month: 'short',
-                              year: '2-digit',
-                            })}
+                            <span className="block">
+                              {new Date(tx.date).toLocaleDateString('th-TH', {
+                                day: '2-digit',
+                                month: 'short',
+                                year: '2-digit',
+                              })}
+                            </span>
+                            {tableTime && (
+                              <span className="block text-[10px] text-ios-label-tertiary">{tableTime}</span>
+                            )}
                           </td>
                           <td className="px-2 py-2 sm:px-3">
                             {category ? (

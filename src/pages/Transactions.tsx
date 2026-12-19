@@ -412,7 +412,11 @@ export function Transactions() {
               const category = primaryCategoryForTx(tx, categories)
               const payee = payees.find((item) => item.id === tx.payeeId)
               const account = accounts.find((item) => item.id === tx.accountId)
+              const toAccount = accounts.find((item) => item.id === tx.toAccountId)
               const txTags = tags.filter((tag) => tx.tagIds?.includes(tag.id))
+              const timeLabel = tx.date.includes('T') ? tx.date.slice(11, 16) : ''
+              const attachmentCount = tx.images?.length ?? (tx.image ? 1 : 0)
+              const paysCard = tx.type === 'transfer' && toAccount?.type === 'credit'
               const categoryItems =
                 tx.splits && tx.splits.length > 0
                   ? tx.splits.flatMap((split) => {
@@ -450,7 +454,38 @@ export function Transactions() {
                         </span>
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-ios-label-tertiary">
-                        <span className="pr-0.5">{formatShortDate(tx.date)}</span>
+                        <span className="pr-0.5">
+                          {formatShortDate(tx.date)}
+                          {timeLabel ? ` · ${timeLabel}` : ''}
+                        </span>
+                        {account && (
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-ios-bg-secondary px-1.5 py-0.5 dark:bg-gray-800">
+                            <EntityAvatar
+                              image={account.image}
+                              fallback="💳"
+                              color="#007aff"
+                              size="xs"
+                              shape="rounded"
+                              className="h-3.5 w-3.5 text-[9px]"
+                            />
+                            {tx.type === 'expense' ? 'จาก ' : tx.type === 'income' ? 'เข้า ' : ''}
+                            {account.name}
+                            {tx.type === 'transfer' && toAccount && (
+                              <>
+                                <span className="mx-0.5">→</span>
+                                <EntityAvatar
+                                  image={toAccount.image}
+                                  fallback="💳"
+                                  color="#34c759"
+                                  size="xs"
+                                  shape="rounded"
+                                  className="h-3.5 w-3.5 text-[9px]"
+                                />
+                                {toAccount.name}
+                              </>
+                            )}
+                          </span>
+                        )}
                         {categoryItems.map((entry, index) => (
                           <span
                             key={`${entry.id}-${index}`}
@@ -482,6 +517,13 @@ export function Transactions() {
                         )}
                         {tx.type === 'expense' && account?.type === 'credit' && !tx.isPaid && (
                           <span className="text-ios-orange">ค้างชำระ</span>
+                        )}
+                        {paysCard && <span className="text-ios-blue">ชำระบัตร</span>}
+                        {attachmentCount > 0 && (
+                          <span className="inline-flex items-center gap-0.5">
+                            <Paperclip className="h-3 w-3" />
+                            {attachmentCount}
+                          </span>
                         )}
                       </span>
                       {txTags.length > 0 && (
