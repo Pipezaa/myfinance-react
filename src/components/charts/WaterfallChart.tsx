@@ -1,5 +1,5 @@
 import { cn } from '@/lib/utils'
-import { formatCompact, formatMoney } from '@/lib/format'
+import { currencySymbol, formatCompact, formatMoney } from '@/lib/format'
 import type { Preferences } from '@/lib/types'
 
 export interface WaterfallStep {
@@ -61,14 +61,34 @@ export function WaterfallChart({ steps, preferences, height = 320 }: WaterfallCh
 
   const bars: WaterfallBar[] = buildBars(steps)
 
-  const values = bars.flatMap((bar) => [bar.start, bar.end])
-  const rawMin = Math.min(0, ...values)
-  const rawMax = Math.max(0, ...values)
+  // Zoom the axis to the data range: with totals near 1M the small +/- steps
+  // would otherwise be invisible against a zero baseline.
+  const values = bars.flatMap((bar) =>
+    bar.kind === 'total' ? [bar.end] : [bar.start, bar.end]
+  )
+  const rawMin = Math.min(...values)
+  const rawMax = Math.max(...values)
   const span = rawMax - rawMin || Math.max(1, Math.abs(rawMax))
-  const min = rawMin < 0 ? rawMin - span * 0.08 : 0
-  const max = rawMax + span * 0.08
+  const min = rawMin - span * 0.12
+  const max = rawMax + span * 0.12
   const total = max - min
   const scale = (value: number) => ((value - min) / total) * 100
+
+  // A zoomed axis needs more precision or every tick would read "฿1.2M".
+  const axisLabel = (value: number) => {
+    const abs = Math.abs(value)
+    const sign = value < 0 ? '-' : ''
+    const symbol = currencySymbol(preferences.currency)
+    if (span < 10_000) return `${sign}${symbol}${abs.toFixed(0)}`
+    if (span < 100_000) {
+      if (abs >= 1_000_000) return `${sign}${symbol}${(abs / 1_000_000).toFixed(3)}M`
+      if (abs >= 1_000) return `${sign}${symbol}${(abs / 1_000).toFixed(1)}K`
+    }
+    if (span < 500_000 && abs >= 1_000_000) {
+      return `${sign}${symbol}${(abs / 1_000_000).toFixed(2)}M`
+    }
+    return formatCompact(value, preferences)
+  }
 
   const tickCount = 4
   const ticks = Array.from({ length: tickCount + 1 }, (_, index) => {
@@ -88,7 +108,7 @@ export function WaterfallChart({ steps, preferences, height = 320 }: WaterfallCh
               style={{ bottom: `${tick.ratio * 100}%` }}
             >
               <span className="absolute right-full top-0 mr-1.5 -translate-y-1/2 whitespace-nowrap text-[9px] text-ios-label-tertiary sm:text-[10px]">
-                {formatCompact(tick.value, preferences)}
+                {axisLabel(tick.value)}
               </span>
             </div>
           ))}
@@ -103,8 +123,10 @@ export function WaterfallChart({ steps, preferences, height = 320 }: WaterfallCh
         {/* Bars */}
         <div className="absolute inset-y-0 left-10 right-0 flex items-stretch gap-1 sm:left-14 sm:gap-2">
           {bars.map((bar, index) => {
-            const bottom = Math.min(scale(bar.start), scale(bar.end))
-            const top = Math.max(scale(bar.start), scale(bar.end))
+            // Zoomed axis: total bars start at the visible minimum instead of zero.
+            const barStart = bar.kind === 'total' ? Math.min(bar.end, min) : bar.start
+            const bottom = Math.min(scale(barStart), scale(bar.end))
+            const top = Math.max(scale(barStart), scale(bar.end))
             const barHeight = Math.max(0.8, top - bottom)
             const color = barColor(bar)
             const signedChange =
