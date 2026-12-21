@@ -1071,13 +1071,13 @@ export function Dashboard() {
       <TransactionDetailDialog transaction={detailTx} onClose={() => setDetailTx(null)} />
 
       <Sheet open={customizeOpen} onOpenChange={setCustomizeOpen}>
-        <SheetContent side="right" className="w-80">
-          <SheetHeader>
+        <SheetContent side="right" className="flex w-80 flex-col gap-0 overflow-hidden p-4">
+          <SheetHeader className="shrink-0">
             <SheetTitle>ปรับแต่งหน้าภาพรวม</SheetTitle>
             <SheetDescription>เปิด/ปิด และจัดลำดับวิดเจ็ต</SheetDescription>
           </SheetHeader>
 
-          <div className="mt-4 space-y-2">
+          <div className="-mx-1 mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-1 pb-6">
             {data.preferences.widgetOrder.map((key) => (
               <div
                 key={key}
