@@ -180,7 +180,7 @@ export function CreditCards() {
 
             return (
               <div key={card.id} className="ios-card overflow-hidden">
-                <div className={cn('bg-gradient-to-br p-4 text-white', card.gradient ?? 'from-slate-600 to-slate-800')}>
+                <div className={cn('hero-surface bg-gradient-to-br p-4 text-white', card.gradient ?? 'from-slate-600 to-slate-800')}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-base font-bold">{card.name}</p>

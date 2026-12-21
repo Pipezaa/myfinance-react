@@ -54,8 +54,10 @@ export default {
         'full': '9999px',
       },
       boxShadow: {
-        'ios': '0 2px 8px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04)',
-        'ios-lg': '0 4px 16px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.05)',
+        // Reference the theme tokens so per-theme shadows actually apply
+        // (hardcoded values here would freeze every theme to one shadow).
+        'ios': 'var(--shadow-ios)',
+        'ios-lg': 'var(--shadow-ios-lg)',
       },
       spacing: {
         '18': '4.5rem',

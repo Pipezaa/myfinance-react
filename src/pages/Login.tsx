@@ -34,12 +34,12 @@ export function Login() {
       <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-ios-blue/30 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-ios-purple/25 blur-3xl" />
 
-      <div className="relative z-10 w-full max-w-sm rounded-3xl border border-white/15 bg-white/10 p-7 text-white shadow-2xl backdrop-blur-2xl">
+      <div className="hero-surface relative z-10 w-full max-w-sm rounded-3xl border border-white/15 bg-white/10 p-7 text-white shadow-2xl backdrop-blur-2xl">
         <div className="flex flex-col items-center text-center">
           <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15">
             <Wallet className="h-8 w-8" />
           </span>
-          <h1 className="mt-4 text-2xl font-bold tracking-tight">MyWealth</h1>
+          <h1 className="hero-amount mt-4 text-2xl font-bold tracking-tight">MyWealth</h1>
           <p className="mt-1 text-sm text-white/70">Personal Finance · เข้าสู่ระบบด้วยรหัสผ่านของแอปเดิม</p>
         </div>
 

@@ -503,7 +503,7 @@ export function Dashboard() {
         backgroundImage:
           'linear-gradient(135deg, var(--color-ios-blue) 0%, color-mix(in srgb, var(--color-ios-blue) 62%, #111827) 58%, color-mix(in srgb, var(--color-ios-blue) 30%, #111827) 100%)',
       }}
-      className="relative overflow-hidden rounded-ios-xl p-5 text-white shadow-ios-lg"
+      className="hero-surface relative overflow-hidden rounded-ios-xl p-5 text-white shadow-ios-lg"
     >
       <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/10" />
       <div className="pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full bg-white/5" />
@@ -511,7 +511,7 @@ export function Dashboard() {
       <div className="relative flex items-start justify-between gap-4">
         <div className="min-w-0">
           <p className="text-xs font-medium text-white/70">ยอดเงินคงเหลือ</p>
-          <p className="mt-1 truncate text-3xl font-bold tracking-tight">
+          <p className="hero-amount mt-1 truncate text-3xl font-bold tracking-tight">
             <CountUp value={netWorth} format={(next) => formatMoney(next, preferences)} />
           </p>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-white/70">
