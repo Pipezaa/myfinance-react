@@ -248,12 +248,22 @@ export function YearlyComparison() {
       </div>
 
       <Tabs defaultValue="overview" className="w-full">
-        <TabsList className="grid grid-cols-2 sm:grid-cols-5">
-          <TabsTrigger value="overview">ภาพรวม</TabsTrigger>
-          <TabsTrigger value="income">รายรับ</TabsTrigger>
-          <TabsTrigger value="expense">รายจ่าย</TabsTrigger>
-          <TabsTrigger value="monthly">รายเดือน</TabsTrigger>
-          <TabsTrigger value="compare">เทียบปี</TabsTrigger>
+        <TabsList className="grid grid-cols-5">
+          <TabsTrigger value="overview" className="px-1 text-[11px] sm:px-3 sm:text-sm">
+            ภาพรวม
+          </TabsTrigger>
+          <TabsTrigger value="income" className="px-1 text-[11px] sm:px-3 sm:text-sm">
+            รายรับ
+          </TabsTrigger>
+          <TabsTrigger value="expense" className="px-1 text-[11px] sm:px-3 sm:text-sm">
+            รายจ่าย
+          </TabsTrigger>
+          <TabsTrigger value="monthly" className="px-1 text-[11px] sm:px-3 sm:text-sm">
+            รายเดือน
+          </TabsTrigger>
+          <TabsTrigger value="compare" className="px-1 text-[11px] sm:px-3 sm:text-sm">
+            เทียบปี
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-4 space-y-4">

@@ -220,6 +220,25 @@ function mapLiabilityType(value: unknown): LiabilityType {
 
 export type RawRecord = Record<string, unknown>
 
+/**
+ * `Code.gs` runs `escapeHtml()` over master strings before saving (so the sheet can
+ * hold `SCBRMS&amp;P500`); undo it when reading back for display.
+ */
+const HTML_ENTITY_MAP: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#039;': "'",
+  '&#39;': "'",
+  '&nbsp;': ' ',
+}
+
+export function unescapeHtml(value: string): string {
+  return value.replace(/&(?:amp|lt|gt|quot|nbsp|#0*39);/gi, (entity) => HTML_ENTITY_MAP[entity.toLowerCase()] ?? entity)
+}
+
+
 export function mapServerState(data: RawRecord, preferences: Preferences): AppState {
   const rawAccounts = (data.accounts as RawRecord[]) ?? []
   const rawCategories = (data.categories as RawRecord[]) ?? []
@@ -238,11 +257,11 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
     const status: Status = String(row.status ?? '').toLowerCase() === 'inactive' ? 'Inactive' : 'Active'
     return {
       id: String(row.id ?? ''),
-      name: String(row.name ?? ''),
+      name: unescapeHtml(String(row.name ?? '')),
       type,
       status,
       initialBalance: num(row.initial_balance),
-      notes: row.notes ? String(row.notes) : undefined,
+      notes: row.notes ? unescapeHtml(String(row.notes)) : undefined,
       image: row.image_url ? String(row.image_url) : undefined,
       creditLimit: type === 'credit' ? num(row.credit_limit) : undefined,
       cutoffDay: type === 'credit' && row.cutoff_date ? num(row.cutoff_date) : undefined,
@@ -254,7 +273,7 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
   })
 
   const categories: Category[] = rawCategories.map((row, index) => {
-    const name = String(row.name ?? '')
+    const name = unescapeHtml(String(row.name ?? ''))
     const color = row.color
       ? String(row.color)
       : DEFAULT_CATEGORY_COLORS[name] ?? ['#007aff', '#34c759', '#af52de', '#ff9f0a', '#ff3b30', '#5ac8fa', '#5856d6', '#ffcc00', '#ff2d55'][index % 9]
@@ -266,7 +285,7 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
       image: row.image_url ? String(row.image_url) : undefined,
       color,
       icon: row.icon ? String(row.icon) : DEFAULT_CATEGORY_ICONS[name] ?? '📦',
-      notes: row.notes ? String(row.notes) : undefined,
+      notes: row.notes ? unescapeHtml(String(row.notes)) : undefined,
     }
   })
 
@@ -275,25 +294,25 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
     const mapped = ASSET_TYPE_FROM_SERVER[rawType.toLowerCase()]
     return {
       id: String(row.id ?? ''),
-      name: String(row.name ?? ''),
+      name: unescapeHtml(String(row.name ?? '')),
       type: mapped ?? (rawType || 'อื่นๆ'),
       symbol: row.symbol ? String(row.symbol) : undefined,
       status: String(row.status ?? '').toLowerCase() === 'inactive' ? 'Inactive' : 'Active',
       image: row.image_url ? String(row.image_url) : undefined,
-      notes: row.notes ? String(row.notes) : undefined,
+      notes: row.notes ? unescapeHtml(String(row.notes)) : undefined,
     }
   })
 
   const payees: Payee[] = rawPayees.map((row) => ({
     id: String(row.id ?? ''),
-    name: String(row.name ?? ''),
+    name: unescapeHtml(String(row.name ?? '')),
     status: String(row.status ?? '').toLowerCase() === 'inactive' ? 'Inactive' : 'Active',
     image: row.image_url ? String(row.image_url) : undefined,
   }))
 
   const tags: Tag[] = rawTags.map((row) => ({
     id: String(row.id ?? ''),
-    name: String(row.name ?? ''),
+    name: unescapeHtml(String(row.name ?? '')),
     status: String(row.status ?? '').toLowerCase() === 'inactive' ? 'Inactive' : 'Active',
     image: row.image_url ? String(row.image_url) : undefined,
   }))
@@ -304,7 +323,7 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
     const id = String(row.id ?? '')
     return {
       id,
-      name: String(row.name ?? ''),
+      name: unescapeHtml(String(row.name ?? '')),
       type: mapLiabilityType(row.type),
       status: String(row.status ?? '').toLowerCase() === 'inactive' ? 'Inactive' : 'Active',
       principal,
@@ -312,7 +331,7 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
       rate: num(row.interest_rate),
       monthly: num(row.monthly_payment),
       dueDay: num(row.due_day, 1) || 1,
-      notes: row.notes ? String(row.notes) : undefined,
+      notes: row.notes ? unescapeHtml(String(row.notes)) : undefined,
       image: row.image_url ? String(row.image_url) : undefined,
       startDate: row.start_date ? normalizeDateOnly(row.start_date) : undefined,
       payments: (liabPayments.get(id) ?? []).sort((a, b) => b.date.localeCompare(a.date)),
@@ -351,7 +370,7 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
       price,
       fees,
       amount: row.total_amount !== undefined && row.total_amount !== '' ? num(row.total_amount) : fallbackAmount,
-      note: row.description ? String(row.description) : undefined,
+      note: row.description ? unescapeHtml(String(row.description)) : undefined,
       image: images[0],
       images: images.length > 0 ? images : undefined,
       linkedTxId: row.linked_tx_id ? String(row.linked_tx_id) : undefined,
@@ -575,7 +594,7 @@ export function mapServerTransactions(rows: RawRecord[]): Transaction[] {
         accountId: String(first.account_from ?? first.account_to ?? ''),
         amount: splits.reduce((sum, split) => sum + split.amount, 0),
         splits,
-        note: String(first.description ?? ''),
+        note: unescapeHtml(String(first.description ?? '')),
         payeeId: first.payee_id ? String(first.payee_id) : undefined,
         tagIds: parseList(first.tags),
         isPaid: items.some((item) => parseBool(item.is_paid)),
@@ -609,7 +628,7 @@ export function mapServerTransactions(rows: RawRecord[]): Transaction[] {
       payeeId: row.payee_id ? String(row.payee_id) : undefined,
       tagIds: parseList(row.tags),
       amount: num(row.amount),
-      note: String(row.description ?? ''),
+      note: unescapeHtml(String(row.description ?? '')),
       image: images[0],
       images: images.length > 0 ? images : undefined,
       isPaid: parseBool(row.is_paid),

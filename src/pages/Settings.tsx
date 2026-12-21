@@ -33,17 +33,13 @@ import {
   Palette,
   RotateCcw,
   Save,
-  Shield,
   Sun,
   User,
 } from 'lucide-react'
 
 const NOTIFICATIONS = [
-  { key: 'cardDue', title: 'แจ้งเตือนการชำระบัตรเครดิต', desc: 'เตือนก่อนวันครบกำหนด 3 วัน' },
-  { key: 'budget', title: 'แจ้งเตือนงบประมาณเกินกำหนด', desc: 'แจ้งเมื่อค่าใช้จ่ายเกินงบประมาณที่ตั้งไว้' },
-  { key: 'weekly', title: 'สรุปยอดรายสัปดาห์', desc: 'ส่งสรุปการเงินทุกวันอาทิตย์เย็น' },
-  { key: 'goal', title: 'แจ้งเตือนเป้าหมายการออม', desc: 'แจ้งเมื่อใกล้ถึงเป้าหมายการออม' },
-  { key: 'marketing', title: 'การตลาดและข่าวสาร', desc: 'รับข่าวสารและโปรโมชั่นจาก MyWealth' },
+  { key: 'cardDue', title: 'แจ้งเตือนการชำระบัตรเครดิต', desc: 'แสดงยอดค้างชำระในกระดิ่งแจ้งเตือน' },
+  { key: 'budget', title: 'แจ้งเตือนงบประมาณเกินกำหนด', desc: 'แสดงหมวดที่ใช้เกินงบในกระดิ่งแจ้งเตือน' },
 ]
 
 /** Resize an uploaded photo before storing it as the app background. */
@@ -297,41 +293,6 @@ export function Settings() {
               </Button>
             </CardContent>
           </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Shield className="h-5 w-5 text-ios-green" />
-                ความปลอดภัย
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-ios-label-primary">รหัสผ่าน</p>
-                  <p className="text-xs text-ios-label-tertiary">เปลี่ยนรหัสผ่านสำหรับเข้าสู่ระบบ</p>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => toast.info('ฟีเจอร์เปลี่ยนรหัสผ่าน', { description: 'เชื่อมต่อกับ GAS backend ในเวอร์ชันถัดไป' })}
-                >
-                  เปลี่ยนรหัสผ่าน
-                </Button>
-              </div>
-              <Separator />
-              <div className="flex items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-medium text-ios-label-primary">เข้าสู่ระบบด้วย PIN</p>
-                  <p className="text-xs text-ios-label-tertiary">ใช้ PIN สำหรับเปิดแอปอย่างรวดเร็ว</p>
-                </div>
-                <Switch
-                  checked={preferences.notifications.pin ?? true}
-                  onCheckedChange={() => toggleNotification('pin')}
-                />
-              </div>
-            </CardContent>
-          </Card>
         </TabsContent>
 
         <TabsContent value="appearance" className="mt-4 space-y-4">
@@ -485,52 +446,6 @@ export function Settings() {
                   <span className="rounded-full bg-ios-green/15 px-3 py-1 text-xs font-medium text-ios-green">รายรับ</span>
                   <span className="rounded-full bg-ios-red/15 px-3 py-1 text-xs font-medium text-ios-red">รายจ่าย</span>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Info className="h-5 w-5 text-ios-blue" />
-                ภาษาและภูมิภาค
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="space-y-2">
-                <Label>ภาษา</Label>
-                <Select
-                  value={preferences.language}
-                  onValueChange={(value) =>
-                    updatePreferences({ language: value as typeof preferences.language })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="th">ไทย</SelectItem>
-                    <SelectItem value="en">English</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label>รูปแบบวันที่</Label>
-                <Select
-                  value={preferences.dateFormat}
-                  onValueChange={(value) =>
-                    updatePreferences({ dateFormat: value as typeof preferences.dateFormat })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="DD/MM/YYYY">DD/MM/YYYY</SelectItem>
-                    <SelectItem value="MM/DD/YYYY">MM/DD/YYYY</SelectItem>
-                    <SelectItem value="YYYY-MM-DD">YYYY-MM-DD</SelectItem>
-                  </SelectContent>
-                </Select>
               </div>
             </CardContent>
           </Card>
