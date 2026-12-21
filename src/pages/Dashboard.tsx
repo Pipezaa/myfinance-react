@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
@@ -62,6 +62,7 @@ import {
   ChevronRight,
   ChevronUp,
   CreditCard,
+  GripVertical,
   PiggyBank,
   Settings2,
   Sparkles,
@@ -130,6 +131,9 @@ export function Dashboard() {
   })
   const [customEnd, setCustomEnd] = useState(() => todayISO())
   const [customizeOpen, setCustomizeOpen] = useState(false)
+  const [dragKey, setDragKey] = useState<string | null>(null)
+  const [dragOverKey, setDragOverKey] = useState<string | null>(null)
+  const widgetListRef = useRef<HTMLDivElement>(null)
   const [investmentOpen, setInvestmentOpen] = useState(false)
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
 
@@ -1031,6 +1035,62 @@ export function Dashboard() {
     recent: recentWidget,
   }
 
+  /* Drag a widget by its grip to reorder (pointer events cover mouse + touch). */
+  const startWidgetDrag = (key: string) => (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return
+    const target = event.target as HTMLElement
+    const handle = target.closest('[data-drag-handle]')
+    // Mouse: drag from the row itself. Touch: only from the grip, so swiping
+    // the list still scrolls normally.
+    if (event.pointerType === 'touch' ? !handle : target.closest('button')) return
+    event.preventDefault()
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      /* synthetic pointer events cannot be captured */
+    }
+    setDragKey(key)
+    setDragOverKey(key)
+  }
+
+  const moveWidgetDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (!dragKey) return
+    event.preventDefault()
+    const overKey = document
+      .elementFromPoint(event.clientX, event.clientY)
+      ?.closest('[data-widget-key]')
+      ?.getAttribute('data-widget-key')
+    if (overKey && overKey !== dragOverKey) setDragOverKey(overKey)
+
+    // Auto-scroll the list when the pointer nears its top or bottom edge.
+    const list = widgetListRef.current
+    if (list) {
+      const rect = list.getBoundingClientRect()
+      if (event.clientY < rect.top + 44) list.scrollTop -= 12
+      else if (event.clientY > rect.bottom - 44) list.scrollTop += 12
+    }
+  }
+
+  const endWidgetDrag = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragKey && dragOverKey && dragKey !== dragOverKey) {
+      data.moveWidgetTo(dragKey, dragOverKey)
+    }
+    setDragKey(null)
+    setDragOverKey(null)
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId)
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const cancelWidgetDrag = () => {
+    setDragKey(null)
+    setDragOverKey(null)
+  }
+
   return (
     <div className="space-y-4">
       {/* Period */}
@@ -1074,15 +1134,38 @@ export function Dashboard() {
         <SheetContent side="right" className="flex w-80 flex-col gap-0 overflow-hidden p-4">
           <SheetHeader className="shrink-0">
             <SheetTitle>ปรับแต่งหน้าภาพรวม</SheetTitle>
-            <SheetDescription>เปิด/ปิด และจัดลำดับวิดเจ็ต</SheetDescription>
+            <SheetDescription>เปิด/ปิด จัดลำดับ หรือลากไอคอน ≡ เพื่อย้ายวิดเจ็ต</SheetDescription>
           </SheetHeader>
 
-          <div className="-mx-1 mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-1 pb-6">
+          <div
+            ref={widgetListRef}
+            className="-mx-1 mt-3 min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-1 pb-6"
+          >
             {data.preferences.widgetOrder.map((key) => (
               <div
                 key={key}
-                className="flex items-center gap-2 rounded-ios border border-ios-gray-5 p-2.5 dark:border-gray-800"
+                data-widget-key={key}
+                onPointerDown={startWidgetDrag(key)}
+                onPointerMove={moveWidgetDrag}
+                onPointerUp={endWidgetDrag}
+                onPointerCancel={cancelWidgetDrag}
+                className={cn(
+                  'flex select-none items-center gap-2 rounded-ios border p-2.5 transition-colors',
+                  dragKey === key
+                    ? 'border-ios-blue bg-ios-blue/5 opacity-60'
+                    : dragOverKey === key
+                      ? 'border-ios-blue bg-ios-blue/5'
+                      : 'border-ios-gray-5 dark:border-gray-800'
+                )}
               >
+                <span
+                  data-drag-handle
+                  title="ลากเพื่อย้ายวิดเจ็ต"
+                  className="flex h-6 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-ios-label-tertiary active:cursor-grabbing"
+                  style={{ touchAction: 'none' }}
+                >
+                  <GripVertical className="h-4 w-4" />
+                </span>
                 <span className="min-w-0 flex-1 truncate text-sm text-ios-label-primary">
                   {WIDGET_LABELS[key] ?? key}
                 </span>

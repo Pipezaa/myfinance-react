@@ -512,6 +512,8 @@ export interface DataContextValue extends AppState {
   toggleNotification: (key: string) => void
   toggleWidget: (key: string) => void
   moveWidget: (key: string, direction: 'up' | 'down') => void
+  /** Move a widget onto another widget's position (drag & drop). */
+  moveWidgetTo: (key: string, overKey: string) => void
   resetData: () => void
 }
 
@@ -1545,6 +1547,18 @@ export function DataProvider({
     })
   }, [])
 
+  const moveWidgetTo = useCallback((key: string, overKey: string) => {
+    setState((prev) => {
+      const order = [...prev.preferences.widgetOrder]
+      const from = order.indexOf(key)
+      const to = order.indexOf(overKey)
+      if (from < 0 || to < 0 || from === to) return prev
+      order.splice(from, 1)
+      order.splice(to, 0, key)
+      return { ...prev, preferences: { ...prev.preferences, widgetOrder: order } }
+    })
+  }, [])
+
   const resetData = useCallback(() => {
     if (live) {
       void refreshFromServer(true, { fullSync: true })
@@ -1598,6 +1612,7 @@ export function DataProvider({
       toggleNotification,
       toggleWidget,
       moveWidget,
+      moveWidgetTo,
       resetData,
     }),
     [
@@ -1642,6 +1657,7 @@ export function DataProvider({
       toggleNotification,
       toggleWidget,
       moveWidget,
+      moveWidgetTo,
       resetData,
     ]
   )
