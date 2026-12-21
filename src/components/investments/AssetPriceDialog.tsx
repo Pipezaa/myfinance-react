@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import {
   CartesianGrid,
   Legend,
@@ -28,7 +28,15 @@ interface AssetPriceDialogProps {
 
 export function AssetPriceDialog({ asset, onClose, onOpenTransaction }: AssetPriceDialogProps) {
   const data = useData()
-  const { assetValues, investmentTransactions, transactions, preferences } = data
+  const { assetValues, investmentTransactions, transactions, preferences, refreshAssetValues } = data
+
+  const assetId = asset?.id
+
+  // Price history is fetched per asset on demand; pull it when the dialog opens so the
+  // chart/table never lags behind the server (previously it reused the first cached copy).
+  useEffect(() => {
+    if (assetId) void refreshAssetValues(assetId)
+  }, [assetId, refreshAssetValues])
 
   const stats = asset ? assetStats(data, asset) : null
 

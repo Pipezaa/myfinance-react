@@ -636,6 +636,8 @@ export interface FetchStateOptions {
   fullSync?: boolean
   /** Reuse cached asset price history instead of fetching every asset. */
   previousAssetValues?: AssetValue[]
+  /** Force a fresh price-history fetch even when cached values exist. */
+  forceAssetValues?: boolean
   /** Locally-created ids that are replaced by the server rows in this sync. */
   optimisticIds?: string[]
 }
@@ -714,17 +716,17 @@ export async function fetchState(
 
   const histories = await Promise.all(
     state.assets.map(async (asset) => {
-      // Reuse already-known price history on background refresh after writes (avoids N extra RPCs)
-      if (options.previousAssetValues && options.previousAssetValues.length > 0) {
-        const existing = options.previousAssetValues.filter((item) => item.assetId === asset.id)
-        if (existing.length > 0) return existing
-      }
+      const existing = (options.previousAssetValues ?? []).filter((item) => item.assetId === asset.id)
+      // Reuse cached history unless the caller asked for fresh values (keeps write
+      // refreshes cheap), but keep it as a fallback when the fetch fails.
+      if (!options.forceAssetValues && existing.length > 0) return existing
       try {
         const values = await fetchAssetValues(asset.id)
         if (values.length > 0) return values
       } catch {
         /* ignore per-asset history errors */
       }
+      if (existing.length > 0) return existing
       const rawAsset = rawAssets.find((item) => String(item.id ?? '') === asset.id)
       const latest = rawAsset?.latest_value
       if (latest !== undefined && latest !== null && latest !== '' && Number.isFinite(Number(latest))) {

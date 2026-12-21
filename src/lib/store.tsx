@@ -10,7 +10,7 @@ import {
 } from 'react'
 import { toast } from 'sonner'
 import { addMonths, currentMonthKey, formatMoney, toISODate } from './format'
-import { backend, fetchState } from './backend'
+import { backend, fetchAssetValues, fetchState } from './backend'
 import { idbGet, idbSet } from './idb'
 import { PageSkeleton } from '@/components/common/Skeleton'
 import {
@@ -37,6 +37,9 @@ const PREFS_KEY = 'myfin.react.prefs.v1'
 const LIVE_CACHE_KEY = 'myfin:live-state:v4'
 /** One-time full sync so cached transactions gain the server `timestamp` field. */
 const RECORDED_AT_SYNC_KEY = 'myfin:recorded-at-sync'
+/** Price history (assetValues) is fetched per asset, so track when it was last pulled. */
+const ASSET_VALUES_SYNC_KEY = 'myfin:asset-values-sync'
+const ASSET_VALUES_TTL_MS = 6 * 60 * 60 * 1000
 
 export function uid(prefix = 'id'): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -441,6 +444,8 @@ export interface DataContextValue extends AppState {
   addInvestmentTx: (input: Omit<InvestmentTx, 'id'>) => void
   deleteInvestmentTx: (id: string) => void
   addAssetValue: (input: Omit<AssetValue, 'id'>) => void
+  /** Pull the latest price history for one asset (used when opening the price dialog). */
+  refreshAssetValues: (assetId: string) => Promise<void>
 
   payCreditCard: (cardAccountId: string, fromAccountId: string, transactionIds: string[], date?: string, images?: string[]) => void
   payLiability: (
@@ -542,14 +547,33 @@ export function DataProvider({
           /* ignore */
         }
         const previous = stateRef.current
+        // Price history lives in its own sheet and is fetched per asset. Without this
+        // check it would stay frozen at whatever the IndexedDB cache held.
+        let historyIsFresh = false
+        try {
+          const raw = localStorage.getItem(ASSET_VALUES_SYNC_KEY)
+          const at = raw ? Number(raw) : NaN
+          historyIsFresh = Number.isFinite(at) && Date.now() - at < ASSET_VALUES_TTL_MS
+        } catch {
+          /* ignore */
+        }
+        const reuseHistory =
+          !freshAssets && historyIsFresh && previous.assetValues.length > 0
         const mapped = await fetchState(loadStoredPrefs(), {
           previous,
           lastSyncTime,
           fullSync: fullSync || !lastSyncTime,
           optimisticIds,
-          previousAssetValues:
-            !freshAssets && previous.assetValues.length > 0 ? previous.assetValues : undefined,
+          previousAssetValues: previous.assetValues,
+          forceAssetValues: !reuseHistory,
         })
+        if (!reuseHistory) {
+          try {
+            localStorage.setItem(ASSET_VALUES_SYNC_KEY, String(Date.now()))
+          } catch {
+            /* ignore */
+          }
+        }
         stateRef.current = mapped
         setState(mapped)
         setBackendStatus('ready')
@@ -715,7 +739,7 @@ export function DataProvider({
       toast.error('ยังออฟไลน์อยู่', { description: 'เชื่อมต่ออินเทอร์เน็ตก่อนลองซิงค์อีกครั้ง' })
       return
     }
-    void refreshFromServer(true, { fullSync: true })
+    void refreshFromServer(true, { fullSync: true, freshAssets: true })
   }, [live, refreshFromServer])
 
   const syncState = useMemo<SyncState>(() => {
@@ -1249,6 +1273,24 @@ export function DataProvider({
     if (live) void runBackend(() => backend.saveAssetValue(input.assetId, input.date, input.value))
   }, [live, runBackend])
 
+  const refreshAssetValues = useCallback(async (assetId: string) => {
+    if (!live || !assetId) return
+    try {
+      const values = await fetchAssetValues(assetId)
+      if (values.length === 0) return
+      setState((prev) => {
+        const next = {
+          ...prev,
+          assetValues: [...prev.assetValues.filter((item) => item.assetId !== assetId), ...values],
+        }
+        stateRef.current = next
+        return next
+      })
+    } catch {
+      /* keep cached history when the server cannot be reached */
+    }
+  }, [live])
+
   const payCreditCard = useCallback((
     cardAccountId: string,
     fromAccountId: string,
@@ -1496,6 +1538,7 @@ export function DataProvider({
       addInvestmentTx: guardOnlineWrite(addInvestmentTx, live),
       deleteInvestmentTx: guardOnlineWrite(deleteInvestmentTx, live),
       addAssetValue: guardOnlineWrite(addAssetValue, live),
+      refreshAssetValues,
       payCreditCard: guardOnlineWrite(payCreditCard, live),
       payLiability: guardOnlineWrite(payLiability, live),
       recordNewLoan: guardOnlineWrite(recordNewLoan, live),
@@ -1539,6 +1582,7 @@ export function DataProvider({
       addInvestmentTx,
       deleteInvestmentTx,
       addAssetValue,
+      refreshAssetValues,
       payCreditCard,
       payLiability,
       recordNewLoan,
