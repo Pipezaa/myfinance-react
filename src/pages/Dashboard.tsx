@@ -12,10 +12,13 @@ import { AnimatedSegmentedControl } from '@/components/common/AnimatedSegmentedC
 import { useCelebration } from '@/components/common/CelebrationProvider'
 import {
   accountBalance,
+  accountBalanceAsOf,
   assetStats,
   autoTrendBucket,
   budgetStatuses,
+  cardCycle,
   categoryBreakdown,
+  creditCardSummary,
   creditUsed,
   customDateRange,
   dailyTotals,
@@ -34,6 +37,10 @@ import { categoryLabelForTx, primaryCategoryForTx, ACCOUNT_TYPE_LABELS } from '@
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
 import { TrendChart, type TrendPoint } from '@/components/charts/TrendChart'
+import { WaterfallChart, type WaterfallStep } from '@/components/charts/WaterfallChart'
+import { CreditDueCard } from '@/components/dashboard/CreditDueCard'
+import { LiabilityDueCard } from '@/components/dashboard/LiabilityDueCard'
+import { SafeToSpendCard } from '@/components/dashboard/SafeToSpendCard'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { CustomDateRangeFields } from '@/components/common/CustomDateRangeFields'
 import { Button } from '@/components/ui/button'
@@ -77,17 +84,39 @@ const WIDGET_LABELS: Record<string, string> = {
   hero: 'ยอดคงเหลือ',
   quick: 'เมนูด่วน',
   stats: 'สรุปช่วงเวลา',
+  creditDue: 'บัตรครบกำหนด',
+  liabilityDue: 'หนี้ถึงกำหนด',
+  safeToSpend: 'เงินใช้ได้จริง',
   budget: 'งบประมาณ',
   charts: 'กราฟ',
+  waterfall: 'กระแสเงินสด (Waterfall)',
   calendar: 'ปฏิทินธุรกรรม',
   cards: 'บัตรเครดิต',
   recent: 'รายการล่าสุด',
 }
 
+/** Current time; wrapped so renders stay pure for the compiler. */
+function currentDate(): Date {
+  return new Date()
+}
+
+/** Whole days until `to`; negative once the date has passed (overdue bills). */
+function daysUntilDate(from: Date, to: Date): number {
+  return Math.ceil((to.getTime() - from.getTime()) / 86_400_000)
+}
+
+/** Next occurrence of a monthly due day (clamped to 28 so every month works). */
+function nextDueDate(dueDay: number, now = new Date()): Date {
+  const day = Math.min(Math.max(dueDay || 1, 1), 28)
+  const due = new Date(now.getFullYear(), now.getMonth(), day, 23, 59, 59, 999)
+  if (due.getTime() < now.getTime()) due.setMonth(due.getMonth() + 1)
+  return due
+}
+
 export function Dashboard() {
   const navigate = useNavigate()
   const data = useData()
-  const { transactions, categories, accounts, preferences } = data
+  const { transactions, categories, accounts, liabilities, preferences } = data
   const { openAdd } = useTxDialog()
   const { openDrilldown } = useDrilldown()
   const { openBudgetDetail } = useBudgetDetail()
@@ -126,6 +155,165 @@ export function Dashboard() {
   const savingsRate = income > 0 ? Math.round(((income - expense) / income) * 100) : 0
   const savingsGoal = Math.min(100, Math.max(0, preferences.savingsGoal || 0))
   const goals = budgetStatuses(data)
+
+  // Bills that must be paid on the card's upcoming due date.
+  const creditDue = useMemo(() => {
+    const now = currentDate()
+    const rows = accounts
+      .filter((account) => account.type === 'credit' && account.status === 'Active')
+      .map((card) => {
+        const summary = creditCardSummary(data, card, now)
+        const cycle = cardCycle(card.cutoffDay ?? 0, card.dueDay ?? 0, now)
+        return {
+          id: card.id,
+          name: card.name,
+          image: card.image,
+          amount: summary.outstandingBalance,
+          unbilled: summary.unbilledBalance,
+          dueDate: cycle.dueDate,
+          daysLeft: daysUntilDate(now, cycle.dueDate),
+          limit: summary.creditLimit,
+        }
+      })
+      .filter((row) => row.amount > 0.005 || row.unbilled > 0.005)
+      .sort((a, b) => a.daysLeft - b.daysLeft)
+    return { rows, total: rows.reduce((sum, row) => sum + row.amount, 0) }
+  }, [accounts, data])
+
+  // Loan installments due within the next 30 days.
+  const liabilityDue = useMemo(() => {
+    const now = currentDate()
+    const rows = liabilities
+      .filter((item) => item.status === 'Active' && item.remaining > 0.005)
+      .map((item) => {
+        const dueDate = nextDueDate(item.dueDay, now)
+        return {
+          id: item.id,
+          name: item.name,
+          amount: item.monthly,
+          remaining: item.remaining,
+          rate: item.rate,
+          dueDate,
+          daysLeft: daysUntilDate(now, dueDate),
+          paidPercent:
+            item.principal > 0
+              ? ((item.principal - item.remaining) / item.principal) * 100
+              : 0,
+        }
+      })
+      .filter((row) => row.daysLeft <= 30 && row.amount > 0.005)
+      .sort((a, b) => a.daysLeft - b.daysLeft)
+    return { rows, total: rows.reduce((sum, row) => sum + row.amount, 0) }
+  }, [liabilities])
+
+  const safeToSpend = cash - creditDue.total - liabilityDue.total
+
+  // Cash bridge for the selected period: start → income/expense/debt/investment → end.
+  const waterfallSteps = useMemo<WaterfallStep[]>(() => {
+    const cashAccounts = accounts.filter(
+      (account) => account.type !== 'credit' && account.type !== 'investment'
+    )
+    const cashIds = new Set(cashAccounts.map((account) => account.id))
+    const debtIds = new Set(liabilities.map((item) => `liability_${item.id}`))
+    const investIds = new Set(
+      accounts.filter((account) => account.type === 'investment').map((account) => account.id)
+    )
+    accounts.forEach((account) => {
+      if (account.type === 'credit') debtIds.add(account.id)
+    })
+
+    const start = cashAccounts.reduce(
+      (sum, account) =>
+        sum + accountBalanceAsOf(data, account.id, new Date(range.start.getTime() - 1)),
+      0
+    )
+    const end = cashAccounts.reduce(
+      (sum, account) => sum + accountBalanceAsOf(data, account.id, range.end),
+      0
+    )
+
+    let cashIncome = 0
+    let cashExpense = 0
+    let debtNet = 0
+    let investNet = 0
+
+    periodTx.forEach((tx) => {
+      if (tx.type === 'income' && cashIds.has(tx.accountId)) cashIncome += tx.amount
+      if (tx.type === 'expense' && cashIds.has(tx.accountId)) cashExpense += tx.amount
+      if (tx.type !== 'transfer') return
+      const from = tx.accountId
+      const to = tx.toAccountId ?? ''
+      if (cashIds.has(from) && debtIds.has(to)) debtNet += tx.amount
+      else if (debtIds.has(from) && cashIds.has(to)) debtNet -= tx.amount
+      else if (cashIds.has(from) && investIds.has(to)) investNet += tx.amount
+      else if (investIds.has(from) && cashIds.has(to)) investNet -= tx.amount
+    })
+
+    // Anything that moves cash but is not income/expense/debt/investment
+    // (transfers to receivables, corrections) keeps the bridge balanced.
+    const other = end - start - cashIncome + cashExpense + debtNet + investNet
+
+    const steps: WaterfallStep[] = []
+    steps.push({
+      label: 'เงินสดเริ่มต้น',
+      shortLabel: 'เริ่มต้น',
+      value: start,
+      kind: 'total',
+      detail: 'ยอดคงเหลือ ณ วันเริ่มช่วง',
+    })
+
+    if (Math.abs(cashIncome) > 0.005) {
+      steps.push({
+        label: 'รายรับเข้าเงินสด',
+        shortLabel: 'รายรับ',
+        value: cashIncome,
+        kind: 'change',
+      })
+    }
+    if (Math.abs(cashExpense) > 0.005) {
+      steps.push({
+        label: 'รายจ่ายจากเงินสด',
+        shortLabel: 'รายจ่าย',
+        value: -cashExpense,
+        kind: 'change',
+      })
+    }
+    if (Math.abs(debtNet) > 0.005) {
+      steps.push({
+        label: debtNet > 0 ? 'ชำระบัตรเครดิต/หนี้สิน' : 'รับเงินจากบัตร/หนี้',
+        shortLabel: debtNet > 0 ? 'หนี้' : 'รับหนี้',
+        value: -debtNet,
+        kind: 'change',
+      })
+    }
+    if (Math.abs(investNet) > 0.005) {
+      steps.push({
+        label: investNet > 0 ? 'ซื้อสินทรัพย์ลงทุน' : 'ขายสินทรัพย์ลงทุน',
+        shortLabel: investNet > 0 ? 'ลงทุน' : 'ขายลงทุน',
+        value: -investNet,
+        kind: 'change',
+      })
+    }
+    if (Math.abs(other) > 0.5) {
+      steps.push({
+        label: 'โอน/รายการอื่น ๆ',
+        shortLabel: 'อื่น ๆ',
+        value: other,
+        kind: 'change',
+        detail: 'รายการโอนที่เหลือในช่วงนี้',
+      })
+    }
+
+    steps.push({
+      label: 'เงินสดคงเหลือ',
+      shortLabel: 'คงเหลือ',
+      value: end,
+      kind: 'total',
+      detail: 'ยอดคงเหลือ ณ วันสิ้นช่วง',
+    })
+
+    return steps
+  }, [accounts, liabilities, periodTx, range, data])
 
   // Compare this period's net cash flow with the previous equivalent period.
   const previousRange = useMemo(() => {
@@ -786,12 +974,58 @@ export function Dashboard() {
     </div>
   )
 
+  const creditDueWidget = (
+    <CreditDueCard
+      rows={creditDue.rows}
+      total={creditDue.total}
+      preferences={preferences}
+      onOpen={() => navigate('/credit-cards')}
+    />
+  )
+
+  const liabilityDueWidget = (
+    <LiabilityDueCard
+      rows={liabilityDue.rows}
+      total={liabilityDue.total}
+      preferences={preferences}
+      onOpen={() => navigate('/liabilities')}
+    />
+  )
+
+  const safeToSpendWidget = (
+    <SafeToSpendCard
+      value={safeToSpend}
+      cash={cash}
+      cardDue={creditDue.total}
+      liabilityDue={liabilityDue.total}
+      preferences={preferences}
+      onOpen={openCashSummary}
+    />
+  )
+
+  const waterfallWidget = (
+    <div key="waterfall" className="ios-card p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="text-sm font-semibold text-ios-label-primary">กระแสเงินสด (Waterfall)</h2>
+        <span className="text-[10px] text-ios-label-tertiary">เริ่มต้น → คงเหลือ</span>
+      </div>
+      <WaterfallChart steps={waterfallSteps} preferences={preferences} height={280} />
+      <p className="mt-1 text-[10px] text-ios-label-tertiary">
+        เงินสดเข้า–ออกจริงในช่วงนี้ (รายการบนบัตรเครดิตนับตอนชำระบิล)
+      </p>
+    </div>
+  )
+
   const widgetMap: Record<string, React.ReactNode> = {
     hero,
     quick,
     stats,
+    creditDue: creditDueWidget,
+    liabilityDue: liabilityDueWidget,
+    safeToSpend: safeToSpendWidget,
     budget,
     charts,
+    waterfall: waterfallWidget,
     calendar: calendarWidget,
     cards: cardsWidget,
     recent: recentWidget,

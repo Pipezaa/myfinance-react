@@ -300,8 +300,25 @@ function seed(): AppState {
       calendar: true,
       cards: true,
       recent: true,
+      creditDue: true,
+      liabilityDue: true,
+      safeToSpend: true,
+      waterfall: true,
     },
-    widgetOrder: ['hero', 'quick', 'stats', 'budget', 'charts', 'calendar', 'cards', 'recent'],
+    widgetOrder: [
+      'hero',
+      'quick',
+      'stats',
+      'creditDue',
+      'liabilityDue',
+      'safeToSpend',
+      'budget',
+      'charts',
+      'waterfall',
+      'calendar',
+      'cards',
+      'recent',
+    ],
   }
 
   return {
@@ -336,7 +353,16 @@ function load(): AppState {
         transactions: parsed.transactions ?? base.transactions,
         investmentTransactions: parsed.investmentTransactions ?? base.investmentTransactions,
         assetValues: parsed.assetValues ?? base.assetValues,
-        preferences: { ...base.preferences, ...(parsed.preferences ?? {}) },
+        preferences: (() => {
+          const merged = { ...base.preferences, ...(parsed.preferences ?? {}) }
+          const order = Array.isArray(merged.widgetOrder) ? merged.widgetOrder : []
+          const missing = base.preferences.widgetOrder.filter((key) => !order.includes(key))
+          return {
+            ...merged,
+            widgets: { ...base.preferences.widgets, ...(merged.widgets ?? {}) },
+            widgetOrder: [...order, ...missing],
+          }
+        })(),
       }
     }
   } catch {
@@ -364,8 +390,25 @@ function emptyPreferences(): Preferences {
       calendar: true,
       cards: true,
       recent: true,
+      creditDue: true,
+      liabilityDue: true,
+      safeToSpend: true,
+      waterfall: true,
     },
-    widgetOrder: ['hero', 'quick', 'stats', 'budget', 'charts', 'calendar', 'cards', 'recent'],
+    widgetOrder: [
+      'hero',
+      'quick',
+      'stats',
+      'creditDue',
+      'liabilityDue',
+      'safeToSpend',
+      'budget',
+      'charts',
+      'waterfall',
+      'calendar',
+      'cards',
+      'recent',
+    ],
   }
 }
 
@@ -374,7 +417,16 @@ function loadStoredPrefs(): Preferences {
     const raw = localStorage.getItem(PREFS_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Preferences>
-      return { ...emptyPreferences(), ...parsed }
+      const defaults = emptyPreferences()
+      const order = Array.isArray(parsed.widgetOrder) ? parsed.widgetOrder : []
+      // New widgets are added over time: append any that a stored order predates.
+      const missing = defaults.widgetOrder.filter((key) => !order.includes(key))
+      return {
+        ...defaults,
+        ...parsed,
+        widgets: { ...defaults.widgets, ...(parsed.widgets ?? {}) },
+        widgetOrder: [...order, ...missing],
+      }
     }
   } catch {
     /* ignore */

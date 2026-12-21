@@ -65,7 +65,7 @@ export function WaterfallChart({ steps, preferences, height = 320 }: WaterfallCh
   const rawMin = Math.min(0, ...values)
   const rawMax = Math.max(0, ...values)
   const span = rawMax - rawMin || Math.max(1, Math.abs(rawMax))
-  const min = rawMin - span * 0.08
+  const min = rawMin < 0 ? rawMin - span * 0.08 : 0
   const max = rawMax + span * 0.08
   const total = max - min
   const scale = (value: number) => ((value - min) / total) * 100
@@ -111,6 +111,11 @@ export function WaterfallChart({ steps, preferences, height = 320 }: WaterfallCh
               bar.kind === 'change'
                 ? `${bar.value >= 0 ? '+' : '-'}${formatMoney(Math.abs(bar.value), preferences)}`
                 : formatMoney(bar.value, preferences)
+            // Full amounts overlap on a phone; show compact values there.
+            const compactChange =
+              bar.kind === 'change'
+                ? `${bar.value >= 0 ? '+' : '-'}${formatCompact(Math.abs(bar.value), preferences)}`
+                : formatCompact(bar.value, preferences)
             return (
               <div key={`${bar.label}-${index}`} className="relative min-w-0 flex-1">
                 <div
@@ -129,7 +134,8 @@ export function WaterfallChart({ steps, preferences, height = 320 }: WaterfallCh
                   )}
                   style={{ bottom: `${Math.min(94, top + 1)}%`, color }}
                 >
-                  {signedChange}
+                  <span className="hidden sm:inline">{signedChange}</span>
+                  <span className="sm:hidden">{compactChange}</span>
                 </span>
               </div>
             )
