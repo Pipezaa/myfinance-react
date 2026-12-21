@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import {
@@ -58,6 +58,8 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
   const [dividend, setDividend] = useState('')
   const [note, setNote] = useState('')
   const [images, setImages] = useState<string[]>([])
+  /** Which open session seeded the form (background syncs must not reset it). */
+  const initKeyRef = useRef('')
 
   // Buy/Sell can be settled with a credit card (matches the original app): the
   // purchase is not a cash movement until the card bill is paid (see cashFlowStatement).
@@ -73,7 +75,15 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
   }, [accounts, type])
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      initKeyRef.current = ''
+      return
+    }
+    // Seed once per open: accounts/assets refresh in the background and re-seeding
+    // would discard the units/price the user is typing.
+    const initKey = `open:${defaultAssetId ?? ''}`
+    if (initKeyRef.current === initKey) return
+    initKeyRef.current = initKey
     setType('Buy')
     setAssetId(defaultAssetId ?? assets[0]?.id ?? '')
     const defaultAccount = accounts.find(
@@ -101,6 +111,13 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
         : (activeAccounts[0]?.id ?? '')
     )
   }, [open, activeAccounts])
+
+  // Assets can arrive after the dialog opened; pick a default without clobbering input.
+  useEffect(() => {
+    if (!open || assetId) return
+    const first = defaultAssetId ?? assets[0]?.id
+    if (first) setAssetId(first)
+  }, [open, assetId, defaultAssetId, assets])
 
   const gross = Number(units) * Number(price)
   const amount =

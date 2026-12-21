@@ -36,17 +36,54 @@ export function getGoogleMapsNamespace(): GoogleMapsNamespace | null {
   return win.google?.maps ?? null
 }
 
+/**
+ * The key comes from the Apps Script backend (MAPS_API_KEY). Cache it locally so the
+ * map can start loading on the next visit without waiting for the server round-trip.
+ */
+const MAPS_KEY_STORAGE = 'myfin:maps-api-key'
+const MAPS_KEY_TTL_MS = 7 * 24 * 60 * 60 * 1000
+
+interface StoredMapsKey {
+  key: string
+  at: number
+}
+
+function readStoredMapsKey(): StoredMapsKey | null {
+  if (typeof localStorage === 'undefined') return null
+  try {
+    const raw = localStorage.getItem(MAPS_KEY_STORAGE)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<StoredMapsKey>
+    if (typeof parsed.key !== 'string' || !parsed.key) return null
+    return { key: parsed.key, at: Number(parsed.at) || 0 }
+  } catch {
+    return null
+  }
+}
+
 let mapsScriptPromise: Promise<GoogleMapsNamespace> | null = null
 let mapsScriptKey = ''
-let cachedMapsKey = ''
+let cachedMapsKey = readStoredMapsKey()?.key ?? ''
+
+export function getStoredGoogleMapsKey(): string {
+  return cachedMapsKey
+}
 
 export function rememberGoogleMapsKey(key: string) {
-  if (key) cachedMapsKey = key
+  if (!key) return
+  cachedMapsKey = key
+  try {
+    localStorage.setItem(MAPS_KEY_STORAGE, JSON.stringify({ key, at: Date.now() }))
+  } catch {
+    /* ignore storage errors */
+  }
 }
 
 /** Ask the existing Apps Script backend for its MAPS_API_KEY (no new key needed on the client). */
 export async function fetchGoogleMapsKey(): Promise<string> {
-  if (cachedMapsKey) return cachedMapsKey
+  const stored = readStoredMapsKey()
+  const isFresh = Boolean(stored && Date.now() - stored.at < MAPS_KEY_TTL_MS)
+  if (cachedMapsKey && isFresh) return cachedMapsKey
   try {
     const res = await callServer('getGoogleMapsApiKey', [])
     let key = ''
@@ -55,11 +92,31 @@ export async function fetchGoogleMapsKey(): Promise<string> {
       if (typeof res.data === 'string') key = res.data
       else if (typeof res.apiKey === 'string') key = res.apiKey
     }
-    if (key) cachedMapsKey = key
-    return key
+    if (key) {
+      rememberGoogleMapsKey(key)
+      return key
+    }
   } catch {
-    return ''
+    /* fall back to the cached key below */
   }
+  return cachedMapsKey
+}
+
+/** Warm the cached key and the Maps JS library once after login so the first map view is instant. */
+export function prefetchGoogleMapsKey() {
+  void fetchGoogleMapsKey().then((key) => {
+    if (!key) return
+    const warm = () => {
+      void loadGoogleMapsApi(key).catch(() => {
+        /* the map page will surface the error if it still fails */
+      })
+    }
+    if (typeof requestIdleCallback === 'function') {
+      requestIdleCallback(warm, { timeout: 5000 })
+    } else {
+      setTimeout(warm, 1200)
+    }
+  })
 }
 
 export async function loadGoogleMapsApi(providedKey?: string): Promise<GoogleMapsNamespace> {

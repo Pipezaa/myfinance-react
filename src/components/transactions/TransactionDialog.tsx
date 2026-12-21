@@ -132,6 +132,8 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   const [splitEnabled, setSplitEnabled] = useState(false)
   const [splits, setSplits] = useState<TransactionSplit[]>([])
   const fileRef = useRef<HTMLInputElement>(null)
+  /** Which open/edit session the current form values belong to. */
+  const initKeyRef = useRef('')
 
   const activeAccounts = useMemo(
     () => accounts.filter((account) => account.status === 'Active'),
@@ -171,10 +173,18 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
 
   useEffect(() => {
     if (!open) {
+      initKeyRef.current = ''
       setLocating(false)
       setLocationError('')
       return
     }
+    // Only seed the fields once per open session. Background syncs replace the
+    // accounts/transactions arrays, and re-seeding here would wipe what the user typed.
+    const initKey = initial
+      ? `edit:${initial.id}:${copyMode ? 'copy' : 'edit'}`
+      : `new:${defaultType}:${initialDate ?? ''}`
+    if (initKeyRef.current === initKey) return
+    initKeyRef.current = initKey
     if (initial) {
       setType(initial.type)
       setAmount(String(initial.amount))
@@ -225,6 +235,20 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setDetailsOpen(true)
     }
   }, [open, initial, defaultType, activeAccounts, copyMode, initialDate])
+
+  // Accounts can arrive after the dialog opened (first run without cache); fill the
+  // required pickers then, without touching anything the user already typed.
+  useEffect(() => {
+    if (!open) return
+    if (!accountId) {
+      const first = activeAccounts[0]?.id
+      if (first) setAccountId(first)
+    }
+    if (type === 'transfer' && !toAccountId) {
+      const other = activeAccounts.find((account) => account.id !== accountId)?.id
+      if (other) setToAccountId(other)
+    }
+  }, [open, accountId, toAccountId, type, activeAccounts])
 
   const captureLocation = (notifySuccess = true) => {
     if (!('geolocation' in navigator)) {

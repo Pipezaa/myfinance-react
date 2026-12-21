@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { DataProvider, useData } from '@/lib/store'
+import { prefetchGoogleMapsKey } from '@/lib/googleMaps'
 import { AuthProvider, useAuth } from '@/providers/AuthProvider'
 import { useTheme } from '@/providers/ThemeProvider'
 import { TransactionDialogProvider } from '@/components/transactions/TransactionDialogProvider'
@@ -119,6 +120,13 @@ function AppShell() {
 
 function Gate() {
   const { status } = useAuth()
+
+  // Warm the Google Maps key right after login so the map starts without waiting
+  // for the first backend round-trip (it is cached in localStorage).
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    prefetchGoogleMapsKey()
+  }, [status])
 
   if (status === 'checking') {
     return (

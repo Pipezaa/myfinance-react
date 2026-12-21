@@ -5,6 +5,7 @@ import { useData } from '@/lib/store'
 import { callServer } from '@/lib/api'
 import {
   getGoogleMapsNamespace,
+  getStoredGoogleMapsKey,
   loadGoogleMapsApi,
   rememberGoogleMapsKey,
   type GoogleMapInstance,
@@ -198,7 +199,8 @@ export function MapReport() {
   const [tab, setTab] = useState('map')
 
   const [liveLocations, setLiveLocations] = useState<MapLocation[]>([])
-  const [apiKey, setApiKey] = useState('')
+  // Start from the key cached at login so the map can load before the server replies.
+  const [apiKey, setApiKey] = useState(() => getStoredGoogleMapsKey())
   const [loading, setLoading] = useState(false)
   const [loadError, setLoadError] = useState('')
   const [mapsNs, setMapsNs] = useState<GoogleMapsNamespace | null>(null)
@@ -276,9 +278,12 @@ export function MapReport() {
       setMapError('')
       return
     }
-    if (loading || loadError) return
+    if (loadError) return
     if (!apiKey) {
-      setMapError('ไม่พบ Google Maps API key จากเซิร์ฟเวอร์ (ตรวจสอบค่า MAPS_API_KEY ใน Code.gs)')
+      // Keep quiet while the first load is still running: a cached key may still arrive.
+      if (!loading) {
+        setMapError('ไม่พบ Google Maps API key จากเซิร์ฟเวอร์ (ตรวจสอบค่า MAPS_API_KEY ใน Code.gs)')
+      }
       return
     }
     let cancelled = false

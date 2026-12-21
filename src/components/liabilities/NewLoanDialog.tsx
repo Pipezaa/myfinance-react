@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import {
   Dialog,
@@ -54,6 +54,7 @@ export function NewLoanDialog({ open, onOpenChange }: NewLoanDialogProps) {
   const [startDate, setStartDate] = useState(nowLocalValue())
   const [depositAccountId, setDepositAccountId] = useState('')
   const [images, setImages] = useState<string[]>([])
+  const initKeyRef = useRef('')
 
   const depositAccounts = useMemo(
     () =>
@@ -67,7 +68,12 @@ export function NewLoanDialog({ open, onOpenChange }: NewLoanDialogProps) {
   )
 
   useEffect(() => {
-    if (!open) return
+    if (!open) {
+      initKeyRef.current = ''
+      return
+    }
+    if (initKeyRef.current === 'open') return
+    initKeyRef.current = 'open'
     setName('')
     setType('personal')
     setPrincipal('')
