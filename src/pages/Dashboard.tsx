@@ -24,7 +24,6 @@ import {
   dailyTotals,
   filterTransactions,
   latestRecordedTransactions,
-  monthlyTotals,
   periodRange,
   rangeFromKey,
   sumTransactions,
@@ -375,14 +374,21 @@ export function Dashboard() {
   )
 
   const trend = useMemo<TrendPoint[]>(() => {
-    if (period === 'custom') {
-      return trendTotals(transactions, autoTrendBucket(range), range)
-    }
+    // The chart follows the selected period; day/week keep a 7-day context for readability.
     if (period === 'day' || period === 'week') {
       return dailyTotals(transactions, 7)
     }
-    return monthlyTotals(transactions, period === 'year' ? 12 : 6)
+    return trendTotals(transactions, autoTrendBucket(range), range)
   }, [transactions, period, range])
+
+  const trendSubtitle =
+    period === 'day' || period === 'week'
+      ? '7 วันล่าสุด'
+      : period === 'month'
+        ? 'รายวันในเดือนนี้'
+        : period === 'year'
+          ? 'รายเดือนในปีนี้'
+          : 'ตามช่วงที่เลือก'
 
   const recent = useMemo(
     // Order by when the row was saved on the server, not by the transaction date.
@@ -800,7 +806,10 @@ export function Dashboard() {
       </div>
 
       <div className="ios-card p-4">
-        <h2 className="mb-2 text-sm font-semibold text-ios-label-primary">กระแสเงินสด</h2>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold text-ios-label-primary">กระแสเงินสด</h2>
+          <span className="text-[10px] text-ios-label-tertiary">{trendSubtitle}</span>
+        </div>
         <TrendChart
           data={trend}
           preferences={preferences}

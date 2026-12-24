@@ -471,7 +471,6 @@ export function Header({ onMenuClick }: HeaderProps) {
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => navigate('/settings')}>ตั้งค่าบัญชี</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate('/yearly-comparison')}>Year in Review</DropdownMenuItem>
             <DropdownMenuItem onClick={cycleTheme}>
               เปลี่ยนธีม ({theme === 'light' ? 'สว่าง' : theme === 'dark' ? 'มืด' : 'ตามระบบ'})
             </DropdownMenuItem>

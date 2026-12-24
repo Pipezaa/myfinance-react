@@ -13,6 +13,7 @@ import { useTxDialog } from '@/components/transactions/TransactionDialogProvider
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import {
   categoryBreakdown,
+  customDateRange,
   filterTransactions,
   rangeDayCount,
   resolveTrendRange,
@@ -300,13 +301,18 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
   }, [rows, categories, payees, activeChartType, chartDimension])
 
   const trend = useMemo<TrendPoint[]>(() => {
+    // A bar click sets `dateFilter`; the chart must zoom into that span too,
+    // otherwise only the pie/table below react to the selection.
+    const range = dateFilter
+      ? customDateRange(dateFilter.startKey, dateFilter.endKey)
+      : filter?.range
     let bucket: TrendBucket = trendPeriod
     // Avoid rendering thousands of daily bars for multi-year ranges.
-    if (bucket === 'day' && rangeDayCount(resolveTrendRange(rowsAsTransactions(subFilteredRows), filter?.range)) > 400) {
+    if (bucket === 'day' && rangeDayCount(resolveTrendRange(rowsAsTransactions(rows), range)) > 400) {
       bucket = 'week'
     }
-    return trendTotals(rowsAsTransactions(subFilteredRows), bucket, filter?.range)
-  }, [subFilteredRows, trendPeriod, filter])
+    return trendTotals(rowsAsTransactions(rows), bucket, range)
+  }, [rows, trendPeriod, filter, dateFilter])
 
   const filterChips: string[] = []
   if (filter?.categoryId) {

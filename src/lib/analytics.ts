@@ -1,4 +1,4 @@
-import { addDays, addMonths, addYears, currentMonthKey, parseISODate, recordedTime, toISODate } from './format'
+import { addDays, addYears, currentMonthKey, parseISODate, recordedTime, toISODate } from './format'
 import type {
   Account,
   AppState,
@@ -184,7 +184,9 @@ export function categoryBreakdown(
 
 export function monthlyTotals(transactions: Transaction[], months: number, now = new Date()) {
   return Array.from({ length: months }, (_, index) => {
-    const month = addMonths(now, index - (months - 1))
+    // Anchor on the 1st of each month: adding months to a 29–31st date can
+    // overflow into the next month (e.g. Jan 31 + 1 month = Mar 3).
+    const month = new Date(now.getFullYear(), now.getMonth() + index - (months - 1), 1)
     const key = toISODate(month).slice(0, 7)
     const monthTx = transactions.filter((tx) => tx.date.slice(0, 7) === key)
     return {

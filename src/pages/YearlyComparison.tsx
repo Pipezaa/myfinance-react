@@ -28,7 +28,12 @@ export function YearlyComparison() {
   const { openDrilldown } = useDrilldown()
 
   const years = useMemo(() => yearOptions(transactions), [transactions])
-  const [year, setYear] = useState(years[0] ?? new Date().getFullYear())
+  // A future-dated transaction can put a year with no activity first; a review
+  // normally opens on the current year.
+  const [year, setYear] = useState(() => {
+    const current = new Date().getFullYear()
+    return years.includes(current) ? current : years[0] ?? current
+  })
 
   const range = useMemo(
     () => ({ start: new Date(year, 0, 1), end: new Date(year, 11, 31, 23, 59, 59, 999) }),
@@ -65,6 +70,43 @@ export function YearlyComparison() {
 
   const incomeRows = useMemo(() => categoryBreakdown(yearTx, categories, 'income'), [yearTx, categories])
   const expenseRows = useMemo(() => categoryBreakdown(yearTx, categories, 'expense'), [yearTx, categories])
+
+  // Highlights for the selected year (null when there is no activity).
+  const monthsWithData = monthly.filter((month) => month.income > 0 || month.expense > 0)
+  const topExpenseMonth = monthsWithData.reduce<(typeof monthsWithData)[number] | null>(
+    (best, month) => (!best || month.expense > best.expense ? month : best),
+    null
+  )
+  const topSavingMonth = monthsWithData.reduce<(typeof monthsWithData)[number] | null>(
+    (best, month) =>
+      !best || month.income - month.expense > best.income - best.expense ? month : best,
+    null
+  )
+  const averageExpense = monthsWithData.length > 0 ? expense / monthsWithData.length : 0
+  const highlights = [
+    {
+      label: 'เดือนที่ใช้จ่ายสูงสุด',
+      value: topExpenseMonth ? formatMoney(topExpenseMonth.expense, preferences) : '—',
+      hint: topExpenseMonth?.label ?? 'ยังไม่มีข้อมูล',
+    },
+    {
+      label: 'เดือนที่ออมได้มากสุด',
+      value: topSavingMonth
+        ? formatMoney(topSavingMonth.income - topSavingMonth.expense, preferences, { sign: true })
+        : '—',
+      hint: topSavingMonth?.label ?? 'ยังไม่มีข้อมูล',
+    },
+    {
+      label: 'หมวดรายจ่ายสูงสุด',
+      value: expenseRows[0] ? formatMoney(expenseRows[0].amount, preferences) : '—',
+      hint: expenseRows[0]?.name ?? 'ยังไม่มีข้อมูล',
+    },
+    {
+      label: 'รายจ่ายเฉลี่ย/เดือน',
+      value: formatMoney(averageExpense, preferences),
+      hint: `${yearTx.length} รายการในปีนี้`,
+    },
+  ]
 
   const incomeDonut: DonutSlice[] = incomeRows.map((row) => ({
     id: row.categoryId,
@@ -267,6 +309,16 @@ export function YearlyComparison() {
         </TabsList>
 
         <TabsContent value="overview" className="mt-4 space-y-4">
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {highlights.map((item) => (
+              <div key={item.label} className="ios-card p-3">
+                <p className="text-[11px] font-medium text-ios-label-tertiary">{item.label}</p>
+                <p className="mt-0.5 truncate text-base font-bold text-ios-label-primary">{item.value}</p>
+                <p className="mt-0.5 truncate text-[11px] text-ios-label-tertiary">{item.hint}</p>
+              </div>
+            ))}
+          </div>
+
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card>
               <CardHeader className="pb-2">

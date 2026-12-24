@@ -6,6 +6,7 @@ import {
   creditCardSummary,
   filterTransactions,
   latestRecordedTransactions,
+  monthlyTotals,
 } from './analytics'
 import type { Account, AppState, Budget, Category, InvestmentTx, Transaction } from './types'
 
@@ -78,6 +79,27 @@ describe('categoryBreakdown', () => {
     const rows = categoryBreakdown(state.transactions, state.categories, 'expense')
     expect(rows.find((row) => row.categoryId === food.id)?.amount).toBe(110)
     expect(rows.find((row) => row.categoryId === travel.id)?.amount).toBe(40)
+  })
+})
+
+describe('monthlyTotals', () => {
+  it('keeps unique consecutive months when anchored on the 31st', () => {
+    const rows = monthlyTotals([], 12, new Date(2026, 11, 31))
+    expect(rows.map((row) => row.key)).toEqual([
+      '2026-01',
+      '2026-02',
+      '2026-03',
+      '2026-04',
+      '2026-05',
+      '2026-06',
+      '2026-07',
+      '2026-08',
+      '2026-09',
+      '2026-10',
+      '2026-11',
+      '2026-12',
+    ])
+    expect(new Set(rows.map((row) => row.key)).size).toBe(12)
   })
 })
 
