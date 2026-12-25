@@ -1,6 +1,8 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from '@/lib/nav'
+import { useData } from '@/lib/store'
+import { APP_VERSION } from '@/lib/version'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
 import { ChevronLeft, ChevronRight, Plus, Wallet, X } from 'lucide-react'
 
@@ -13,6 +15,7 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose }: SidebarProps) {
   const { openAdd } = useTxDialog()
+  const { preferences } = useData()
   const navigate = useNavigate()
 
   return (
@@ -127,12 +130,18 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
               collapsed && 'lg:justify-center lg:px-0'
             )}
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ios-blue/10 text-xs font-bold text-ios-blue">
-              MW
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ios-blue/10 text-xs font-bold text-ios-blue">
+              {preferences.avatar ? (
+                <img src={preferences.avatar} alt="" className="h-full w-full object-cover" />
+              ) : (
+                'MW'
+              )}
             </span>
             <span className={cn('min-w-0', collapsed && 'lg:hidden')}>
-              <span className="block truncate text-xs font-semibold text-ios-label-primary">MyWealth</span>
-              <span className="block truncate text-[11px] text-ios-label-tertiary">เวอร์ชัน 2.0.0</span>
+              <span className="block truncate text-xs font-semibold text-ios-label-primary">
+                {preferences.displayName.split(' ')[0] || 'MyWealth'}
+              </span>
+              <span className="block truncate text-[11px] text-ios-label-tertiary">เวอร์ชัน {APP_VERSION}</span>
             </span>
           </button>
         </div>

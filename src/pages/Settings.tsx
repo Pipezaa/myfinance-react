@@ -6,6 +6,7 @@ import { accountBalance } from '@/lib/analytics'
 import { backend } from '@/lib/backend'
 import { useTheme } from '@/providers/ThemeProvider'
 import { VISUAL_THEMES, visualThemeBackground } from '@/lib/themes'
+import { APP_VERSION } from '@/lib/version'
 import { formatMoney, todayISO } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -72,6 +73,38 @@ async function fileToBackgroundDataUrl(file: File): Promise<string> {
   })
 }
 
+/** Center-crop to a 256px square so the avatar stays small in localStorage. */
+async function fileToAvatarDataUrl(file: File): Promise<string> {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = reject
+    reader.readAsDataURL(file)
+  })
+
+  return new Promise<string>((resolve) => {
+    const image = new Image()
+    image.onload = () => {
+      const size = 256
+      const scale = Math.max(size / image.width, size / image.height)
+      const width = image.width * scale
+      const height = image.height * scale
+      const canvas = document.createElement('canvas')
+      canvas.width = size
+      canvas.height = size
+      const ctx = canvas.getContext('2d')
+      if (!ctx) {
+        resolve(dataUrl)
+        return
+      }
+      ctx.drawImage(image, (size - width) / 2, (size - height) / 2, width, height)
+      resolve(canvas.toDataURL('image/jpeg', 0.86))
+    }
+    image.onerror = () => resolve(dataUrl)
+    image.src = dataUrl
+  })
+}
+
 export function Settings() {
   const data = useData()
   const { preferences, transactions, accounts, updatePreferences, toggleNotification, resetData, isLive } = data
@@ -84,6 +117,8 @@ export function Settings() {
   const [confirmReset, setConfirmReset] = useState(false)
   const [backgroundBusy, setBackgroundBusy] = useState(false)
   const backgroundFileRef = useRef<HTMLInputElement>(null)
+  const [avatarBusy, setAvatarBusy] = useState(false)
+  const avatarFileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     setDisplayName(preferences.displayName)
@@ -141,6 +176,25 @@ export function Settings() {
     }
   }
 
+  const handleAvatarFile = async (file?: File) => {
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      toast.error('กรุณาเลือกไฟล์รูปภาพ')
+      return
+    }
+    setAvatarBusy(true)
+    try {
+      const dataUrl = await fileToAvatarDataUrl(file)
+      // Preferences are persisted to localStorage by the data store.
+      updatePreferences({ avatar: dataUrl })
+      toast.success('อัปเดตรูปโปรไฟล์แล้ว')
+    } catch {
+      toast.error('อัปโหลดรูปโปรไฟล์ไม่สำเร็จ')
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
+
   const handleClearBackground = async () => {
     if (!customBackground) return
     setBackgroundBusy(true)
@@ -181,9 +235,48 @@ export function Settings() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center gap-4">
-                <span className="flex h-16 w-16 items-center justify-center rounded-full bg-ios-blue/10 text-xl font-bold text-ios-blue">
-                  {displayName.slice(0, 2).toUpperCase() || 'MW'}
-                </span>
+                <div className="flex shrink-0 flex-col items-center gap-1.5">
+                  <span className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-ios-blue/10 text-xl font-bold text-ios-blue">
+                    {preferences.avatar ? (
+                      <img src={preferences.avatar} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      displayName.slice(0, 2).toUpperCase() || 'MW'
+                    )}
+                  </span>
+                  <input
+                    ref={avatarFileRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(event) => {
+                      void handleAvatarFile(event.target.files?.[0])
+                      event.target.value = ''
+                    }}
+                  />
+                  <div className="flex items-center gap-1">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-7 px-2 text-[11px]"
+                      disabled={avatarBusy}
+                      onClick={() => avatarFileRef.current?.click()}
+                    >
+                      {avatarBusy ? 'กำลังบันทึก…' : preferences.avatar ? 'เปลี่ยนรูป' : 'อัปโหลดรูป'}
+                    </Button>
+                    {preferences.avatar && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 px-2 text-[11px] text-ios-red"
+                        onClick={() => updatePreferences({ avatar: undefined })}
+                      >
+                        ลบ
+                      </Button>
+                    )}
+                  </div>
+                </div>
                 <div className="min-w-0">
                   <p className="truncate text-base font-semibold text-ios-label-primary">{preferences.displayName}</p>
                   <p className="truncate text-sm text-ios-label-tertiary">{preferences.email}</p>
@@ -520,7 +613,7 @@ export function Settings() {
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               {[
-                ['เวอร์ชัน', '2.0.0'],
+                ['เวอร์ชัน', APP_VERSION],
                 ['สร้างด้วย', 'React + TypeScript + Vite'],
                 ['UI', 'Tailwind + Radix UI'],
                 ['กราฟ', 'Recharts'],

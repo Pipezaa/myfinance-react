@@ -455,8 +455,12 @@ export function Header({ onMenuClick }: HeaderProps) {
               className="flex items-center gap-2 rounded-full border border-ios-gray-5 py-1 pl-1 pr-2 transition-colors hover:bg-ios-gray-6 sm:pr-3 dark:border-gray-800 dark:hover:bg-gray-800"
               aria-label="เมนูผู้ใช้"
             >
-              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ios-blue/10">
-                <User className="h-4 w-4 text-ios-blue" />
+              <span className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-ios-blue/10">
+                {preferences.avatar ? (
+                  <img src={preferences.avatar} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  <User className="h-4 w-4 text-ios-blue" />
+                )}
               </span>
               <span className="hidden max-w-24 truncate text-sm font-medium text-ios-label-primary sm:block">
                 {preferences.displayName.split(' ')[0]}

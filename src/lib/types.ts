@@ -166,6 +166,8 @@ export interface AssetValue {
 
 export interface Preferences {
   displayName: string
+  /** Optional profile photo (data URL), stored locally with the other preferences. */
+  avatar?: string
   email: string
   phone: string
   currency: 'THB' | 'USD' | 'EUR'
