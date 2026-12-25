@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
@@ -20,6 +21,7 @@ import type { Transaction } from '@/lib/types'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { roundMoney, splitLiabilityPayment } from '@/lib/liabilityMath'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   Dialog,
@@ -36,7 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Car, CalendarRange, Coins, GraduationCap, Home, Landmark, Percent, Plus, Trash2, Wallet, Banknote } from 'lucide-react'
+import { Banknote, Calculator, Car, CalendarRange, Coins, GraduationCap, Home, Landmark, Percent, Plus, Trash2, Wallet } from 'lucide-react'
 
 const ICONS = {
   'credit-card': Wallet,
@@ -58,6 +60,7 @@ export function Liabilities() {
   const data = useData()
   const { liabilities, accounts, payees, preferences, payLiability, deleteLiability } = data
   const { celebrate } = useCelebration()
+  const navigate = useNavigate()
 
   const [form, setForm] = useState<{ open: boolean; initial: Record<string, unknown> | null }>({
     open: false,
@@ -66,6 +69,7 @@ export function Liabilities() {
   const [paying, setPaying] = useState<Liability | null>(null)
   const [loanOpen, setLoanOpen] = useState(false)
   const [payFrom, setPayFrom] = useState('')
+  const [payTotalInput, setPayTotalInput] = useState('')
   const [payPrincipal, setPayPrincipal] = useState('')
   const [payInterest, setPayInterest] = useState('')
   const [payDate, setPayDate] = useState('')
@@ -141,16 +145,17 @@ export function Liabilities() {
   )
 
   const openPay = (item: Liability) => {
-    const monthlyInterest = Math.round((item.remaining * item.rate) / 100 / 12)
-    setPaying(item)
-    setPayPrincipal(String(Math.min(item.monthly || item.remaining, item.remaining)))
-    setPayInterest(String(monthlyInterest))
     const now = new Date()
-    setPayDate(
-      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(
-        now.getHours()
-      ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
-    )
+    const dateValue = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(
+      now.getHours()
+    ).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+    const total = roundMoney(Math.min(item.monthly || item.remaining, item.remaining))
+    const split = splitLiabilityPayment(item, now, total)
+    setPaying(item)
+    setPayTotalInput(String(total))
+    setPayPrincipal(String(split.principal))
+    setPayInterest(String(split.appliedInterest))
+    setPayDate(dateValue)
     setPayPayee('')
     setPayFrom(sourceAccounts[0]?.id ?? '')
     setPaymentImages([])
@@ -158,7 +163,31 @@ export function Liabilities() {
 
   const principalValue = Number(payPrincipal) || 0
   const interestValue = Number(payInterest) || 0
-  const payTotal = principalValue + interestValue
+  const payTotal = roundMoney(principalValue + interestValue)
+  const payPreview = useMemo(() => {
+    if (!paying) return null
+    const date = payDate ? new Date(payDate) : new Date()
+    return splitLiabilityPayment(paying, date, payTotal)
+  }, [paying, payDate, payTotal])
+
+  /** Editing the total re-splits interest/principal at the current rate and date. */
+  const handlePayTotalChange = (value: string) => {
+    setPayTotalInput(value)
+    if (!paying) return
+    const total = Math.max(0, Number(value) || 0)
+    const split = splitLiabilityPayment(paying, payDate ? new Date(payDate) : new Date(), total)
+    setPayPrincipal(String(split.principal))
+    setPayInterest(String(split.appliedInterest))
+  }
+
+  const handlePayDateChange = (value: string) => {
+    setPayDate(value)
+    if (!paying) return
+    const total = Math.max(0, Number(payTotalInput) || payTotal)
+    const split = splitLiabilityPayment(paying, value ? new Date(value) : new Date(), total)
+    setPayPrincipal(String(split.principal))
+    setPayInterest(String(split.appliedInterest))
+  }
 
   const submitPayment = () => {
     if (!paying) return
@@ -208,6 +237,10 @@ export function Liabilities() {
           >
             <Plus className="h-4 w-4" />
             เพิ่มหนี้สินเอง
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={() => navigate('/liabilities/payoff')}>
+            <Calculator className="h-4 w-4" />
+            จำลองการโปะ
           </Button>
           <Button className="gap-2" onClick={() => setLoanOpen(true)}>
             <Banknote className="h-4 w-4" />
@@ -460,12 +493,24 @@ export function Liabilities() {
                 รายละเอียดการชำระ
               </p>
               <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
+                <FormRow icon={<Wallet className="h-3.5 w-3.5" />} label="ยอดชำระรวม">
+                  <NumberInput
+                    id="repay-total"
+                    decimals={2}
+                    value={payTotalInput}
+                    onValueChange={handlePayTotalChange}
+                    className="h-9 border-0 bg-transparent px-0 text-right text-sm font-bold tabular-nums text-ios-blue shadow-none focus-visible:ring-0"
+                  />
+                </FormRow>
                 <FormRow icon={<Coins className="h-3.5 w-3.5" />} label="เงินต้น">
                   <NumberInput
                     id="repay-principal"
                     decimals={2}
                     value={payPrincipal}
-                    onValueChange={setPayPrincipal}
+                    onValueChange={(value) => {
+                      setPayPrincipal(value)
+                      setPayTotalInput(String(roundMoney((Number(value) || 0) + interestValue)))
+                    }}
                     className="h-9 border-0 bg-transparent px-0 text-right text-sm font-semibold tabular-nums shadow-none focus-visible:ring-0"
                   />
                 </FormRow>
@@ -474,7 +519,10 @@ export function Liabilities() {
                     id="repay-interest"
                     decimals={2}
                     value={payInterest}
-                    onValueChange={setPayInterest}
+                    onValueChange={(value) => {
+                      setPayInterest(value)
+                      setPayTotalInput(String(roundMoney((Number(value) || 0) + principalValue)))
+                    }}
                     className="h-9 border-0 bg-transparent px-0 text-right text-sm font-semibold tabular-nums text-ios-red shadow-none focus-visible:ring-0"
                   />
                 </FormRow>
@@ -483,7 +531,7 @@ export function Liabilities() {
                     id="repay-date"
                     type="datetime-local"
                     value={payDate}
-                    onChange={(event) => setPayDate(event.target.value)}
+                    onChange={(event) => handlePayDateChange(event.target.value)}
                     className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
                   />
                 </FormRow>
@@ -553,6 +601,19 @@ export function Liabilities() {
                   />
                 </FormRow>
               </div>
+
+              {paying && payPreview && (
+                <p className="px-1 text-[11px] leading-snug text-ios-label-tertiary">
+                  ดอกเบี้ยคำนวณแบบรายวัน {paying.rate}%/ปี × {payPreview.days} วัน
+                  {payPreview.underpaidInterest && (
+                    <span className="text-ios-orange">
+                      {' '}
+                      • ดอกเบี้ยตามสัญญา {formatMoney(payPreview.interest, preferences)} สูงกว่ายอดชำระ
+                      เงินต้นจะไม่ลดลง
+                    </span>
+                  )}
+                </p>
+              )}
 
               <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
                 <div className="px-3 py-2.5">

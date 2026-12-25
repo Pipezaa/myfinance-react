@@ -4,7 +4,7 @@ import { NAV_ITEMS } from '@/lib/nav'
 import { useData } from '@/lib/store'
 import { APP_VERSION } from '@/lib/version'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
-import { ChevronLeft, ChevronRight, Plus, Wallet, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus, Search, Wallet, X } from 'lucide-react'
 
 interface SidebarProps {
   collapsed: boolean
@@ -87,6 +87,25 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
           >
             <Plus className="h-5 w-5 shrink-0" />
             <span className={cn(collapsed && 'lg:hidden')}>เพิ่มรายการ</span>
+          </button>
+        </div>
+
+        {/* Global search (mobile-friendly entry point) */}
+        <div className="px-2 pb-1">
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new Event('myfin:open-command'))
+              onMobileClose()
+            }}
+            className={cn(
+              'flex w-full items-center gap-3 rounded-ios px-3 py-2.5 text-sm text-ios-label-secondary transition-colors hover:bg-ios-gray-6 hover:text-ios-label-primary dark:hover:bg-gray-800',
+              collapsed && 'lg:justify-center lg:px-0'
+            )}
+            title="ค้นหาทั้งแอป (Ctrl/⌘ K)"
+          >
+            <Search className="h-5 w-5 shrink-0" />
+            <span className={cn('truncate', collapsed && 'lg:hidden')}>ค้นหาทั้งแอป</span>
           </button>
         </div>
 

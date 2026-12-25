@@ -33,6 +33,12 @@ const YearlyComparison = lazy(() =>
   import('@/pages/YearlyComparison').then((module) => ({ default: module.YearlyComparison }))
 )
 const MapReport = lazy(() => import('@/pages/MapReport').then((module) => ({ default: module.MapReport })))
+const LiabilityPayoff = lazy(() =>
+  import('@/pages/LiabilityPayoff').then((module) => ({ default: module.LiabilityPayoff }))
+)
+const CashFlowForecast = lazy(() =>
+  import('@/pages/CashFlowForecast').then((module) => ({ default: module.CashFlowForecast }))
+)
 
 function RouteFallback() {
   return (
@@ -100,6 +106,8 @@ function AppShell() {
                   <Route path="/investments" element={<Investments />} />
                   <Route path="/reports" element={<Reports />} />
                   <Route path="/liabilities" element={<Liabilities />} />
+                  <Route path="/liabilities/payoff" element={<LiabilityPayoff />} />
+                  <Route path="/forecast" element={<CashFlowForecast />} />
                   <Route path="/masters" element={<Masters />} />
                   <Route path="/settings" element={<Settings />} />
                   <Route path="/yearly-comparison" element={<YearlyComparison />} />

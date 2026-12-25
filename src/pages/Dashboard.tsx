@@ -31,6 +31,7 @@ import {
   type Period,
 } from '@/lib/analytics'
 import { formatMoney, currentMonthKey, formatPrice, formatShortDate, toISODate, todayISO } from '@/lib/format'
+import { buildCashFlowForecast } from '@/lib/forecast'
 import type { Transaction } from '@/lib/types'
 import { categoryLabelForTx, primaryCategoryForTx, ACCOUNT_TYPE_LABELS } from '@/lib/types'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
@@ -87,6 +88,7 @@ const WIDGET_LABELS: Record<string, string> = {
   creditDue: 'บัตรครบกำหนด',
   liabilityDue: 'หนี้ถึงกำหนด',
   safeToSpend: 'เงินใช้ได้จริง',
+  forecast: 'คาดการณ์เงินสด',
   budget: 'งบประมาณ',
   charts: 'กราฟ',
   waterfall: 'กระแสเงินสด (Waterfall)',
@@ -210,6 +212,8 @@ export function Dashboard() {
   }, [liabilities])
 
   const safeToSpend = cash - creditDue.total - liabilityDue.total
+
+  const forecast = useMemo(() => buildCashFlowForecast(data, 30), [data])
 
   // Cash bridge for the selected period: start → income/expense/debt/investment → end.
   const waterfallSteps = useMemo<WaterfallStep[]>(() => {
@@ -1016,6 +1020,41 @@ export function Dashboard() {
     />
   )
 
+  const forecastWidget = (
+    <div key="forecast" className="ios-card p-4">
+      <div className="mb-2 flex items-center justify-between">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-ios-label-primary">
+          <TrendingUp className="h-4 w-4 text-ios-green" />
+          คาดการณ์เงินสด 30 วัน
+        </h2>
+        <button
+          type="button"
+          onClick={() => navigate('/forecast')}
+          className="flex items-center gap-1 text-xs font-medium text-ios-blue"
+        >
+          ดู 90 วัน
+          <ChevronRight className="h-3.5 w-3.5" />
+        </button>
+      </div>
+      <p
+        className={cn(
+          'text-2xl font-bold tracking-tight',
+          forecast.endingBalance < 0 ? 'text-ios-red' : 'text-ios-green'
+        )}
+      >
+        {formatMoney(forecast.endingBalance, preferences)}
+      </p>
+      <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
+        ช่วง {formatMoney(forecast.lowEnding, preferences)} –{' '}
+        {formatMoney(forecast.highEnding, preferences)}
+      </p>
+      <p className="mt-2 border-t border-ios-gray-5 pt-2 text-[11px] text-ios-label-tertiary dark:border-gray-800">
+        หักบัตร/หนี้ที่ครบกำหนด {formatMoney(forecast.committedTotal, preferences)} • เงินสดวันนี้{' '}
+        {formatMoney(forecast.startingCash, preferences)}
+      </p>
+    </div>
+  )
+
   const waterfallWidget = (
     <div key="waterfall" className="ios-card p-4">
       <div className="mb-2 flex items-center justify-between">
@@ -1036,6 +1075,7 @@ export function Dashboard() {
     creditDue: creditDueWidget,
     liabilityDue: liabilityDueWidget,
     safeToSpend: safeToSpendWidget,
+    forecast: forecastWidget,
     budget,
     charts,
     waterfall: waterfallWidget,

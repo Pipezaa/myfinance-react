@@ -11,6 +11,7 @@ import { useTheme } from '@/providers/ThemeProvider'
 import { useAuth } from '@/providers/AuthProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
 import { SyncIndicator } from '@/components/layout/SyncStatus'
+import { CommandPalette } from '@/components/search/CommandPalette'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { currentMonthKey, daysUntilDate, formatMoney, toISODate } from '@/lib/format'
 import { idbGet, idbSet } from '@/lib/idb'
@@ -60,7 +61,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   const data = useData()
   const { preferences, accounts, categories, transactions } = data
   const { openBudgetDetail } = useBudgetDetail()
-  const [query, setQuery] = useState('')
+  const [paletteOpen, setPaletteOpen] = useState(false)
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
   const [alertsLoaded, setAlertsLoaded] = useState(false)
@@ -83,6 +84,24 @@ export function Header({ onMenuClick }: HeaderProps) {
     if (!alertsLoaded) return
     void idbSet(READ_ALERTS_KEY, [...dismissed].slice(-200))
   }, [dismissed, alertsLoaded])
+
+  // Global command palette shortcut (Cmd/Ctrl+K).
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setPaletteOpen(true)
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
+
+  useEffect(() => {
+    const openSearch = () => setPaletteOpen(true)
+    window.addEventListener('myfin:open-command', openSearch)
+    return () => window.removeEventListener('myfin:open-command', openSearch)
+  }, [])
 
   const active = NAV_ITEMS.find((item) => location.pathname.startsWith(item.href))
 
@@ -214,22 +233,20 @@ export function Header({ onMenuClick }: HeaderProps) {
           </p>
         </div>
 
-        <form
-          className="relative hidden md:block"
-          onSubmit={(event) => {
-            event.preventDefault()
-            navigate(query ? `/transactions?q=${encodeURIComponent(query)}` : '/transactions')
-          }}
+        <button
+          type="button"
+          onClick={() => setPaletteOpen(true)}
+          className="relative hidden h-10 w-56 items-center gap-2 rounded-ios border border-ios-gray-5 bg-ios-bg-secondary pl-9 pr-2 text-left text-sm text-ios-label-tertiary transition-all hover:border-ios-blue hover:bg-ios-bg-primary dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800 md:flex xl:w-64"
+          aria-label="ค้นหาทั้งแอป"
         >
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ios-label-tertiary" />
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="ค้นหารายการ..."
-            className="h-10 w-56 rounded-ios border border-ios-gray-5 bg-ios-bg-secondary pl-9 pr-3 text-base text-ios-label-primary outline-none transition-all focus:w-64 focus:border-ios-blue focus:bg-ios-bg-primary dark:border-gray-800 dark:bg-gray-900 sm:text-sm"
-          />
-        </form>
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />
+          <span className="min-w-0 flex-1 truncate">ค้นหาทั้งแอป…</span>
+          <span className="shrink-0 rounded border border-ios-gray-5 px-1 text-[10px] dark:border-gray-700">
+            ⌘K
+          </span>
+        </button>
+
+
 
         <nav className="hidden items-center gap-1 xl:flex">
           {transactions.length > 0 && (
@@ -447,6 +464,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         </Popover>
 
         <TransactionDetailDialog transaction={detailTx} onClose={() => setDetailTx(null)} />
+        <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

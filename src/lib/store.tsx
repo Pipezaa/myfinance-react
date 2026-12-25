@@ -303,6 +303,7 @@ function seed(): AppState {
       creditDue: true,
       liabilityDue: true,
       safeToSpend: true,
+      forecast: true,
       waterfall: true,
     },
     widgetOrder: [
@@ -312,6 +313,7 @@ function seed(): AppState {
       'creditDue',
       'liabilityDue',
       'safeToSpend',
+      'forecast',
       'budget',
       'charts',
       'waterfall',
@@ -393,6 +395,7 @@ function emptyPreferences(): Preferences {
       creditDue: true,
       liabilityDue: true,
       safeToSpend: true,
+      forecast: true,
       waterfall: true,
     },
     widgetOrder: [
@@ -402,6 +405,7 @@ function emptyPreferences(): Preferences {
       'creditDue',
       'liabilityDue',
       'safeToSpend',
+      'forecast',
       'budget',
       'charts',
       'waterfall',
