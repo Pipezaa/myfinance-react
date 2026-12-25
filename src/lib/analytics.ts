@@ -963,6 +963,14 @@ export function liabilityRemainingAsOf(
   liability: AppState['liabilities'][number],
   asOf: Date
 ): number {
+  // A loan did not exist before its start date: without this the current
+  // balance is back-filled for every earlier date (and shows at 100% because
+  // there are no repayments to subtract yet).
+  if (liability.startDate) {
+    const start = new Date(`${liability.startDate.slice(0, 10)}T00:00:00`)
+    if (!Number.isNaN(start.getTime()) && asOf.getTime() < start.getTime()) return 0
+  }
+
   const limit = asOf.getTime()
   const paidAfter = liability.payments
     .filter((payment) => new Date(payment.date).getTime() > limit)

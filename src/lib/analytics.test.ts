@@ -6,9 +6,10 @@ import {
   creditCardSummary,
   filterTransactions,
   latestRecordedTransactions,
+  liabilityRemainingAsOf,
   monthlyTotals,
 } from './analytics'
-import type { Account, AppState, Budget, Category, InvestmentTx, Transaction } from './types'
+import type { Account, AppState, Budget, Category, InvestmentTx, Liability, Transaction } from './types'
 
 function makeState(overrides: Partial<AppState> = {}): AppState {
   return {
@@ -100,6 +101,28 @@ describe('monthlyTotals', () => {
       '2026-12',
     ])
     expect(new Set(rows.map((row) => row.key)).size).toBe(12)
+  })
+})
+
+describe('liabilityRemainingAsOf', () => {
+  it('does not back-fill a loan before its start date', () => {
+    const loan: Liability = {
+      id: 'loan-1',
+      name: 'เงินกู้',
+      type: 'personal',
+      status: 'Active',
+      principal: 100_000,
+      remaining: 100_000,
+      rate: 0,
+      monthly: 0,
+      dueDay: 1,
+      startDate: '2026-04-10',
+      payments: [],
+    }
+
+    expect(liabilityRemainingAsOf(loan, new Date(2025, 11, 31))).toBe(0)
+    expect(liabilityRemainingAsOf(loan, new Date(2026, 3, 9))).toBe(0)
+    expect(liabilityRemainingAsOf(loan, new Date(2026, 3, 10))).toBe(100_000)
   })
 })
 
