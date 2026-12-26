@@ -1,4 +1,8 @@
-# React + TypeScript + Vite
+# MyWealth React PWA
+
+> **AI / developer:** อ่าน [`HANDOFF.md`](./HANDOFF.md) และ [`CHANGELOG.md`](./CHANGELOG.md) ก่อนเริ่มงาน
+
+## React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
 
