@@ -12,7 +12,7 @@
 | Branch | `main` |
 | Commit ล่าสุด | `b24015b` (HANDOFF; โค้ดล่าสุด `43ea90c`) |
 | Version | `2.4.0` (2026-12-26) |
-| Deploy | Cloudflare Pages `my-finance-app-7o6.pages.dev` (อัปโหลด zip เอง) |
+| Deploy | Cloudflare Pages `myfinance-react.pages.dev` (อัปโหลด zip เอง) |
 | Backend | Google Apps Script `Code.gs` ที่ `G:\My Drive\Financial Application\Code Project\DEV` |
 | สถานะ git | สะอาด ณ วันที่เขียน (ยกเว้นไฟล์นี้ที่เพิ่งสร้าง) |
 
