@@ -68,6 +68,23 @@ export const VISUAL_THEMES: VisualTheme[] = [
     bg: 'https://lh3.googleusercontent.com/d/13VuX6mWbKcQcbo7KXlM9PX_cv26c-QUh',
     dark: true,
   },
+  {
+    id: 'aurora',
+    name: 'Aurora',
+    thumb: 'linear-gradient(135deg,#07111f 0%,#123047 45%,#3b2a6b 100%)',
+    dark: true,
+  },
+  {
+    id: 'sand',
+    name: 'Sand',
+    thumb: 'linear-gradient(135deg,#faf5ec 0%,#e8d7c0 55%,#b08968 100%)',
+  },
+  {
+    id: 'neon',
+    name: 'Neon',
+    thumb: 'linear-gradient(135deg,#0a0618 0%,#2a0f4a 55%,#d946ef 100%)',
+    dark: true,
+  },
   { id: 'pastel', name: 'Pastel', thumb: 'linear-gradient(135deg,#ffeaf4 0%,#f3ecff 40%,#e6f7ff 100%)' },
   { id: 'midnight', name: 'Midnight', thumb: 'linear-gradient(135deg,#10163a 0%,#2a2260 45%,#543d8f 100%)', dark: true },
 ]

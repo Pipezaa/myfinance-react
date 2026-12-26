@@ -90,12 +90,12 @@ const WIDGET_LAYOUT: Record<string, string> = {
   liabilityDue: 'lg:col-span-6',
   safeToSpend: 'lg:col-span-6',
   forecast: 'lg:col-span-6',
-  budget: 'lg:col-span-6',
+  budget: 'lg:col-span-12',
   charts: 'md:col-span-2 lg:col-span-12',
   waterfall: 'md:col-span-2 lg:col-span-12',
   calendar: 'lg:col-span-6',
+  recent: 'lg:col-span-6',
   cards: 'lg:col-span-6',
-  recent: 'md:col-span-2 lg:col-span-12',
 }
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -231,6 +231,21 @@ export function Dashboard() {
   const safeToSpend = cash - creditDue.total - liabilityDue.total
 
   const forecast = useMemo(() => buildCashFlowForecast(data, 30), [data])
+
+  // Keep the recent list beside the calendar (requested layout); other widgets
+  // still follow the user's saved order.
+  const orderedWidgetKeys = useMemo(() => {
+    const keys = data.preferences.widgetOrder.filter(
+      (key) => data.preferences.widgets[key] !== false
+    )
+    const calendar = keys.indexOf('calendar')
+    const recent = keys.indexOf('recent')
+    if (calendar >= 0 && recent >= 0 && recent !== calendar + 1) {
+      keys.splice(recent, 1)
+      keys.splice(calendar + 1, 0, 'recent')
+    }
+    return keys
+  }, [data.preferences.widgetOrder, data.preferences.widgets])
 
   // Cash bridge for the selected period: start → income/expense/debt/investment → end.
   const waterfallSteps = useMemo<WaterfallStep[]>(() => {
@@ -766,7 +781,7 @@ export function Dashboard() {
           ยังไม่มีงบประมาณ — แตะเพื่อวางแผนอัตโนมัติ
         </button>
       ) : (
-        <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {goals.slice(0, 4).map((item) => {
             const percent = Math.min(100, item.percent)
             return (
@@ -1189,8 +1204,7 @@ export function Dashboard() {
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-row-dense lg:grid-cols-12">
-        {data.preferences.widgetOrder
-          .filter((key) => data.preferences.widgets[key] !== false)
+        {orderedWidgetKeys
           .map((key) => {
             const widget = widgetMap[key]
             if (!widget) return null

@@ -318,8 +318,8 @@ function seed(): AppState {
       'charts',
       'waterfall',
       'calendar',
-      'cards',
       'recent',
+      'cards',
     ],
   }
 
@@ -408,8 +408,8 @@ function emptyPreferences(): Preferences {
       'charts',
       'waterfall',
       'calendar',
-      'cards',
       'recent',
+      'cards',
     ],
   }
 }
@@ -432,17 +432,39 @@ function mergeWidgetOrder(defaultOrder: string[], storedOrder: string[] | undefi
   return order
 }
 
+const RECENT_PAIR_KEY = 'myfin:widget-recent-pair-v1'
+
+/** One-time layout tweak: put "รายการล่าสุด" next to the calendar card. */
+function pairRecentWithCalendar(order: string[]): string[] {
+  const next = [...order]
+  const calendar = next.indexOf('calendar')
+  const recent = next.indexOf('recent')
+  if (calendar < 0 || recent < 0 || recent === calendar + 1) return next
+  next.splice(recent, 1)
+  next.splice(calendar + 1, 0, 'recent')
+  return next
+}
+
 function loadStoredPrefs(): Preferences {
   try {
     const raw = localStorage.getItem(PREFS_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Preferences>
       const defaults = emptyPreferences()
+      let widgetOrder = mergeWidgetOrder(defaults.widgetOrder, parsed.widgetOrder)
+      try {
+        if (localStorage.getItem(RECENT_PAIR_KEY) !== '1') {
+          widgetOrder = pairRecentWithCalendar(widgetOrder)
+          localStorage.setItem(RECENT_PAIR_KEY, '1')
+        }
+      } catch {
+        /* ignore */
+      }
       return {
         ...defaults,
         ...parsed,
         widgets: { ...defaults.widgets, ...(parsed.widgets ?? {}) },
-        widgetOrder: mergeWidgetOrder(defaults.widgetOrder, parsed.widgetOrder),
+        widgetOrder,
       }
     }
   } catch {

@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.4.0',
+    date: '26 ธ.ค. 2026',
+    items: [
+      'ธีมใหม่ Aurora, Sand, Neon',
+      'Sidebar ดีไซน์ใหม่ทั้งเดสก์ท็อปและมือถือ',
+      'สีหมวดหมู่ 20 สี + สีกำหนดเอง',
+      'รายการล่าสุดจับคู่กับปฏิทิน',
+    ],
+  },
+  {
     version: '2.3.0',
     date: '26 ธ.ค. 2026',
     items: [

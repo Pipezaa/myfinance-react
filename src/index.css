@@ -1111,3 +1111,115 @@ body {
   --color-gray-800: #3a2f4a;
   --color-gray-700: #453852;
 }
+
+/* Aurora — deep teal night with violet light */
+:root[data-theme="aurora"] {
+  --font-sans: "Prompt", "Sarabun", system-ui, sans-serif;
+  --color-primary: #5eead4;
+  --color-primary-foreground: #06201f;
+  --color-ios-blue: #22d3ee;
+  --color-ios-bg-primary: #07111f;
+  --color-ios-bg-secondary: #14243a;
+  --color-ios-card: rgba(20, 36, 58, 0.86);
+  --color-ios-label-primary: #e6f4ff;
+  --color-ios-label-secondary: #a9c6e8;
+  --color-ios-label-tertiary: #7fa5c9;
+  --color-ios-gray-5: #24405f;
+  --color-ios-gray-6: #14243a;
+  --color-border: #24405f;
+  --shadow-ios: 0 10px 34px rgba(0, 0, 0, 0.55), 0 0 22px rgba(34, 211, 238, 0.12);
+  --shadow-ios-lg: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 32px rgba(94, 234, 212, 0.18);
+  --theme-bg-image: linear-gradient(135deg, #07111f 0%, #123047 50%, #3b2a6b 100%);
+  --card-blur: 22px;
+  --card-saturate: 1.08;
+  --text-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --text-shadow-hero: 0 2px 14px rgba(0, 0, 0, 0.55);
+  --color-gray-950: #050b14;
+  --color-gray-900: #14243a;
+  --color-gray-800: #24405f;
+  --color-gray-700: #315574;
+  --color-ios-green: #5eead4;
+  --color-ios-red: #fb7185;
+  --color-ios-orange: #fbbf24;
+}
+
+/* Sand — warm paper light */
+:root[data-theme="sand"] {
+  --font-sans: "Mali", "Sarabun", system-ui, sans-serif;
+  --color-primary: #b08968;
+  --color-primary-foreground: #ffffff;
+  --color-ios-blue: #a67c52;
+  --color-ios-bg-primary: #f7f1e8;
+  --color-ios-bg-secondary: #eee2d2;
+  --color-ios-card: rgba(255, 252, 247, 0.92);
+  --color-ios-label-primary: #4a3b2a;
+  --color-ios-label-secondary: #6b5742;
+  --color-ios-label-tertiary: #8b765f;
+  --color-ios-gray-5: #e3d4c0;
+  --color-ios-gray-6: #eee2d2;
+  --color-border: #e3d4c0;
+  --shadow-ios: 0 8px 24px rgba(120, 86, 48, 0.12);
+  --shadow-ios-lg: 0 12px 34px rgba(120, 86, 48, 0.18);
+  --theme-bg-image: linear-gradient(135deg, #faf5ec 0%, #efe3d2 100%);
+  --card-blur: 14px;
+  --card-saturate: 1.03;
+  --text-shadow-soft: 0 1px 1px rgba(74, 59, 42, 0.14);
+  --text-shadow-hero: 0 2px 10px rgba(74, 59, 42, 0.24);
+  --color-ios-green: #5f8f4a;
+  --color-ios-red: #b3472f;
+  --color-ios-orange: #b97824;
+}
+:root[data-theme="sand"].dark {
+  --color-ios-bg-primary: #241c16;
+  --color-ios-bg-secondary: #33271f;
+  --color-ios-card: rgba(43, 34, 26, 0.94);
+  --color-ios-label-primary: #f4e8d8;
+  --color-ios-label-secondary: #d8c2aa;
+  --color-ios-label-tertiary: #b09a83;
+  --color-ios-gray-5: #4a3a2d;
+  --color-ios-gray-6: #33271f;
+  --color-border: #4a3a2d;
+  --theme-bg-image: linear-gradient(135deg, #241c16 0%, #17110d 100%);
+  --shadow-ios: 0 8px 24px rgba(0, 0, 0, 0.48), 0 0 16px rgba(176, 137, 104, 0.1);
+  --shadow-ios-lg: 0 14px 38px rgba(0, 0, 0, 0.56), 0 0 24px rgba(176, 137, 104, 0.14);
+  --text-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --text-shadow-hero: 0 2px 12px rgba(0, 0, 0, 0.55);
+  --color-gray-950: #17110d;
+  --color-gray-900: #33271f;
+  --color-gray-800: #4a3a2d;
+  --color-gray-700: #5a4635;
+  --color-ios-green: #a3c98a;
+  --color-ios-red: #e08570;
+  --color-ios-orange: #e0b070;
+}
+
+/* Neon — violet night with magenta light */
+:root[data-theme="neon"] {
+  --font-sans: "Prompt", "Sarabun", system-ui, sans-serif;
+  --color-primary: #d946ef;
+  --color-primary-foreground: #17051f;
+  --color-ios-blue: #c084fc;
+  --color-ios-bg-primary: #0a0618;
+  --color-ios-bg-secondary: #1a1030;
+  --color-ios-card: rgba(24, 14, 48, 0.88);
+  --color-ios-label-primary: #f3e8ff;
+  --color-ios-label-secondary: #c4b5fd;
+  --color-ios-label-tertiary: #9d8ec7;
+  --color-ios-gray-5: #3b1f6e;
+  --color-ios-gray-6: #1a1030;
+  --color-border: #3b1f6e;
+  --shadow-ios: 0 10px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(217, 70, 239, 0.16);
+  --shadow-ios-lg: 0 18px 46px rgba(0, 0, 0, 0.68), 0 0 36px rgba(217, 70, 239, 0.24);
+  --theme-bg-image: linear-gradient(135deg, #0a0618 0%, #2a0f4a 55%, #4a0f5c 100%);
+  --card-blur: 20px;
+  --card-saturate: 1.1;
+  --text-shadow-soft: 0 0 8px rgba(217, 70, 239, 0.25);
+  --text-shadow-hero: 0 0 18px rgba(217, 70, 239, 0.45);
+  --color-gray-950: #06030f;
+  --color-gray-900: #1a1030;
+  --color-gray-800: #3b1f6e;
+  --color-gray-700: #4c2a85;
+  --color-ios-green: #5eead4;
+  --color-ios-red: #fb7185;
+  --color-ios-orange: #fbbf24;
+}

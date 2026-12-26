@@ -11,6 +11,21 @@
 
 ---
 
+## [2.4.0] - 2026-12-26
+
+### Added
+
+- ธีมใหม่ 3 ตัว: **Aurora** (teal/violet dark), **Sand** (warm paper light), **Neon** (violet/magenta dark)
+  - รองรับ shadow, glass blur, text-shadow, semantic colors และ dark surfaces ของแต่ละธีม
+- Sidebar ดีไซน์ใหม่: โลโก้ gradient, ปุ่มเพิ่มรายการแบบ gradient, ช่องค้นหาแบบ field,
+  active indicator, กลุ่มเมนูมีเส้นคั่น, การ์ดโปรไฟล์ด้านล่าง
+- ตัวเลือกสีหมวดหมู่เพิ่มเป็น 20 สี + **สีกำหนดเอง** (`input type=color`)
+- ตัวเลือกสีการ์ดบัญชีเพิ่มเป็น 12 gradient
+- Dashboard: “รายการล่าสุด” แสดงคู่กับปฏิทิน และปรับ grid การ์ดให้ลงตัวขึ้น
+- คำอธิบายในหน้าจัดการข้อมูลว่าสีถูกใช้กับอะไร (avatar/ป้าย/กราฟ/การ์ดบัญชี)
+
+---
+
 ## [2.3.0] - 2026-12-26
 
 ### Changed (UX/UI pass)

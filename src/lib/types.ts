@@ -222,11 +222,19 @@ export const ACCOUNT_GRADIENTS = [
   'from-orange-500 to-red-700',
   'from-slate-600 to-slate-800',
   'from-cyan-500 to-blue-700',
+  'from-teal-500 to-emerald-700',
+  'from-fuchsia-500 to-purple-700',
+  'from-rose-500 to-red-700',
+  'from-amber-400 to-orange-600',
+  'from-indigo-500 to-blue-800',
+  'from-slate-500 to-zinc-800',
 ]
 
 export const CATEGORY_COLORS = [
   '#007aff', '#34c759', '#ff9f0a', '#af52de', '#ff3b30',
   '#5ac8fa', '#5856d6', '#ffcc00', '#ff2d55', '#8e8e93',
+  '#00c7be', '#30b0c7', '#32ade6', '#64d2ff', '#bf5af2',
+  '#5e5ce6', '#ac8e68', '#ff6482', '#ffd60a', '#63e6be',
 ]
 
 export const DEFAULT_CATEGORY_ICONS: Record<string, string> = {

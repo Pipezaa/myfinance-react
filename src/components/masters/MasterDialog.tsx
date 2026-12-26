@@ -437,7 +437,32 @@ export function MasterDialog({ kind, open, onOpenChange, initial, budgetPeriod }
                       aria-label={color}
                     />
                   ))}
+                  <label
+                    className="relative h-7 w-7 cursor-pointer overflow-hidden rounded-full ring-1 ring-black/10 ring-offset-2 transition-transform hover:scale-110"
+                    title="เลือกสีกำหนดเอง"
+                  >
+                    <span
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          'conic-gradient(#ff3b30,#ffcc00,#34c759,#5ac8fa,#af52de,#ff3b30)',
+                      }}
+                    />
+                    <span className="absolute inset-0 flex items-center justify-center text-[13px] font-bold text-white drop-shadow">
+                      +
+                    </span>
+                    <input
+                      type="color"
+                      value={form.color || '#007aff'}
+                      onChange={(event) => set('color', event.target.value)}
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      aria-label="สีกำหนดเอง"
+                    />
+                  </label>
                 </div>
+                <p className="text-[10px] leading-snug text-ios-label-tertiary">
+                  สีนี้ใช้กับไอคอนหมวด ป้ายในตาราง และกราฟสรุป
+                </p>
               </div>
             </div>
           )}
@@ -626,6 +651,9 @@ export function MasterDialog({ kind, open, onOpenChange, initial, budgetPeriod }
                   />
                 ))}
               </div>
+              <p className="text-[10px] leading-snug text-ios-label-tertiary">
+                ใช้เป็นพื้นหลังการ์ดบัญชี/บัตร และไอคอนบัญชีในรายการ
+              </p>
             </div>
           )}
         </div>
