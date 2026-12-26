@@ -14,7 +14,6 @@ import { ArrowLeft, CalendarClock, TrendingDown, TrendingUp, Wallet } from 'luci
 import { useData } from '@/lib/store'
 import { formatCompact, formatMoney, formatShortDate } from '@/lib/format'
 import { buildCashFlowForecast, forecastDueLabel } from '@/lib/forecast'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { cn } from '@/lib/utils'
@@ -25,15 +24,24 @@ export function CashFlowForecast() {
   const data = useData()
   const { preferences } = data
   const [horizon, setHorizon] = useState(30)
+  const [manual, setManual] = useState(false)
   const [incomeInput, setIncomeInput] = useState('')
   const [expenseInput, setExpenseInput] = useState('')
 
+  // One-day forecast gives us the 90-day historical averages without extra math.
+  const history = useMemo(() => buildCashFlowForecast(data, 1, {}), [data])
+  const defaultIncome = String(Math.round(history.historicalIncome))
+  const defaultExpense = String(Math.round(history.historicalExpense))
+
   const assumptions = useMemo(
-    () => ({
-      monthlyIncome: incomeInput.trim() ? Math.max(0, Number(incomeInput) || 0) : undefined,
-      monthlyExpense: expenseInput.trim() ? Math.max(0, Number(expenseInput) || 0) : undefined,
-    }),
-    [incomeInput, expenseInput]
+    () =>
+      manual
+        ? {
+            monthlyIncome: Math.max(0, Number(incomeInput) || 0),
+            monthlyExpense: Math.max(0, Number(expenseInput) || 0),
+          }
+        : {},
+    [manual, incomeInput, expenseInput]
   )
 
   const forecast = useMemo(
@@ -173,9 +181,9 @@ export function CashFlowForecast() {
                 }
                 wrapperStyle={{ fontSize: 12 }}
               />
-              <Line type="monotone" dataKey="high" stroke="#c7c7cc" strokeWidth={1.5} dot={false} />
-              <Line type="monotone" dataKey="low" stroke="#c7c7cc" strokeWidth={1.5} dot={false} />
-              <Line type="monotone" dataKey="base" stroke="#007aff" strokeWidth={2.5} dot={false} />
+              <Line type="monotone" dataKey="high" stroke="var(--color-ios-gray-3)" strokeWidth={1.5} dot={false} />
+              <Line type="monotone" dataKey="low" stroke="var(--color-ios-gray-3)" strokeWidth={1.5} dot={false} />
+              <Line type="monotone" dataKey="base" stroke="var(--color-ios-blue)" strokeWidth={2.5} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -183,47 +191,71 @@ export function CashFlowForecast() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="ios-card p-4">
-          <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-ios-label-primary">
-            <Wallet className="h-4 w-4 text-ios-blue" />
-            สมมติฐานรายรับ–รายจ่าย
-          </p>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="flex items-center gap-2 text-sm font-semibold text-ios-label-primary">
+              <Wallet className="h-4 w-4 text-ios-blue" />
+              สมมติฐานรายรับ–รายจ่าย
+            </p>
+            <div className="flex rounded-full bg-ios-bg-secondary p-0.5 dark:bg-gray-900">
+              <button
+                type="button"
+                onClick={() => setManual(false)}
+                className={cn(
+                  'rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                  !manual
+                    ? 'bg-ios-bg-primary text-ios-label-primary shadow-sm dark:bg-gray-800'
+                    : 'text-ios-label-tertiary'
+                )}
+              >
+                อัตโนมัติ
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!manual) {
+                    setIncomeInput(defaultIncome)
+                    setExpenseInput(defaultExpense)
+                    setManual(true)
+                  }
+                }}
+                className={cn(
+                  'rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors',
+                  manual
+                    ? 'bg-ios-bg-primary text-ios-label-primary shadow-sm dark:bg-gray-800'
+                    : 'text-ios-label-tertiary'
+                )}
+              >
+                กำหนดเอง
+              </button>
+            </div>
+          </div>
           <div className="space-y-3">
             <div className="space-y-1.5">
               <Label>รายรับต่อเดือน</Label>
               <Input
                 inputMode="decimal"
-                value={incomeInput}
+                value={manual ? incomeInput : defaultIncome}
+                readOnly={!manual}
                 onChange={(event) => setIncomeInput(event.target.value.replace(/[^0-9.]/g, ''))}
-                placeholder={formatMoney(forecast.historicalIncome, preferences)}
+                className={cn(!manual && 'opacity-70')}
               />
               <p className="text-[10px] text-ios-label-tertiary">
-                ค่าเฉลี่ยย้อนหลัง 90 วัน {formatMoney(forecast.historicalIncome, preferences)}
+                ค่าเฉลี่ยย้อนหลัง 90 วัน {formatMoney(history.historicalIncome, preferences)}
               </p>
             </div>
             <div className="space-y-1.5">
               <Label>รายจ่ายต่อเดือน</Label>
               <Input
                 inputMode="decimal"
-                value={expenseInput}
+                value={manual ? expenseInput : defaultExpense}
+                readOnly={!manual}
                 onChange={(event) => setExpenseInput(event.target.value.replace(/[^0-9.]/g, ''))}
-                placeholder={formatMoney(forecast.historicalExpense, preferences)}
+                className={cn(!manual && 'opacity-70')}
               />
               <p className="text-[10px] text-ios-label-tertiary">
-                ค่าเฉลี่ยย้อนหลัง 90 วัน {formatMoney(forecast.historicalExpense, preferences)}
+                ค่าเฉลี่ยย้อนหลัง 90 วัน {formatMoney(history.historicalExpense, preferences)}
               </p>
             </div>
-            {(incomeInput || expenseInput) && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setIncomeInput('')
-                  setExpenseInput('')
-                }}
-              >
-                ใช้ค่าเฉลี่ยจากประวัติ
-              </Button>
-            )}
           </div>
         </div>
 

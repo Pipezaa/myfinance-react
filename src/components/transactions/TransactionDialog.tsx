@@ -386,7 +386,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     if (fileRef.current) fileRef.current.value = ''
   }
 
-  const submit = () => {
+  const submit = (keepOpen = false) => {
     if (!valid) {
       toast.error('กรอกข้อมูลไม่ครบ', { description: 'ตรวจสอบจำนวนเงิน หมวดหมู่ และบัญชี' })
       return
@@ -431,6 +431,23 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
         ...payload,
         installmentMonths: installment && type === 'expense' ? Math.max(2, Number(months) || 2) : undefined,
       })
+    }
+    if (keepOpen) {
+      // Rapid entry: keep type/account/date, clear the per-transaction fields.
+      setAmount('')
+      setNote('')
+      setCategoryId('')
+      setPayeeId('')
+      setTagIds([])
+      setImages([])
+      setSplits([])
+      setSplitEnabled(false)
+      setInstallment(false)
+      setDetailsOpen(true)
+      setLatitude(undefined)
+      setLongitude(undefined)
+      setLocationError('')
+      return
     }
     onOpenChange(false)
   }
@@ -1051,11 +1068,21 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 {formatMoney(numericAmount, preferences)}
               </span>
             </p>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" className="flex-1 sm:flex-none" onClick={() => onOpenChange(false)}>
                 ยกเลิก
               </Button>
-              <Button className="flex-1 sm:flex-none" onClick={submit} disabled={!valid}>
+              {!isEdit && (
+                <Button
+                  variant="outline"
+                  className="flex-1 sm:flex-none"
+                  onClick={() => submit(true)}
+                  disabled={!valid}
+                >
+                  บันทึก & เพิ่มใหม่
+                </Button>
+              )}
+              <Button className="flex-1 sm:flex-none" onClick={() => submit(false)} disabled={!valid}>
                 {initial ? 'บันทึกการแก้ไข' : 'บันทึกรายการ'}
               </Button>
             </div>

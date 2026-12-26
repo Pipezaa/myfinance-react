@@ -332,12 +332,12 @@ export function LiabilityPayoff() {
                 <Line
                   type="monotone"
                   dataKey="base"
-                  stroke="#8e8e93"
+                  stroke="var(--color-ios-gray-1)"
                   strokeWidth={2}
                   dot={false}
                   strokeDasharray="4 4"
                 />
-                <Line type="monotone" dataKey="custom" stroke="#007aff" strokeWidth={2.5} dot={false} />
+                <Line type="monotone" dataKey="custom" stroke="var(--color-ios-blue)" strokeWidth={2.5} dot={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>

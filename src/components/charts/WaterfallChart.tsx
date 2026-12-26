@@ -23,11 +23,11 @@ interface WaterfallBar extends WaterfallStep {
   end: number
 }
 
-const TOTAL_COLOR = '#007aff'
+const TOTAL_COLOR = 'var(--color-ios-blue)'
 
 function barColor(bar: WaterfallBar): string {
   if (bar.kind === 'total') return TOTAL_COLOR
-  return bar.value >= 0 ? '#34c759' : '#ff3b30'
+  return bar.value >= 0 ? 'var(--color-ios-green)' : 'var(--color-ios-red)'
 }
 
 function buildBars(steps: WaterfallStep[]): WaterfallBar[] {

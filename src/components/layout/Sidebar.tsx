@@ -1,6 +1,6 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { NAV_ITEMS } from '@/lib/nav'
+import { NAV_GROUPS, NAV_ITEMS } from '@/lib/nav'
 import { useData } from '@/lib/store'
 import { APP_VERSION } from '@/lib/version'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
@@ -110,28 +110,44 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 space-y-1 overflow-y-auto px-2 pb-4">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon
+        <nav className="flex-1 space-y-3 overflow-y-auto px-2 pb-4">
+          {NAV_GROUPS.map((group) => {
+            const items = NAV_ITEMS.filter((item) => item.group === group.id)
+            if (items.length === 0) return null
             return (
-              <NavLink
-                key={item.id}
-                to={item.href}
-                onClick={onMobileClose}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-3 rounded-ios px-3 py-2.5 text-sm transition-colors',
-                    collapsed && 'lg:justify-center lg:px-0',
-                    isActive
-                      ? 'bg-ios-blue/10 font-semibold text-ios-blue'
-                      : 'text-ios-label-secondary hover:bg-ios-gray-6 hover:text-ios-label-primary dark:hover:bg-gray-800'
+              <div key={group.id} className="space-y-1">
+                <p
+                  className={cn(
+                    'px-3 pb-0.5 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary',
+                    collapsed && 'lg:hidden'
+                  )}
+                >
+                  {group.label}
+                </p>
+                {items.map((item) => {
+                  const Icon = item.icon
+                  return (
+                    <NavLink
+                      key={item.id}
+                      to={item.href}
+                      onClick={onMobileClose}
+                      className={({ isActive }) =>
+                        cn(
+                          'flex items-center gap-3 rounded-ios px-3 py-2.5 text-sm transition-colors',
+                          collapsed && 'lg:justify-center lg:px-0',
+                          isActive
+                            ? 'bg-ios-blue/10 font-semibold text-ios-blue'
+                            : 'text-ios-label-secondary hover:bg-ios-gray-6 hover:text-ios-label-primary dark:hover:bg-gray-800'
+                        )
+                      }
+                      title={item.label}
+                    >
+                      <Icon className="h-5 w-5 shrink-0" />
+                      <span className={cn('truncate', collapsed && 'lg:hidden')}>{item.label}</span>
+                    </NavLink>
                   )
-                }
-                title={item.label}
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                <span className={cn('truncate', collapsed && 'lg:hidden')}>{item.label}</span>
-              </NavLink>
+                })}
+              </div>
             )
           })}
         </nav>

@@ -954,6 +954,113 @@
   box-shadow: var(--shadow-ios-lg);
 }
 
+/* Semantic status colors per theme (success / danger / warning). */
+:root[data-theme="ios"] {
+  --color-ios-green: #34c759;
+  --color-ios-red: #ff3b30;
+  --color-ios-orange: #ff9f0a;
+}
+:root.dark {
+  --color-ios-green: #30d158;
+  --color-ios-red: #ff453a;
+  --color-ios-orange: #ff9f0a;
+}
+:root[data-theme="ocean"] {
+  --color-ios-green: #0f9d8a;
+  --color-ios-red: #d9534f;
+  --color-ios-orange: #d98a2b;
+}
+:root[data-theme="ocean"].dark {
+  --color-ios-green: #2dd4bf;
+  --color-ios-red: #ff6b6b;
+  --color-ios-orange: #fbbf24;
+}
+:root[data-theme="vintage"] {
+  --color-ios-green: #5f8f4a;
+  --color-ios-red: #b3472f;
+  --color-ios-orange: #b97824;
+}
+:root[data-theme="vintage"].dark {
+  --color-ios-green: #a3c98a;
+  --color-ios-red: #e08570;
+  --color-ios-orange: #e0b070;
+}
+:root[data-theme="minimal"] {
+  --color-ios-green: #2f7d4a;
+  --color-ios-red: #b33a33;
+  --color-ios-orange: #a86a1f;
+}
+:root[data-theme="minimal"].dark {
+  --color-ios-green: #4ade80;
+  --color-ios-red: #f87171;
+  --color-ios-orange: #fbbf24;
+}
+:root[data-theme="sakura"] {
+  --color-ios-green: #34a853;
+  --color-ios-red: #e05575;
+  --color-ios-orange: #e58a3a;
+}
+:root[data-theme="sakura"].dark {
+  --color-ios-green: #6ed49a;
+  --color-ios-red: #ff7d9c;
+  --color-ios-orange: #ffb36b;
+}
+:root[data-theme="sky"] {
+  --color-ios-green: #1e9e6a;
+  --color-ios-red: #d94b5a;
+  --color-ios-orange: #d98a2b;
+}
+:root[data-theme="sky"].dark {
+  --color-ios-green: #34d399;
+  --color-ios-red: #fb7185;
+  --color-ios-orange: #fbbf24;
+}
+:root[data-theme="forest"] {
+  --color-ios-green: #3f8f5a;
+  --color-ios-red: #b94b3e;
+  --color-ios-orange: #c48a3a;
+}
+:root[data-theme="forest"].dark {
+  --color-ios-green: #86d9a5;
+  --color-ios-red: #f08a7a;
+  --color-ios-orange: #e6b06a;
+}
+:root[data-theme="luxury"] {
+  --color-ios-green: #8fbf7a;
+  --color-ios-red: #e07070;
+  --color-ios-orange: #d4af37;
+}
+:root[data-theme="wood"] {
+  --color-ios-green: #8faf72;
+  --color-ios-red: #c0604a;
+  --color-ios-orange: #c78a4a;
+}
+:root[data-theme="matrix"] {
+  --color-ios-green: #00ff6a;
+  --color-ios-red: #ff4b4b;
+  --color-ios-orange: #ffcc00;
+}
+:root[data-theme="cosmic"] {
+  --color-ios-green: #5ee0a0;
+  --color-ios-red: #ff6b8a;
+  --color-ios-orange: #ffb84d;
+}
+:root[data-theme="pastel"] {
+  --color-ios-green: #5cbf8a;
+  --color-ios-red: #e07a8a;
+  --color-ios-orange: #e5a45a;
+}
+:root[data-theme="midnight"] {
+  --color-ios-green: #5ee0a0;
+  --color-ios-red: #ff6b8a;
+  --color-ios-orange: #ffb84d;
+}
+
+/* Financial figures align by digit width everywhere. */
+body {
+  font-variant-numeric: tabular-nums;
+}
+
 :root[data-theme="matrix"].dark {
   --shadow-ios: 0 0 0 1px rgba(0, 255, 0, 0.22), 0 8px 30px rgba(0, 255, 0, 0.18);
   --shadow-ios-lg: 0 0 0 1px rgba(0, 255, 0, 0.3), 0 14px 40px rgba(0, 255, 0, 0.24);

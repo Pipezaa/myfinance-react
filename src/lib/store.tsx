@@ -357,12 +357,10 @@ function load(): AppState {
         assetValues: parsed.assetValues ?? base.assetValues,
         preferences: (() => {
           const merged = { ...base.preferences, ...(parsed.preferences ?? {}) }
-          const order = Array.isArray(merged.widgetOrder) ? merged.widgetOrder : []
-          const missing = base.preferences.widgetOrder.filter((key) => !order.includes(key))
           return {
             ...merged,
             widgets: { ...base.preferences.widgets, ...(merged.widgets ?? {}) },
-            widgetOrder: [...order, ...missing],
+            widgetOrder: mergeWidgetOrder(base.preferences.widgetOrder, merged.widgetOrder),
           }
         })(),
       }
@@ -416,20 +414,35 @@ function emptyPreferences(): Preferences {
   }
 }
 
+/** Insert widgets introduced after the stored order at their recommended position. */
+function mergeWidgetOrder(defaultOrder: string[], storedOrder: string[] | undefined): string[] {
+  const order = Array.isArray(storedOrder) ? [...storedOrder] : []
+  defaultOrder.forEach((key, index) => {
+    if (order.includes(key)) return
+    let insertAt = order.length
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const previous = order.indexOf(defaultOrder[i])
+      if (previous >= 0) {
+        insertAt = previous + 1
+        break
+      }
+    }
+    order.splice(insertAt, 0, key)
+  })
+  return order
+}
+
 function loadStoredPrefs(): Preferences {
   try {
     const raw = localStorage.getItem(PREFS_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<Preferences>
       const defaults = emptyPreferences()
-      const order = Array.isArray(parsed.widgetOrder) ? parsed.widgetOrder : []
-      // New widgets are added over time: append any that a stored order predates.
-      const missing = defaults.widgetOrder.filter((key) => !order.includes(key))
       return {
         ...defaults,
         ...parsed,
         widgets: { ...defaults.widgets, ...(parsed.widgets ?? {}) },
-        widgetOrder: [...order, ...missing],
+        widgetOrder: mergeWidgetOrder(defaults.widgetOrder, parsed.widgetOrder),
       }
     }
   } catch {

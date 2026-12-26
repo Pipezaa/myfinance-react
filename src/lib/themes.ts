@@ -74,6 +74,19 @@ export const VISUAL_THEMES: VisualTheme[] = [
 
 export const VISUAL_THEME_IDS = VISUAL_THEMES.map((theme) => theme.id)
 
+export type VisualThemeGroup = 'light' | 'photo' | 'dark'
+
+export const VISUAL_THEME_GROUPS: Array<{ id: VisualThemeGroup; label: string }> = [
+  { id: 'light', label: 'สว่าง' },
+  { id: 'photo', label: 'ภาพพื้นหลัง' },
+  { id: 'dark', label: 'มืด' },
+]
+
+export function visualThemeGroup(theme: VisualTheme): VisualThemeGroup {
+  if (theme.dark) return 'dark'
+  return theme.bg ? 'photo' : 'light'
+}
+
 export function visualThemeBackground(theme: VisualTheme): string {
   return theme.bg ? `url("${theme.bg}"), ${theme.thumb}` : theme.thumb
 }

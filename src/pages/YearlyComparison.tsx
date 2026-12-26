@@ -20,6 +20,13 @@ import { TrendChart } from '@/components/charts/TrendChart'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { ChevronLeft, ChevronRight, Download, PieChart } from 'lucide-react'
 
 export function YearlyComparison() {
@@ -233,8 +240,8 @@ export function YearlyComparison() {
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <div className="text-center">
-            <p className="text-xl font-bold text-ios-label-primary">{year}</p>
-            <p className="text-[11px] text-ios-label-tertiary">Year in Review</p>
+            <p className="text-xl font-bold text-ios-label-primary">{year + 543}</p>
+            <p className="text-[11px] text-ios-label-tertiary">สรุปปี • ค.ศ. {year}</p>
           </div>
           <Button
             variant="outline"
@@ -247,18 +254,18 @@ export function YearlyComparison() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          {years.map((value) => (
-            <Button
-              key={value}
-              size="sm"
-              variant={value === year ? 'default' : 'outline'}
-              onClick={() => setYear(value)}
-            >
-              {value}
-            </Button>
-          ))}
-        </div>
+        <Select value={String(year)} onValueChange={(value) => setYear(Number(value))}>
+          <SelectTrigger className="h-9 w-[130px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {years.map((value) => (
+              <SelectItem key={value} value={String(value)}>
+                {value + 543} ({value})
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
         <Button variant="outline" className="gap-2" onClick={exportCsv}>
           <Download className="h-4 w-4" />

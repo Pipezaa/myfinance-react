@@ -1,0 +1,44 @@
+export interface ChangelogEntry {
+  version: string
+  date: string
+  items: string[]
+}
+
+/** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
+export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
+  {
+    version: '2.3.0',
+    date: '26 ธ.ค. 2026',
+    items: [
+      'จัดกลุ่มเมนูและเปลี่ยนชื่อหน้าเป็นไทย',
+      'Dashboard เป็น responsive grid',
+      'ตัวเลือกปีแบบ dropdown + Settings ใหม่',
+      'ค้นหาทั้งแอปใน BottomNav และ Notification จัดกลุ่ม',
+    ],
+  },
+  {
+    version: '2.2.0',
+    date: '25 ธ.ค. 2026',
+    items: [
+      'ค้นหาทั้งแอปด้วย Ctrl/⌘ K',
+      'ชำระหนี้แตกเงินต้น/ดอกเบี้ยรายวันอัตโนมัติ',
+      'หน้าจำลองการโปะหนี้',
+      'พยากรณ์กระแสเงินสด 30/60/90 วัน',
+    ],
+  },
+  {
+    version: '2.1.0',
+    date: '25 ธ.ค. 2026',
+    items: [
+      'รูปโปรไฟล์เก็บในเครื่อง',
+      'การ์ดบัตรครบกำหนด/หนี้ถึงกำหนด/เงินใช้ได้จริง/Waterfall',
+      'แก้ Year in Review และงบดุลย้อนหลัง',
+      'ปรับ shadow/blur/text-shadow รายธีม',
+    ],
+  },
+  {
+    version: '2.0.0',
+    date: '18 ธ.ค. 2026',
+    items: ['React PWA + GAS backend', 'ธีมภาพ 13 ธีม', 'IndexedDB cache + delta sync'],
+  },
+]

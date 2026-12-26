@@ -21,7 +21,14 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Download, Eye, Paperclip, Plus, Search, Trash2 } from 'lucide-react'
+import { Copy, Download, Eye, MoreHorizontal, Paperclip, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 type PaidFilter = 'paid' | 'unpaid'
 type PresetPeriodFilter = Period
@@ -45,7 +52,7 @@ const PERIOD_LABELS: Record<PresetPeriodFilter, string> = {
 export function Transactions() {
   const data = useData()
   const { transactions, categories, accounts, payees, tags, liabilities, preferences, deleteTransaction } = data
-  const { openAdd } = useTxDialog()
+  const { openAdd, openEdit, openCopy } = useTxDialog()
   const { openDrilldown } = useDrilldown()
   const [params, setParams] = useSearchParams()
 
@@ -428,11 +435,11 @@ export function Transactions() {
                     : []
               const categoryNames = categoryItems.map((entry) => entry.name)
               return (
-                <li key={tx.id} className="stagger-row">
+                <li key={tx.id} className="stagger-row relative">
                   <button
                     type="button"
                     onClick={() => setDetail(tx)}
-                    className="flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors active:bg-ios-bg-secondary dark:active:bg-gray-900"
+                    className="flex w-full items-start gap-2.5 px-3 py-2.5 pr-10 text-left transition-colors active:bg-ios-bg-secondary dark:active:bg-gray-900"
                   >
                     <CategoryAvatar category={category} size="sm" type={tx.type} />
                     <span className="min-w-0 flex-1">
@@ -547,6 +554,37 @@ export function Transactions() {
                       )}
                     </span>
                   </button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-1 top-1 h-7 w-7 rounded-full bg-ios-bg-primary/80 text-ios-label-tertiary backdrop-blur"
+                        aria-label="ตัวเลือกเพิ่มเติม"
+                      >
+                        <MoreHorizontal className="h-4 w-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-40">
+                      <DropdownMenuItem onClick={() => setDetail(tx)}>
+                        <Eye className="mr-2 h-3.5 w-3.5" />
+                        ดูรายละเอียด
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openEdit(tx)}>
+                        <Pencil className="mr-2 h-3.5 w-3.5" />
+                        แก้ไข
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => openCopy(tx)}>
+                        <Copy className="mr-2 h-3.5 w-3.5" />
+                        ทำซ้ำ
+                      </DropdownMenuItem>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem className="text-ios-red" onClick={() => setPendingDelete(tx)}>
+                        <Trash2 className="mr-2 h-3.5 w-3.5" />
+                        ลบ
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </li>
               )
             })
@@ -762,31 +800,60 @@ export function Transactions() {
                         {formatMoney(tx.amount, preferences, { sign: tx.type === 'income' })}
                       </td>
                       <td className="hidden px-3 py-2.5 sm:table-cell">
-                        <div className="flex items-center justify-center gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7"
-                            aria-label="ดู"
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              setDetail(tx)
-                            }}
-                          >
-                            <Eye className="h-3.5 w-3.5" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-7 w-7 text-ios-red"
-                            aria-label="ลบ"
-                            onClick={(event) => {
-                              event.stopPropagation()
-                              setPendingDelete(tx)
-                            }}
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </Button>
+                        <div className="flex items-center justify-center">
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-7 w-7"
+                                aria-label="ตัวเลือกเพิ่มเติม"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end" className="w-40">
+                              <DropdownMenuItem
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  setDetail(tx)
+                                }}
+                              >
+                                <Eye className="mr-2 h-3.5 w-3.5" />
+                                ดูรายละเอียด
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  openEdit(tx)
+                                }}
+                              >
+                                <Pencil className="mr-2 h-3.5 w-3.5" />
+                                แก้ไข
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  openCopy(tx)
+                                }}
+                              >
+                                <Copy className="mr-2 h-3.5 w-3.5" />
+                                ทำซ้ำ
+                              </DropdownMenuItem>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                className="text-ios-red"
+                                onClick={(event) => {
+                                  event.stopPropagation()
+                                  setPendingDelete(tx)
+                                }}
+                              >
+                                <Trash2 className="mr-2 h-3.5 w-3.5" />
+                                ลบ
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
                         </div>
                       </td>
                     </tr>

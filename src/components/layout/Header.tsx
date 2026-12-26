@@ -3,7 +3,12 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from '@/lib/nav'
-import { VISUAL_THEMES, visualThemeBackground } from '@/lib/themes'
+import {
+  VISUAL_THEMES,
+  VISUAL_THEME_GROUPS,
+  visualThemeBackground,
+  visualThemeGroup,
+} from '@/lib/themes'
 import { useData } from '@/lib/store'
 import { budgetStatuses, creditCardSummary, creditUsed, latestRecordedTransactions } from '@/lib/analytics'
 import { categoryLabelForTx } from '@/lib/types'
@@ -104,6 +109,12 @@ export function Header({ onMenuClick }: HeaderProps) {
   }, [])
 
   const active = NAV_ITEMS.find((item) => location.pathname.startsWith(item.href))
+  const extraTitle =
+    location.pathname === '/forecast'
+      ? 'พยากรณ์เงินสด'
+      : location.pathname === '/liabilities/payoff'
+        ? 'จำลองการโปะ'
+        : 'ภาพรวม'
 
   const alerts = useMemo<HeaderAlert[]>(() => {
     const list: HeaderAlert[] = []
@@ -193,6 +204,17 @@ export function Header({ onMenuClick }: HeaderProps) {
   const unreadAlerts = alerts.filter((alert) => !dismissed.has(alert.id))
   const unread = unreadAlerts.length
   const recent = useMemo(() => latestRecordedTransactions(transactions, 3), [transactions])
+  const groupedAlerts = [
+    { label: 'ต้องด่วน', tone: 'danger' as const },
+    { label: 'ใกล้ครบกำหนด', tone: 'warning' as const },
+    { label: 'ข้อมูล', tone: 'info' as const },
+    { label: 'ปกติ', tone: 'success' as const },
+  ]
+    .map((group) => ({
+      ...group,
+      items: alerts.filter((alert) => alert.tone === group.tone),
+    }))
+    .filter((group) => group.items.length > 0)
 
   const markAllRead = () => {
     setDismissed(new Set(alerts.map((alert) => alert.id)))
@@ -226,7 +248,7 @@ export function Header({ onMenuClick }: HeaderProps) {
 
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-bold text-ios-label-primary md:text-xl">
-            {active?.label ?? 'ภาพรวม'}
+            {active?.label ?? extraTitle}
           </h1>
           <p className="hidden truncate text-xs text-ios-label-tertiary sm:block">
             ยินดีต้อนรับกลับมา {preferences.displayName}
@@ -301,31 +323,43 @@ export function Header({ onMenuClick }: HeaderProps) {
             <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-ios-label-tertiary">
               ธีมสี
             </p>
-            <div className="mt-2 grid grid-cols-4 gap-2">
-              {VISUAL_THEMES.map((item) => {
-                const active = visualTheme === item.id
+            <div className="mt-2 space-y-2">
+              {VISUAL_THEME_GROUPS.map((group) => {
+                const items = VISUAL_THEMES.filter((item) => visualThemeGroup(item) === group.id)
+                if (items.length === 0) return null
                 return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    title={item.name}
-                    onClick={() => {
-                      setVisualTheme(item.id)
-                      toast.success(`ธีม: ${item.name}`)
-                    }}
-                    className={
-                      'overflow-hidden rounded-lg border-2 transition-transform hover:scale-105 ' +
-                      (active ? 'border-ios-blue' : 'border-transparent')
-                    }
-                  >
-                    <span
-                      className="block h-9 w-full bg-cover bg-center"
-                      style={{ backgroundImage: visualThemeBackground(item) }}
-                    />
-                    <span className="block truncate bg-ios-card px-1 py-0.5 text-[10px] text-ios-label-secondary">
-                      {item.name}
-                    </span>
-                  </button>
+                  <div key={group.id}>
+                    <p className="mb-1 text-[10px] text-ios-label-tertiary">{group.label}</p>
+                    <div className="grid grid-cols-4 gap-2">
+                      {items.map((item) => {
+                        const active = visualTheme === item.id
+                        return (
+                          <button
+                            key={item.id}
+                            type="button"
+                            title={item.name}
+                            aria-pressed={active}
+                            onClick={() => {
+                              setVisualTheme(item.id)
+                              toast.success(`ธีม: ${item.name}`)
+                            }}
+                            className={
+                              'overflow-hidden rounded-lg border-2 transition-transform hover:scale-105 ' +
+                              (active ? 'border-ios-blue' : 'border-transparent')
+                            }
+                          >
+                            <span
+                              className="block h-9 w-full bg-cover bg-center"
+                              style={{ backgroundImage: visualThemeBackground(item) }}
+                            />
+                            <span className="block truncate bg-ios-card px-1 py-0.5 text-[10px] text-ios-label-secondary">
+                              {item.name}
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
                 )
               })}
             </div>
@@ -378,42 +412,49 @@ export function Header({ onMenuClick }: HeaderProps) {
                   </p>
                 </div>
               ) : (
-                <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
-                  {alerts.map((alert) => {
-                    const Icon = alert.icon
-                    const read = dismissed.has(alert.id)
-                    return (
-                      <li key={alert.id}>
-                        <button
-                          type="button"
-                          onClick={() => openAlert(alert)}
-                          className={cn(
-                            'flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900',
-                            read && 'opacity-55'
-                          )}
-                        >
-                          <span
-                            className={cn(
-                              'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
-                              TONE_CLASSES[alert.tone]
-                            )}
-                          >
-                            <Icon className="h-3.5 w-3.5" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-xs font-semibold text-ios-label-primary">
-                              {alert.title}
-                            </span>
-                            <span className="mt-0.5 block text-[11px] leading-snug text-ios-label-tertiary">
-                              {alert.description}
-                            </span>
-                          </span>
-                          {!read && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ios-red" />}
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
+                groupedAlerts.map((group) => (
+                  <div key={group.label}>
+                    <div className="border-b border-ios-gray-5 bg-ios-bg-secondary/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary dark:border-gray-800 dark:bg-gray-900/60">
+                      {group.label} ({group.items.length})
+                    </div>
+                    <ul className="divide-y divide-ios-gray-5 dark:divide-gray-800">
+                      {group.items.map((alert) => {
+                        const Icon = alert.icon
+                        const read = dismissed.has(alert.id)
+                        return (
+                          <li key={alert.id}>
+                            <button
+                              type="button"
+                              onClick={() => openAlert(alert)}
+                              className={cn(
+                                'flex w-full items-start gap-2.5 px-3 py-2.5 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900',
+                                read && 'opacity-55'
+                              )}
+                            >
+                              <span
+                                className={cn(
+                                  'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+                                  TONE_CLASSES[alert.tone]
+                                )}
+                              >
+                                <Icon className="h-3.5 w-3.5" />
+                              </span>
+                              <span className="min-w-0 flex-1">
+                                <span className="block truncate text-xs font-semibold text-ios-label-primary">
+                                  {alert.title}
+                                </span>
+                                <span className="mt-0.5 block text-[11px] leading-snug text-ios-label-tertiary">
+                                  {alert.description}
+                                </span>
+                              </span>
+                              {!read && <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ios-red" />}
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                  </div>
+                ))
               )}
 
               {recent.length > 0 && (

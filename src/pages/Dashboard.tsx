@@ -81,6 +81,23 @@ const PERIODS: Array<{ value: DashboardPeriod; label: string }> = [
   { value: 'custom', label: 'กำหนดเอง' },
 ]
 
+/** Responsive spans: 1 col mobile, 2 cols tablet, 12 cols desktop. */
+const WIDGET_LAYOUT: Record<string, string> = {
+  hero: 'md:col-span-2 lg:col-span-12',
+  quick: 'md:col-span-2 lg:col-span-12',
+  stats: 'md:col-span-2 lg:col-span-12',
+  creditDue: 'lg:col-span-6',
+  liabilityDue: 'lg:col-span-6',
+  safeToSpend: 'lg:col-span-6',
+  forecast: 'lg:col-span-6',
+  budget: 'lg:col-span-6',
+  charts: 'md:col-span-2 lg:col-span-12',
+  waterfall: 'md:col-span-2 lg:col-span-12',
+  calendar: 'lg:col-span-6',
+  cards: 'lg:col-span-6',
+  recent: 'md:col-span-2 lg:col-span-12',
+}
+
 const WIDGET_LABELS: Record<string, string> = {
   hero: 'ยอดคงเหลือ',
   quick: 'เมนูด่วน',
@@ -1171,10 +1188,25 @@ export function Dashboard() {
         </div>
       )}
 
-      {data.preferences.widgetOrder
-        .filter((key) => data.preferences.widgets[key] !== false)
-        .map((key) => widgetMap[key])
-        .filter(Boolean)}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-row-dense lg:grid-cols-12">
+        {data.preferences.widgetOrder
+          .filter((key) => data.preferences.widgets[key] !== false)
+          .map((key) => {
+            const widget = widgetMap[key]
+            if (!widget) return null
+            return (
+              <div
+                key={key}
+                className={cn(
+                  'min-w-0 [&>div]:h-full',
+                  WIDGET_LAYOUT[key] ?? 'md:col-span-2 lg:col-span-12'
+                )}
+              >
+                {widget}
+              </div>
+            )
+          })}
+      </div>
 
       <InvestmentDialog open={investmentOpen} onOpenChange={setInvestmentOpen} />
       <TransactionDetailDialog transaction={detailTx} onClose={() => setDetailTx(null)} />

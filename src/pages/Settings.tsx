@@ -5,8 +5,21 @@ import { useData } from '@/lib/store'
 import { accountBalance } from '@/lib/analytics'
 import { backend } from '@/lib/backend'
 import { useTheme } from '@/providers/ThemeProvider'
-import { VISUAL_THEMES, visualThemeBackground } from '@/lib/themes'
-import { APP_VERSION } from '@/lib/version'
+import {
+  VISUAL_THEMES,
+  VISUAL_THEME_GROUPS,
+  visualThemeBackground,
+  visualThemeGroup,
+} from '@/lib/themes'
+import { APP_VERSION, APP_VERSION_DATE } from '@/lib/version'
+import { CHANGELOG_HIGHLIGHTS } from '@/lib/changelog'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { formatMoney, todayISO } from '@/lib/format'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -119,6 +132,7 @@ export function Settings() {
   const backgroundFileRef = useRef<HTMLInputElement>(null)
   const [avatarBusy, setAvatarBusy] = useState(false)
   const avatarFileRef = useRef<HTMLInputElement>(null)
+  const [changelogOpen, setChangelogOpen] = useState(false)
 
   useEffect(() => {
     setDisplayName(preferences.displayName)
@@ -430,36 +444,50 @@ export function Settings() {
                     เปลี่ยนสี เงา และฟอนต์ทั้งแอป
                   </span>
                 </div>
-                <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-                  {VISUAL_THEMES.map((item) => {
-                    const active = visualTheme === item.id
+                <div className="mt-2 space-y-3">
+                  {VISUAL_THEME_GROUPS.map((group) => {
+                    const items = VISUAL_THEMES.filter((item) => visualThemeGroup(item) === group.id)
+                    if (items.length === 0) return null
                     return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setVisualTheme(item.id)}
-                        className={`group relative overflow-hidden rounded-ios border-2 text-left transition-all ${
-                          active
-                            ? 'border-ios-blue shadow-ios-lg'
-                            : 'border-transparent hover:border-ios-gray-4'
-                        }`}
-                      >
-                        <span
-                          className="block h-20 w-full bg-cover bg-center"
-                          style={{ backgroundImage: visualThemeBackground(item) }}
-                        />
-                        <span className="flex items-center justify-between gap-1 bg-ios-card px-2 py-1.5">
-                          <span className="truncate text-xs font-medium text-ios-label-primary">
-                            {item.name}
-                          </span>
-                          {item.dark && (
-                            <span className="rounded-full bg-ios-label-primary/10 px-1.5 text-[9px] text-ios-label-tertiary">
-                              dark
-                            </span>
-                          )}
-                          {active && <span className="h-2 w-2 shrink-0 rounded-full bg-ios-blue" />}
-                        </span>
-                      </button>
+                      <div key={group.id}>
+                        <p className="mb-1.5 text-[11px] font-medium text-ios-label-tertiary">
+                          {group.label}
+                        </p>
+                        <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                          {items.map((item) => {
+                            const active = visualTheme === item.id
+                            return (
+                              <button
+                                key={item.id}
+                                type="button"
+                                aria-pressed={active}
+                                onClick={() => setVisualTheme(item.id)}
+                                className={`group relative overflow-hidden rounded-ios border-2 text-left transition-all ${
+                                  active
+                                    ? 'border-ios-blue shadow-ios-lg'
+                                    : 'border-transparent hover:border-ios-gray-4'
+                                }`}
+                              >
+                                <span
+                                  className="block h-20 w-full bg-cover bg-center"
+                                  style={{ backgroundImage: visualThemeBackground(item) }}
+                                />
+                                <span className="flex items-center justify-between gap-1 bg-ios-card px-2 py-1.5">
+                                  <span className="truncate text-xs font-medium text-ios-label-primary">
+                                    {item.name}
+                                  </span>
+                                  {item.dark && (
+                                    <span className="rounded-full bg-ios-label-primary/10 px-1.5 text-[9px] text-ios-label-tertiary">
+                                      dark
+                                    </span>
+                                  )}
+                                  {active && <span className="h-2 w-2 shrink-0 rounded-full bg-ios-blue" />}
+                                </span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
                     )
                   })}
                 </div>
@@ -624,6 +652,18 @@ export function Settings() {
                   <span className="font-medium text-ios-label-primary">{value}</span>
                 </div>
               ))}
+              <div className="flex items-center justify-between gap-2 border-t border-ios-gray-5 pt-2 dark:border-gray-800">
+                <span className="text-[11px] text-ios-label-tertiary">
+                  อัปเดต {APP_VERSION_DATE}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setChangelogOpen(true)}
+                >
+                  ประวัติการอัปเดต
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </TabsContent>
@@ -640,8 +680,34 @@ export function Settings() {
       />
 
       <p className={cn('pb-2 text-center text-xs text-ios-label-tertiary')}>
-        ข้อมูลถูกเก็บไว้ในเครื่องของคุณ (localStorage)
+        ข้อมูลซิงก์กับ Google Sheets • แคชในเครื่องเพื่อเปิดเร็ว
       </p>
+
+      <Dialog open={changelogOpen} onOpenChange={setChangelogOpen}>
+        <DialogContent className="max-h-[80vh] max-w-lg overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>ประวัติการอัปเดต</DialogTitle>
+            <DialogDescription>สรุปการเปลี่ยนแปลงล่าสุดของ MyWealth</DialogDescription>
+          </DialogHeader>
+          <div className="mt-2 space-y-4">
+            {CHANGELOG_HIGHLIGHTS.map((entry) => (
+              <div key={entry.version}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <p className="text-sm font-semibold text-ios-label-primary">
+                    เวอร์ชัน {entry.version}
+                  </p>
+                  <span className="text-[11px] text-ios-label-tertiary">{entry.date}</span>
+                </div>
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-xs text-ios-label-secondary">
+                  {entry.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

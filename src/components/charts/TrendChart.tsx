@@ -90,7 +90,7 @@ export function TrendChart({
             />
             <Bar
               dataKey="income"
-              fill="#34c759"
+              fill="var(--color-ios-green)"
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
               isAnimationActive
@@ -104,7 +104,7 @@ export function TrendChart({
             />
             <Bar
               dataKey="expense"
-              fill="#ff3b30"
+              fill="var(--color-ios-red)"
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
               isAnimationActive
