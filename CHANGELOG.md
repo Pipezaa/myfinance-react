@@ -29,7 +29,8 @@
 - Trend chart bars now skip their growth animation when the OS asks for reduced motion.
 - Replaced `transition-all` on the sidebar, credit-card usage bar (now `scaleX`), theme cards, progress bars, balance-sheet bars and the header search button with explicit properties.
 - Buttons and command-palette rows dip slightly on press (disabled for reduced motion).
-- Improvement plans for the remaining motion work live in `plans/` (dashboard reorder remains).
+- Dashboard widget reordering glides between slots on desktop (View Transitions); it stays instant on mobile and with reduced motion.
+- Improvement plans for the motion work live in `plans/` (all seven are implemented).
 
 ---
 

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
@@ -32,6 +33,7 @@ import {
 } from '@/lib/analytics'
 import { formatMoney, currentMonthKey, formatPrice, formatShortDate, toISODate, todayISO } from '@/lib/format'
 import { buildCashFlowForecast } from '@/lib/forecast'
+import { withViewTransition } from '@/lib/viewTransition'
 import type { Transaction } from '@/lib/types'
 import { categoryLabelForTx, primaryCategoryForTx, ACCOUNT_TYPE_LABELS } from '@/lib/types'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
@@ -154,6 +156,18 @@ export function Dashboard() {
   const widgetListRef = useRef<HTMLDivElement>(null)
   const [investmentOpen, setInvestmentOpen] = useState(false)
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
+  // Widgets only get a view-transition name while a reorder is being animated,
+  // so the theme crossfade still treats the page as one snapshot.
+  const [widgetTransitionNames, setWidgetTransitionNames] = useState(false)
+
+  const animateOrder = (apply: () => void) => {
+    if (typeof window === 'undefined' || !window.matchMedia('(min-width: 768px)').matches) {
+      apply()
+      return
+    }
+    flushSync(() => setWidgetTransitionNames(true))
+    void withViewTransition(apply, 'widgets').finally(() => setWidgetTransitionNames(false))
+  }
 
   const range = useMemo(
     () => (period === 'custom' ? customDateRange(customStart, customEnd) : periodRange(period)),
@@ -1141,7 +1155,7 @@ export function Dashboard() {
 
   const endWidgetDrag = (event: PointerEvent<HTMLDivElement>) => {
     if (dragKey && dragOverKey && dragKey !== dragOverKey) {
-      data.moveWidgetTo(dragKey, dragOverKey)
+      animateOrder(() => data.moveWidgetTo(dragKey, dragOverKey))
     }
     setDragKey(null)
     setDragOverKey(null)
@@ -1199,6 +1213,9 @@ export function Dashboard() {
             return (
               <div
                 key={key}
+                style={
+                  widgetTransitionNames ? { viewTransitionName: `widget-${key}` } : undefined
+                }
                 className={cn(
                   'min-w-0 [&>div]:h-full',
                   WIDGET_LAYOUT[key] ?? 'md:col-span-2 lg:col-span-12'
@@ -1267,7 +1284,7 @@ export function Dashboard() {
                 <div className="flex flex-col">
                   <button
                     type="button"
-                    onClick={() => data.moveWidget(key, 'up')}
+                    onClick={() => animateOrder(() => data.moveWidget(key, 'up'))}
                     className="rounded-md p-0.5 text-ios-label-tertiary hover:bg-ios-bg-secondary dark:hover:bg-gray-800"
                     aria-label="เลื่อนขึ้น"
                   >
@@ -1275,7 +1292,7 @@ export function Dashboard() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => data.moveWidget(key, 'down')}
+                    onClick={() => animateOrder(() => data.moveWidget(key, 'down'))}
                     className="rounded-md p-0.5 text-ios-label-tertiary hover:bg-ios-bg-secondary dark:hover:bg-gray-800"
                     aria-label="เลื่อนลง"
                   >

@@ -16,6 +16,7 @@ export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
       'theme-color เปลี่ยนตามธีม',
       'command palette เปิด/ปิดทันที, ปิด sheet ลื่นขึ้น',
       'ปุ่ม/รายการค้นหากดแล้วมี feedback, กราฟเคารพ reduced motion',
+      'ลากสลับวิดเจ็ตบนเดสก์ท็อปมีอนิเมชันนุ่มขึ้น',
     ],
   },
   {

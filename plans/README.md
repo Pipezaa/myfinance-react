@@ -12,9 +12,17 @@ These plans are read-only specs. Do not modify source while planning. Execute on
 | 004 | Respect reduced motion in the trend chart | MEDIUM | DONE (`usePrefersReducedMotion`) |
 | 003 | Replace `transition-all` on high-traffic surfaces | MEDIUM | DONE |
 | 007 | Add press feedback to buttons and palette rows | LOW | DONE |
-| 006 | Animate dashboard widget reordering instead of jumping | MEDIUM | TODO |
+| 006 | Animate dashboard widget reordering instead of jumping | MEDIUM | DONE (`withViewTransition` + scoped root suppression) |
 
-Remaining: `006` only (View Transitions on reorder).
+All seven plans are done. Notes on the final implementation:
+
+- `src/lib/viewTransition.ts` is now shared by the theme crossfade and the widget reorder.
+- Widget `view-transition-name`s are applied only while a reorder animates (state + `flushSync`),
+  so the theme crossfade still captures the page as one snapshot.
+- `html[data-vt-scope="widgets"]::view-transition-old(root)` suppresses the page crossfade
+  (verified in Chrome: computed `animation-name: none`).
+- A 900ms safety net clears the names/scopes if the transition never reports `finished`
+  (background/throttled tabs).
 
 Rationale: 005 added `--ease-out` / `--ease-enter` / `--ease-drawer`, so 002–004 and 007 can
 reference tokens instead of literals. 001 and 002 (both HIGH) are done; 004 and 003 are

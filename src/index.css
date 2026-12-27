@@ -426,6 +426,16 @@
 ::view-transition-new(root) {
   animation-name: theme-fade-in;
 }
+/* Widget reordering: the cards themselves glide; the page behind them must not
+   crossfade (it would show the holes the cards left). */
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-drawer);
+}
+html[data-vt-scope="widgets"]::view-transition-old(root),
+html[data-vt-scope="widgets"]::view-transition-new(root) {
+  animation: none;
+}
 @keyframes theme-fade-out {
   to { opacity: 0; }
 }

@@ -1,35 +1,15 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { flushSync } from 'react-dom'
 import { VISUAL_THEMES, VISUAL_THEME_IDS } from '@/lib/themes'
 import { ensureThemeFonts } from '@/lib/fonts'
+import { withViewTransition } from '@/lib/viewTransition'
 
 type ThemeMode = 'light' | 'dark' | 'system'
 
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: (callback: () => void) => { finished: Promise<void> }
-}
-
 /** Crossfade theme changes with the View Transitions API when available. */
 function transitionTheme(apply: () => void) {
-  if (typeof document === 'undefined') {
-    apply()
-    return
-  }
-  const doc = document as DocumentWithViewTransition
-  const reduced =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!doc.startViewTransition || reduced) {
-    apply()
-    return
-  }
-  try {
-    doc.startViewTransition(() => flushSync(apply))
-  } catch {
-    apply()
-  }
+  void withViewTransition(apply, 'theme')
 }
 
 interface ThemeContextType {

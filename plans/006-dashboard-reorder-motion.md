@@ -1,6 +1,6 @@
 # 006 — Animate dashboard widget reordering instead of jumping
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: `22cdf74`
 - **Severity**: MEDIUM
 - **Category**: Missed opportunity / spatial continuity
