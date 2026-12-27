@@ -317,9 +317,26 @@ export function CommandPalette({
 
           <div className="max-h-[60vh] overflow-y-auto p-2">
             {groups.length === 0 ? (
-              <p className="px-3 py-8 text-center text-sm text-ios-label-tertiary">
-                ไม่พบผลลัพธ์สำหรับ “{query}”
-              </p>
+              <div className="px-3 py-6 text-center">
+                <p className="text-sm text-ios-label-tertiary">ไม่พบผลลัพธ์สำหรับ “{query}”</p>
+                <p className="mt-1 text-[11px] text-ios-label-tertiary">ลองค้นหาคำเหล่านี้</p>
+                <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+                  {['บัตรเครดิต', 'เงินกู้', 'งบประมาณ', 'ตั้งค่า'].map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      onClick={() => {
+                        setQuery(suggestion)
+                        setActive(0)
+                        inputRef.current?.focus()
+                      }}
+                      className="rounded-full bg-ios-bg-secondary px-2.5 py-1 text-[11px] text-ios-label-secondary transition-colors hover:bg-ios-gray-5 dark:bg-gray-900 dark:hover:bg-gray-800"
+                    >
+                      {suggestion}
+                    </button>
+                  ))}
+                </div>
+              </div>
             ) : (
               groups.map((group) => (
                 <div key={group.label} className="mb-1">
