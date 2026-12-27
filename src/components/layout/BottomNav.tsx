@@ -65,9 +65,9 @@ export function BottomNav() {
                 type="button"
                 onClick={() => openAdd('expense')}
                 aria-label="เพิ่มรายการใหม่"
-                className="-mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_12px_28px_-8px_var(--color-ios-blue)] ring-4 ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
+                className="-mt-8 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_8px_20px_-6px_var(--color-ios-blue)] ring-[3px] ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
               >
-                <Plus className="h-7 w-7" strokeWidth={2.6} />
+                <Plus className="h-6 w-6" strokeWidth={2.6} />
               </button>
             </div>
 
