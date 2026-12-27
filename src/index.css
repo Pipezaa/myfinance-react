@@ -1076,6 +1076,17 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Keep pinch-zoom enabled but stop iOS from auto-zooming focused inputs.
+   `text-sm` call-site overrides are in Tailwind's utilities layer, so this
+   unlayered rule is the one that actually wins on touch devices. */
+@media (pointer: coarse) {
+  input.text-sm,
+  textarea.text-sm,
+  select.text-sm {
+    font-size: 16px;
+  }
+}
+
 :root[data-theme="matrix"].dark {
   --shadow-ios: 0 0 0 1px rgba(0, 255, 0, 0.22), 0 8px 30px rgba(0, 255, 0, 0.18);
   --shadow-ios-lg: 0 0 0 1px rgba(0, 255, 0, 0.3), 0 14px 40px rgba(0, 255, 0, 0.24);
