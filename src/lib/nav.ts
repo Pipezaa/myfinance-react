@@ -10,7 +10,7 @@ import {
   Settings,
   Database,
 } from 'lucide-react'
-import type { ComponentType } from 'react'
+import type { LucideIcon } from 'lucide-react'
 
 export type NavGroup = 'main' | 'reports' | 'data'
 
@@ -18,7 +18,7 @@ export interface NavItem {
   id: string
   label: string
   href: string
-  icon: ComponentType<{ className?: string }>
+  icon: LucideIcon
   group: NavGroup
   primary?: boolean
 }
