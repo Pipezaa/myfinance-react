@@ -232,20 +232,7 @@ export function Dashboard() {
 
   const forecast = useMemo(() => buildCashFlowForecast(data, 30), [data])
 
-  // Keep the recent list beside the calendar (requested layout); other widgets
-  // still follow the user's saved order.
-  const orderedWidgetKeys = useMemo(() => {
-    const keys = data.preferences.widgetOrder.filter(
-      (key) => data.preferences.widgets[key] !== false
-    )
-    const calendar = keys.indexOf('calendar')
-    const recent = keys.indexOf('recent')
-    if (calendar >= 0 && recent >= 0 && recent !== calendar + 1) {
-      keys.splice(recent, 1)
-      keys.splice(calendar + 1, 0, 'recent')
-    }
-    return keys
-  }, [data.preferences.widgetOrder, data.preferences.widgets])
+
 
   // Cash bridge for the selected period: start → income/expense/debt/investment → end.
   const waterfallSteps = useMemo<WaterfallStep[]>(() => {
@@ -1203,8 +1190,9 @@ export function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-flow-row-dense lg:grid-cols-12">
-        {orderedWidgetKeys
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+        {data.preferences.widgetOrder
+          .filter((key) => data.preferences.widgets[key] !== false)
           .map((key) => {
             const widget = widgetMap[key]
             if (!widget) return null
@@ -1229,7 +1217,9 @@ export function Dashboard() {
         <SheetContent side="right" className="flex w-80 flex-col gap-0 overflow-hidden p-4">
           <SheetHeader className="shrink-0">
             <SheetTitle>ปรับแต่งหน้าภาพรวม</SheetTitle>
-            <SheetDescription>เปิด/ปิด จัดลำดับ หรือลากไอคอน ≡ เพื่อย้ายวิดเจ็ต</SheetDescription>
+            <SheetDescription>
+              เปิด/ปิด จัดลำดับ หรือลากไอคอน ≡ เพื่อย้ายวิดเจ็ต • ลำดับจะไล่ซ้าย→ขวา บน→ล่าง
+            </SheetDescription>
           </SheetHeader>
 
           <div
@@ -1263,6 +1253,16 @@ export function Dashboard() {
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm text-ios-label-primary">
                   {WIDGET_LABELS[key] ?? key}
+                </span>
+                <span
+                  className={cn(
+                    'shrink-0 rounded-full px-1.5 py-0.5 text-[9px] font-medium',
+                    WIDGET_LAYOUT[key]?.includes('lg:col-span-12')
+                      ? 'bg-ios-blue/10 text-ios-blue'
+                      : 'bg-ios-bg-secondary text-ios-label-tertiary dark:bg-gray-900'
+                  )}
+                >
+                  {WIDGET_LAYOUT[key]?.includes('lg:col-span-12') ? 'เต็ม' : 'ครึ่ง'}
                 </span>
                 <div className="flex flex-col">
                   <button

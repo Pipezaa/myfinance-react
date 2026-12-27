@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useData, type MasterKind } from '@/lib/store'
 import { accountBalance, assetStats, budgetStatuses, creditUsed } from '@/lib/analytics'
@@ -59,12 +60,50 @@ export function Masters() {
     autoPlanBudgets,
   } = data
 
-  const [tab, setTab] = useState<MasterKind>('account')
+  const [params, setParams] = useSearchParams()
+  const [tab, setTab] = useState<MasterKind>(() => {
+    const initial = params.get('tab')
+    return TABS.some((item) => item.id === initial) ? (initial as MasterKind) : 'account'
+  })
   const [search, setSearch] = useState('')
   const [budgetPeriod, setBudgetPeriod] = useState(() => currentMonthKey())
   const { openDrilldown } = useDrilldown()
   const [dialog, setDialog] = useState<{ kind: MasterKind; initial: Record<string, unknown> | null } | null>(null)
   const [pendingDelete, setPendingDelete] = useState<{ kind: MasterKind; id: string; name: string } | null>(null)
+  const handledEditRef = useRef<string | null>(null)
+  const editId = params.get('edit')
+
+  // Deep link from the command palette: /masters?tab=payee&edit=<id>
+  useEffect(() => {
+    if (!editId) {
+      handledEditRef.current = null
+      return
+    }
+    if (handledEditRef.current === editId) return
+    const requested = params.get('tab')
+    const kind = TABS.some((item) => item.id === requested)
+      ? (requested as MasterKind)
+      : tab
+    const source: Array<{ id: string }> =
+      kind === 'account'
+        ? accounts
+        : kind === 'category'
+          ? categories
+          : kind === 'asset'
+            ? assets
+            : kind === 'payee'
+              ? payees
+              : kind === 'tag'
+                ? tags
+                : kind === 'liability'
+                  ? liabilities
+                  : data.budgets
+    const entity = source.find((item) => item.id === editId)
+    if (!entity) return
+    handledEditRef.current = editId
+    setTab(kind)
+    setDialog({ kind, initial: entity as unknown as Record<string, unknown> })
+  }, [editId, params, tab, accounts, categories, assets, payees, tags, liabilities, data.budgets])
 
   const needle = search.trim().toLowerCase()
   const statuses = useMemo(() => budgetStatuses(data, budgetPeriod), [data, budgetPeriod])
@@ -270,7 +309,16 @@ export function Masters() {
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={(value) => setTab(value as MasterKind)}>
+      <Tabs
+        value={tab}
+        onValueChange={(value) => {
+          const next = new URLSearchParams(params)
+          next.set('tab', value)
+          next.delete('edit')
+          setParams(next, { replace: true })
+          setTab(value as MasterKind)
+        }}
+      >
         <TabsList
           className="no-scrollbar flex h-auto w-full justify-start gap-1 overflow-x-auto bg-transparent p-0"
           indicatorClassName="rounded-full bg-ios-blue"
@@ -710,7 +758,13 @@ export function Masters() {
           kind={dialog.kind}
           open={Boolean(dialog)}
           onOpenChange={(open) => {
-            if (!open) setDialog(null)
+            if (open) return
+            setDialog(null)
+            if (params.get('edit')) {
+              const next = new URLSearchParams(params)
+              next.delete('edit')
+              setParams(next, { replace: true })
+            }
           }}
           initial={dialog.initial}
           budgetPeriod={budgetPeriod}

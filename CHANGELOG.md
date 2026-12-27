@@ -11,6 +11,18 @@
 
 ---
 
+## [2.4.1] - 2026-12-26
+
+### Fixed (UX pass)
+
+- Dashboard widget order now matches the 2-column/12-column grid row-major order (removed dense flow); one-time migration pairs “รายการล่าสุด” with the calendar and persists it.
+- Customize sheet shows เต็ม/ครึ่ง per widget and explains left→right / top→bottom order.
+- Command palette master results now deep-link to `/masters?tab=…&edit=…` and open that master's editor (previously just opened the Masters page).
+- Masters tab is URL-synced; closing the deep-linked editor clears `edit`.
+- Mobile: re-enabled pinch zoom, added dynamic viewport height, safe-area padding for sidebar, 16px form controls on touch, sheet overscroll containment, control text selection off, dynamic `theme-color`.
+
+---
+
 ## [2.4.0] - 2026-12-26
 
 ### Added

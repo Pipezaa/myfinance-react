@@ -31,7 +31,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-screen flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 shadow-2xl backdrop-blur-xl transition-all duration-300 dark:border-gray-800',
+          'fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 pt-[env(safe-area-inset-top)] shadow-2xl backdrop-blur-xl transition-all duration-300 dark:border-gray-800',
           'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
           'lg:translate-x-0',
@@ -169,7 +169,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
         </nav>
 
         {/* Footer */}
-        <div className="border-t border-ios-gray-5 p-3 dark:border-gray-800">
+        <div className="border-t border-ios-gray-5 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] dark:border-gray-800">
           <button
             type="button"
             onClick={() => {

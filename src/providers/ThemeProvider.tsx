@@ -149,6 +149,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       // No artwork: restore the theme's CSS gradient fallback.
       root.style.removeProperty('--theme-bg-image')
     }
+
+    // Keep the mobile status bar / browser chrome in sync with the active theme.
+    const background = getComputedStyle(root).getPropertyValue('--color-ios-bg-primary').trim()
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', background || (resolvedTheme === 'dark' ? '#000000' : '#ffffff'))
   }, [visualTheme, resolvedTheme, customBackground])
 
   const setTheme = (newTheme: ThemeMode) => {

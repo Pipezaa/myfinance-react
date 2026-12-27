@@ -432,7 +432,7 @@ function mergeWidgetOrder(defaultOrder: string[], storedOrder: string[] | undefi
   return order
 }
 
-const RECENT_PAIR_KEY = 'myfin:widget-recent-pair-v1'
+const RECENT_PAIR_KEY = 'myfin:widget-recent-pair-v2'
 
 /** One-time layout tweak: put "รายการล่าสุด" next to the calendar card. */
 function pairRecentWithCalendar(order: string[]): string[] {
@@ -455,6 +455,17 @@ function loadStoredPrefs(): Preferences {
       try {
         if (localStorage.getItem(RECENT_PAIR_KEY) !== '1') {
           widgetOrder = pairRecentWithCalendar(widgetOrder)
+          // Persist the one-time pair so the customize sheet and the dashboard
+          // agree on the same row-major order.
+          localStorage.setItem(
+            PREFS_KEY,
+            JSON.stringify({
+              ...defaults,
+              ...parsed,
+              widgets: { ...defaults.widgets, ...(parsed.widgets ?? {}) },
+              widgetOrder,
+            })
+          )
           localStorage.setItem(RECENT_PAIR_KEY, '1')
         }
       } catch {
@@ -1703,7 +1714,7 @@ export function DataProvider({
 
   if (live && backendStatus === 'loading') {
     return (
-      <div className="app-backdrop min-h-screen px-4 pt-6">
+      <div className="app-backdrop min-h-dvh px-4 pt-6">
         <div className="mx-auto w-full max-w-7xl">
           <PageSkeleton withHero />
         </div>
@@ -1713,7 +1724,7 @@ export function DataProvider({
 
   if (live && backendStatus === 'error') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-ios-bg-primary px-6 text-center text-ios-label-primary">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-ios-bg-primary px-6 text-center text-ios-label-primary">
         <p className="text-base font-semibold">โหลดข้อมูลไม่สำเร็จ</p>
         <p className="max-w-sm text-sm text-ios-label-secondary">{backendError}</p>
         <button

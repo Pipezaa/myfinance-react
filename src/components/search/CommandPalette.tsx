@@ -89,6 +89,9 @@ export function CommandPalette({
     window.setTimeout(action, 0)
   }
 
+  const openMaster = (kind: string, id: string) =>
+    navigate(`/masters?tab=${kind}&edit=${encodeURIComponent(id)}`)
+
   const groups = useMemo<PaletteGroup[]>(() => {
     const text = query.trim().toLowerCase()
     const matches = (...values: Array<string | number | undefined>) =>
@@ -179,7 +182,7 @@ export function CommandPalette({
         label: item.name,
         subtitle: 'บัญชี',
         icon: <Wallet className="h-4 w-4" />,
-        run: () => navigate('/masters'),
+        run: () => openMaster('account', item.id),
       }))
 
     const categoryItems: PaletteItem[] = categories
@@ -190,7 +193,7 @@ export function CommandPalette({
         label: item.name,
         subtitle: item.type === 'income' ? 'หมวดรายรับ' : 'หมวดรายจ่าย',
         icon: <Tag className="h-4 w-4" />,
-        run: () => navigate('/masters'),
+        run: () => openMaster('category', item.id),
       }))
 
     const payeeItems: PaletteItem[] = payees
@@ -201,7 +204,7 @@ export function CommandPalette({
         label: item.name,
         subtitle: 'ผู้รับ/จ่าย',
         icon: <CreditCard className="h-4 w-4" />,
-        run: () => navigate('/masters'),
+        run: () => openMaster('payee', item.id),
       }))
 
     const assetItems: PaletteItem[] = assets
@@ -212,7 +215,7 @@ export function CommandPalette({
         label: item.name,
         subtitle: 'สินทรัพย์ลงทุน',
         icon: <TrendingUp className="h-4 w-4" />,
-        run: () => navigate('/investments'),
+        run: () => openMaster('asset', item.id),
       }))
 
     const liabilityItems: PaletteItem[] = liabilities
@@ -223,7 +226,7 @@ export function CommandPalette({
         label: item.name,
         subtitle: `คงเหลือ ${formatMoney(item.remaining, preferences)}`,
         icon: <Landmark className="h-4 w-4" />,
-        run: () => navigate('/liabilities'),
+        run: () => openMaster('liability', item.id),
       }))
 
     const tagItems: PaletteItem[] = tags
@@ -234,7 +237,7 @@ export function CommandPalette({
         label: `#${item.name}`,
         subtitle: 'แท็ก',
         icon: <Tag className="h-4 w-4" />,
-        run: () => navigate('/transactions'),
+        run: () => openMaster('tag', item.id),
       }))
 
     const result: PaletteGroup[] = [

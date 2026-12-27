@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.4.1',
+    date: '26 ธ.ค. 2026',
+    items: [
+      'ลำดับวิดเจ็ตตรงกับ grid 2 คอลัมน์',
+      'ค้นหา master แล้วเปิดรายการนั้นจริง',
+      'ปรับมือถือ: zoom, safe area, 16px inputs, overscroll',
+      'theme-color เปลี่ยนตามธีม',
+    ],
+  },
+  {
     version: '2.4.0',
     date: '26 ธ.ค. 2026',
     items: [

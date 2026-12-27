@@ -77,7 +77,7 @@ function AppShell() {
   const location = useLocation()
 
   return (
-    <div className="app-backdrop min-h-screen">
+    <div className="app-backdrop min-h-dvh">
       <PullToRefresh />
       <Sidebar
         collapsed={sidebarCollapsed}
@@ -88,7 +88,7 @@ function AppShell() {
 
       <div
         className={cn(
-          'min-h-screen transition-[padding] duration-300',
+          'min-h-dvh transition-[padding] duration-300',
           sidebarCollapsed ? 'lg:pl-[76px]' : 'lg:pl-64'
         )}
       >
@@ -138,7 +138,7 @@ function Gate() {
 
   if (status === 'checking') {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-ios-bg-primary text-ios-label-primary">
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3 bg-ios-bg-primary text-ios-label-primary">
         <div className="h-9 w-9 animate-spin rounded-full border-4 border-ios-gray-5 border-t-ios-blue" />
         <p className="text-sm text-ios-label-secondary">กำลังตรวจสอบเซสชัน…</p>
       </div>
