@@ -85,7 +85,11 @@ export function CreditCards() {
     const unpaid = summary.outstandingTransactions.filter((tx) => !tx.isPaid).map((tx) => tx.id)
     const now = new Date()
     setPayCard(card)
-    setPayFrom(sourceAccounts[0]?.id ?? '')
+    // Default to the account that can actually cover the bill, not just the first one.
+    const fundable = [...sourceAccounts].sort(
+      (a, b) => accountBalance(data, b.id) - accountBalance(data, a.id)
+    )
+    setPayFrom(fundable[0]?.id ?? '')
     setPaymentImages([])
     setPayDate(
       `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(
@@ -260,8 +264,19 @@ export function CreditCards() {
                     variant="outline"
                     size="sm"
                     className="flex-1 gap-1.5"
-                    onClick={() => openPay(card)}
-                    disabled={used <= 0}
+                    onClick={() => {
+                      // The dialog can only pay *unpaid* rows, so that is the real
+                      // condition — `used <= 0` is wrong here (an over-paid balance
+                      // can coexist with an unpaid bill). Never leave a tap silent.
+                      const unpaid = summary.outstandingTransactions.filter((tx) => !tx.isPaid)
+                      if (unpaid.length === 0) {
+                        toast.info('บัตรนี้ไม่มียอดค้างชำระ', {
+                          description: 'ยอดใหม่จะขึ้นอีกครั้งเมื่อมีรายการใช้จ่ายในรอบถัดไป',
+                        })
+                        return
+                      }
+                      openPay(card)
+                    }}
                   >
                     <Wallet className="h-4 w-4" />
                     ชำระเงิน

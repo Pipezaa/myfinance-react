@@ -28,6 +28,10 @@
 - Header shows a “ตัวอย่าง” chip while demoing; tapping it asks before resetting the sample data (`resetData` now clears the IndexedDB demo cache too).
 - Login copy states demo mode needs no password and never touches real data.
 
+### Fixed
+
+- Credit card “ชำระเงิน” was a dead tap on cards where `used` (balance-derived) had dropped to 0 while an unpaid bill still existed — e.g. right after over-paying. The button now opens the dialog whenever the card has unpaid rows, and shows an explanatory toast when there is genuinely nothing to pay. The payment dialog also defaults to the source account with the highest balance instead of the first one.
+
 ### Changed (motion)
 
 - Command palette (`Ctrl/⌘K`) now opens and closes in the same frame — the 200ms zoom/fade was adding delay to the most frequent action in the app.
