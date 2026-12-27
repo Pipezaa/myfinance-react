@@ -45,6 +45,7 @@ npm run zip:pages    # สร้าง myfinance-react-pages.zip
 - **`src/lib/api.ts`** — transport ไป GAS `/exec` ผ่าน Cloudflare Worker ก่อน แล้ว fallback ตรง; `callServer()` ใช้ `rpcAny`; token เก็บใน localStorage
 - **`src/lib/backend.ts`** — map server rows → state, save/CRUD, master mapping, HTML entity decode, asset price history, liability derivation
 - **`src/lib/store.tsx`** — DataProvider: state, IndexedDB cache, delta sync, write queue, optimistic updates, preferences (localStorage), widget order migration
+- **`src/lib/demoData.ts`** — ชุดข้อมูลตัวอย่างแบบ deterministic (12 เดือน, seed คงที่) ใช้เมื่อไม่ได้ต่อ backend; demo boot จากโค้ดทันทีแล้ว hydrate จาก IndexedDB (`myfin:demo-state:v2`)
 - **`src/lib/analytics.ts`** — รายรับ/รายจ่าย, งบดุลย้อนหลัง, บัตรเครดิต, หนี้สิน, สินทรัพย์, กระแสเงินสด
 - **`src/lib/liabilityMath.ts`** — ดอกเบี้ยรายวัน actual/365, split เงินต้น/ดอกเบี้ย, amortization/payoff simulator
 - **`src/lib/forecast.ts`** — cash-flow forecast 30/60/90 วัน (hybrid: committed + ค่าเฉลี่ย 90 วัน + override)

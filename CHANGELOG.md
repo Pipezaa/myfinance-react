@@ -21,6 +21,13 @@
 - Masters tab is URL-synced; closing the deep-linked editor clears `edit`.
 - Mobile: re-enabled pinch zoom, added dynamic viewport height, safe-area padding for sidebar, 16px form controls on touch (portrait and landscape, so iOS no longer zooms when focusing a field), sheet overscroll containment, control text selection off, dynamic `theme-color`.
 
+### Demo mode & local storage
+
+- Demo (“ดูตัวอย่างแอป”, no password) now ships a deterministic **12-month dataset**: 300+ transactions, 6 accounts incl. 2 credit cards, 17 categories, 18 payees, 6 tags, 6 assets with 12-point price history, 3 active liabilities with repayments, 18 budgets over 3 months, 2 installment plans and 70+ mapped transactions. Same seed → identical numbers on every device, so screenshots and demos always match.
+- Demo state moved from `localStorage` (whole state JSON) to **IndexedDB**, the same path as the live cache: instant deterministic boot from code, no 5 MB ceiling, no main-thread `JSON.stringify` on every edit. Old `myfin.react.state.v7` data is cleared on first run.
+- Header shows a “ตัวอย่าง” chip while demoing; tapping it asks before resetting the sample data (`resetData` now clears the IndexedDB demo cache too).
+- Login copy states demo mode needs no password and never touches real data.
+
 ### Changed (motion)
 
 - Command palette (`Ctrl/⌘K`) now opens and closes in the same frame — the 200ms zoom/fade was adding delay to the most frequent action in the app.

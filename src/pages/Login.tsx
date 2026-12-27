@@ -102,11 +102,14 @@ export function Login() {
         <button
           type="button"
           onClick={enterDemo}
-          className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 transition hover:bg-white/10"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 text-sm font-medium text-white/90 transition hover:bg-white/10 active:scale-[0.99]"
         >
           <WifiOff className="h-4 w-4" />
-          ทดลองใช้ด้วยข้อมูลตัวอย่าง (ออฟไลน์)
+          ดูตัวอย่างแอป (ข้อมูลจำลอง 1 ปี)
         </button>
+        <p className="mt-2 text-center text-[11px] leading-relaxed text-white/45">
+          ไม่ต้องใช้รหัสผ่าน · ทำงานในเครื่องทั้งหมด ไม่แตะข้อมูลจริง
+        </p>
 
         <p className="mt-4 text-center text-[11px] leading-relaxed text-white/45">
           ใช้บัญชี/รหัสผ่านเดียวกับแอปเดิม ข้อมูลซิงค์กับ Google Sheets ผ่าน Apps Script

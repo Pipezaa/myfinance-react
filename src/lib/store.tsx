@@ -9,9 +9,10 @@ import {
   type ReactNode,
 } from 'react'
 import { toast } from 'sonner'
-import { addMonths, currentMonthKey, formatMoney, toISODate } from './format'
+import { addMonths, currentMonthKey, formatMoney } from './format'
 import { backend, fetchAssetValues, fetchState } from './backend'
-import { idbGet, idbSet } from './idb'
+import { idbDelete, idbGet, idbSet } from './idb'
+import { buildDemoState } from './demoData'
 import { PageSkeleton } from '@/components/common/Skeleton'
 import {
   CATEGORY_COLORS,
@@ -32,9 +33,14 @@ import {
   type Transaction,
 } from './types'
 
-const STORAGE_KEY = 'myfin.react.state.v7'
+/** Old localStorage demo state — read once and migrated into IndexedDB. */
+const LEGACY_DEMO_KEY = 'myfin.react.state.v7'
 const PREFS_KEY = 'myfin.react.prefs.v1'
 const LIVE_CACHE_KEY = 'myfin:live-state:v4'
+/** Demo state (sample data + any edits made while demoing) lives in IndexedDB. */
+const DEMO_CACHE_KEY = 'myfin:demo-state:v2'
+/** Superseded demo caches — cleared on boot so a new dataset is not masked by old rows. */
+const DEMO_STALE_KEYS = ['myfin:demo-state:v1']
 /** One-time full sync so cached transactions gain the server `timestamp` field. */
 const RECORDED_AT_SYNC_KEY = 'myfin:recorded-at-sync'
 /** Price history (assetValues) is fetched per asset, so track when it was last pulled. */
@@ -55,320 +61,47 @@ function datetime(date: Date, hour = 12, minute = 0): string {
   return `${y}-${m}-${d}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
 }
 
-function seed(): AppState {
-  const now = new Date()
-  const day = (offset: number, hour = 12) => {
-    const value = new Date(now)
-    value.setDate(value.getDate() + offset)
-    return datetime(value, hour)
-  }
-  const prevMonthDate = addMonths(now, -1)
-  const prev = (dayOfMonth: number) =>
-    datetime(new Date(prevMonthDate.getFullYear(), prevMonthDate.getMonth(), dayOfMonth), 11)
-  const lastYear = (month: number, dayOfMonth: number) =>
-    datetime(new Date(now.getFullYear() - 1, month, dayOfMonth), 11)
-
-  const accounts: Account[] = [
-    { id: 'acc-cash', name: 'เงินสด', type: 'cash', status: 'Active', initialBalance: 25000, gradient: 'from-blue-600 to-blue-800' },
-    { id: 'acc-bank', name: 'บัญชีเงินฝาก', type: 'bank', status: 'Active', initialBalance: 78000, gradient: 'from-emerald-600 to-emerald-800' },
-    { id: 'acc-savings', name: 'บัญชีออมทรัพย์', type: 'savings', status: 'Active', initialBalance: 152000, gradient: 'from-purple-600 to-purple-800' },
-    { id: 'acc-card', name: 'บัตรเครดิต กรุงไทย', type: 'credit', status: 'Active', initialBalance: 0, creditLimit: 100000, cutoffDay: 20, dueDay: 25, gradient: 'from-sky-600 to-indigo-800' },
-    { id: 'acc-card2', name: 'บัตรเครดิต ไทยพาณิชย์', type: 'credit', status: 'Active', initialBalance: 0, creditLimit: 200000, cutoffDay: 25, dueDay: 28, gradient: 'from-fuchsia-600 to-purple-800' },
-    { id: 'acc-invest', name: 'บัญชีหลักทรัพย์', type: 'investment', status: 'Active', initialBalance: 30000, gradient: 'from-cyan-500 to-blue-700' },
-  ]
-
-  const expenseCats: Array<[string, string, string, string]> = [
-    ['อาหาร', '🍜', '#007aff', 'ค่าอาหารและเครื่องดื่ม'],
-    ['ขนส่ง', '🚌', '#34c759', 'เดินทางและคมนาคม'],
-    ['ช้อปปิ้ง', '🛍️', '#af52de', 'สินค้าและของใช้'],
-    ['บันเทิง', '🎬', '#ff9f0a', 'ภาพยนตร์และสตรีมมิ่ง'],
-    ['ที่อยู่อาศัย', '🏠', '#5856d6', 'ค่าเช่าและค่าส่วนกลาง'],
-    ['ค่าสาธารณูปโภค', '💡', '#5ac8fa', 'น้ำ ไฟ อินเทอร์เน็ต'],
-    ['สุขภาพ', '💊', '#ff2d55', 'ยาและการรักษา'],
-    ['ดอกเบี้ยจ่าย', '💸', '#ff3b30', 'ดอกเบี้ยจ่ายจากเงินกู้/บัตร'],
-    ['การศึกษา', '📚', '#ffcc00', 'คอร์สและหนังสือ'],
-    ['อื่นๆ', '📦', '#8e8e93', 'รายจ่ายเบ็ดเตล็ด'],
-  ]
-  const incomeCats: Array<[string, string, string, string]> = [
-    ['เงินเดือน', '💼', '#34c759', 'รายได้ประจำ'],
-    ['โบนัส', '🎁', '#30d158', 'โบนัสและรางวัล'],
-    ['ดอกเบี้ย', '🏦', '#5ac8fa', 'ดอกเบี้ยรับ'],
-    ['เงินปันผล', '📈', '#5856d6', 'เงินปันผลจากการลงทุน'],
-    ['รายได้อื่นๆ', '💰', '#8e8e93', 'รายได้เสริม'],
-  ]
-
-  const categories: Category[] = [
-    ...expenseCats.map(([name, icon, color, notes]) => ({
-      id: `cat-${name}`,
-      name,
-      type: 'expense' as const,
-      status: 'Active' as const,
-      icon,
-      color,
-      notes,
-    })),
-    ...incomeCats.map(([name, icon, color, notes]) => ({
-      id: `cat-${name}`,
-      name,
-      type: 'income' as const,
-      status: 'Active' as const,
-      icon,
-      color,
-      notes,
-    })),
-  ]
-
-  const assets: Asset[] = [
-    { id: 'asset-set50', name: 'หุ้น SET50', type: 'หุ้น', symbol: 'SET:SET50', status: 'Active', notes: 'กองทุนรวมดัชนี SET50' },
-    { id: 'asset-fund', name: 'กองทุนรวมผสม', type: 'กองทุน', symbol: 'K-SELECT', status: 'Active' },
-    { id: 'asset-bond', name: 'พันธบัตรรัฐบาล', type: 'พันธบัตร', status: 'Active' },
-    { id: 'asset-gold', name: 'ทองคำแท่ง', type: 'ทองคำ', symbol: 'XAU', status: 'Active' },
-    { id: 'asset-reit', name: 'REITs', type: 'อสังหาริมทรัพย์', symbol: 'SET:FTREIT', status: 'Active' },
-    { id: 'asset-btc', name: 'Bitcoin', type: 'คริปโต', symbol: 'BTC', status: 'Active' },
-  ]
-
-  const payees: Payee[] = [
-    { id: 'pay-salary', name: 'บริษัทที่ทำงาน', status: 'Active' },
-    { id: 'pay-supermarket', name: 'ซูเปอร์มาร์เก็ต', status: 'Active' },
-    { id: 'pay-restaurant', name: 'ร้านอาหาร', status: 'Active' },
-    { id: 'pay-transit', name: 'BTS / MRT', status: 'Active' },
-    { id: 'pay-netflix', name: 'Netflix', status: 'Active' },
-    { id: 'pay-electric', name: 'การไฟฟ้า', status: 'Active' },
-    { id: 'pay-landlord', name: 'เจ้าของที่พัก', status: 'Active' },
-    { id: 'pay-online', name: 'ร้านค้าออนไลน์', status: 'Active' },
-  ]
-
-  const tags: Tag[] = [
-    { id: 'tag-essential', name: 'จำเป็น', status: 'Active' },
-    { id: 'tag-luxury', name: 'ฟุ่มเฟือย', status: 'Active' },
-    { id: 'tag-family', name: 'ครอบครัว', status: 'Active' },
-    { id: 'tag-work', name: 'งาน', status: 'Active' },
-  ]
-
-  const transactions: Transaction[] = [
-    { id: uid('tx'), date: day(0, 12), type: 'expense', accountId: 'acc-cash', categoryId: 'cat-อาหาร', payeeId: 'pay-restaurant', tagIds: ['tag-essential'], amount: 150, note: 'อาหารกลางวัน', isPaid: true },
-    { id: uid('tx'), date: day(0, 8), type: 'expense', accountId: 'acc-bank', categoryId: 'cat-ขนส่ง', payeeId: 'pay-transit', tagIds: ['tag-essential'], amount: 45, note: 'BTS ไปทำงาน', isPaid: true },
-    { id: uid('tx'), date: day(-1, 9), type: 'income', accountId: 'acc-bank', categoryId: 'cat-เงินเดือน', payeeId: 'pay-salary', amount: 45000, note: 'เงินเดือนธันวาคม', isPaid: true },
-    { id: uid('tx'), date: day(-2, 19), type: 'expense', accountId: 'acc-card', categoryId: 'cat-ช้อปปิ้ง', payeeId: 'pay-online', tagIds: ['tag-luxury'], amount: 1250, note: 'ซื้อของออนไลน์', isPaid: false },
-    { id: uid('tx'), date: day(-3, 10), type: 'expense', accountId: 'acc-bank', categoryId: 'cat-ที่อยู่อาศัย', payeeId: 'pay-landlord', tagIds: ['tag-essential'], amount: 8500, note: 'ค่าเช่าห้อง', isPaid: true },
-    { id: uid('tx'), date: day(-4, 15), type: 'expense', accountId: 'acc-bank', categoryId: 'cat-ค่าสาธารณูปโภค', payeeId: 'pay-electric', tagIds: ['tag-essential'], amount: 2300, note: 'ค่าไฟฟ้า', isPaid: true },
-    { id: uid('tx'), date: day(-5, 11), type: 'income', accountId: 'acc-savings', categoryId: 'cat-ดอกเบี้ย', amount: 1250, note: 'ดอกเบี้ยออมทรัพย์', isPaid: true },
-    { id: uid('tx'), date: day(-6, 20), type: 'expense', accountId: 'acc-card', categoryId: 'cat-บันเทิง', payeeId: 'pay-netflix', tagIds: ['tag-luxury'], amount: 419, note: 'Netflix รายเดือน', isPaid: false },
-    { id: uid('tx'), date: day(-8, 18), type: 'expense', accountId: 'acc-cash', categoryId: 'cat-อาหาร', payeeId: 'pay-supermarket', tagIds: ['tag-family'], amount: 890, note: 'มื้อเย็นกับครอบครัว', isPaid: true },
-    { id: uid('tx'), date: day(-10, 13), type: 'transfer', accountId: 'acc-bank', toAccountId: 'acc-savings', amount: 5000, note: 'โอนเข้าบัญชีออม', isPaid: true },
-    { id: uid('tx'), date: day(-12, 9), type: 'income', accountId: 'acc-bank', categoryId: 'cat-โบนัส', payeeId: 'pay-salary', amount: 5000, note: 'โบนัสโปรเจกต์', isPaid: true },
-    { id: uid('tx'), date: prev(20), type: 'expense', accountId: 'acc-card2', categoryId: 'cat-ช้อปปิ้ง', payeeId: 'pay-online', tagIds: ['tag-luxury'], amount: 3200, note: 'เสื้อผ้า', isPaid: true },
-    { id: uid('tx'), date: prev(15), type: 'income', accountId: 'acc-bank', categoryId: 'cat-เงินเดือน', payeeId: 'pay-salary', amount: 45000, note: 'เงินเดือนพฤศจิกายน', isPaid: true },
-    { id: uid('tx'), date: prev(10), type: 'expense', accountId: 'acc-bank', categoryId: 'cat-สุขภาพ', payeeId: 'pay-supermarket', tagIds: ['tag-essential'], amount: 1800, note: 'ตรวจสุขภาพ', isPaid: true },
-    { id: uid('tx'), date: prev(6), type: 'expense', accountId: 'acc-cash', categoryId: 'cat-อาหาร', payeeId: 'pay-restaurant', amount: 640, note: 'อาหารเย็น', isPaid: true },
-    { id: uid('tx'), date: lastYear(11, 12), type: 'income', accountId: 'acc-bank', categoryId: 'cat-เงินเดือน', payeeId: 'pay-salary', amount: 42000, note: 'เงินเดือนธันวาคมปีก่อน', isPaid: true },
-    { id: uid('tx'), date: lastYear(11, 15), type: 'expense', accountId: 'acc-bank', categoryId: 'cat-ที่อยู่อาศัย', payeeId: 'pay-landlord', amount: 8200, note: 'ค่าเช่าปีก่อน', isPaid: true },
-    { id: uid('tx'), date: lastYear(10, 20), type: 'expense', accountId: 'acc-cash', categoryId: 'cat-อาหาร', payeeId: 'pay-supermarket', amount: 4200, note: 'อาหารทั้งเดือนปีก่อน', isPaid: true },
-  ]
-
-  // Installment example: 3-month phone purchase
-  const parentId = 'inst-phone'
-  const base = new Date(now.getFullYear(), now.getMonth() - 2, 15, 10, 0)
-  for (let index = 0; index < 3; index += 1) {
-    transactions.push({
-      id: uid('tx'),
-      date: datetime(addMonths(base, index), 10),
-      type: 'expense',
-      accountId: 'acc-card',
-      categoryId: 'cat-ช้อปปิ้ง',
-      payeeId: 'pay-online',
-      amount: 4000,
-      note: `โทรศัพท์ใหม่ (${index + 1}/3)`,
-      isPaid: index < 2,
-      installmentParentId: parentId,
-      installmentNo: index + 1,
-      installmentTotal: 3,
-    })
-  }
-
-  // Sample card payment so payment history is visible
-  transactions.push({
-    id: uid('tx'),
-    date: day(-15, 10),
-    type: 'transfer',
-    accountId: 'acc-bank',
-    toAccountId: 'acc-card',
-    amount: 5000,
-    note: 'ชำระบัตรเครดิต กรุงไทย',
-    isPaid: true,
-  })
-
-  const investmentTransactions: InvestmentTx[] = [
-    { id: uid('inv'), date: day(-60, 10), assetId: 'asset-set50', cashAccountId: 'acc-invest', type: 'Buy', units: 10, price: 5000, fees: 50, amount: 50050, note: 'ซื้อ SET50' },
-    { id: uid('inv'), date: day(-45, 10), assetId: 'asset-fund', cashAccountId: 'acc-savings', type: 'Buy', units: 2000, price: 10, fees: 20, amount: 20020, note: 'ซื้อกองทุนผสม' },
-    { id: uid('inv'), date: day(-40, 10), assetId: 'asset-bond', cashAccountId: 'acc-savings', type: 'Buy', units: 50, price: 1000, fees: 0, amount: 50000, note: 'ซื้อพันธบัตร' },
-    { id: uid('inv'), date: day(-30, 10), assetId: 'asset-gold', cashAccountId: 'acc-bank', type: 'Buy', units: 2, price: 15000, fees: 100, amount: 30100, note: 'ซื้อทองคำ' },
-    { id: uid('inv'), date: day(-25, 10), assetId: 'asset-reit', cashAccountId: 'acc-bank', type: 'Buy', units: 4000, price: 10, fees: 40, amount: 40040, note: 'ซื้อ REITs' },
-    { id: uid('inv'), date: day(-20, 10), assetId: 'asset-btc', cashAccountId: 'acc-bank', type: 'Buy', units: 0.01, price: 1000000, fees: 30, amount: 10030, note: 'ซื้อ BTC' },
-    { id: uid('inv'), date: day(-5, 10), assetId: 'asset-set50', cashAccountId: 'acc-invest', type: 'Dividend', units: 0, price: 0, fees: 0, amount: 800, note: 'เงินปันผล SET50' },
-  ]
-
-  // assetValues.store price PER UNIT (matching the original app's semantics)
-  const pricePoint = (assetId: string, monthOffset: number, value: number) => ({
-    id: uid('val'),
-    assetId,
-    date: toISODate(addMonths(now, monthOffset)),
-    value,
-  })
-  const assetValues: AssetValue[] = [
-    pricePoint('asset-set50', -2, 4850),
-    pricePoint('asset-set50', -1, 5200),
-    pricePoint('asset-set50', 0, 5500),
-    pricePoint('asset-fund', -2, 9.2),
-    pricePoint('asset-fund', -1, 9.8),
-    pricePoint('asset-fund', 0, 10.5),
-    pricePoint('asset-bond', -2, 1000),
-    pricePoint('asset-bond', -1, 1005),
-    pricePoint('asset-bond', 0, 1010),
-    pricePoint('asset-gold', -2, 14800),
-    pricePoint('asset-gold', -1, 15500),
-    pricePoint('asset-gold', 0, 16800),
-    pricePoint('asset-reit', -2, 10.3),
-    pricePoint('asset-reit', -1, 9.8),
-    pricePoint('asset-reit', 0, 9.55),
-    pricePoint('asset-btc', -2, 980000),
-    pricePoint('asset-btc', -1, 1100000),
-    pricePoint('asset-btc', 0, 1240000),
-  ]
-
-  const liaPay = (daysAgo: number, principal: number, interest: number, accountId: string) => ({
-    id: uid('liapay'),
-    date: day(-daysAgo, 10),
-    amount: principal + interest,
-    principal,
-    interest,
-    accountId,
-  })
-
-  const liabilities: Liability[] = [
-    {
-      id: 'lia-home', name: 'สินเชื่อที่อยู่อาศัย', type: 'mortgage', status: 'Active',
-      principal: 3000000, remaining: 2450000, rate: 4.5, monthly: 15500, dueDay: 1,
-      notes: 'ธนาคารกสิกรไทย',
-      payments: [liaPay(38, 3450, 9200, 'acc-bank'), liaPay(8, 3600, 9080, 'acc-bank')],
-    },
-    {
-      id: 'lia-car', name: 'สินเชื่อรถยนต์', type: 'auto', status: 'Active',
-      principal: 500000, remaining: 280000, rate: 3.9, monthly: 8500, dueDay: 15,
-      payments: [liaPay(40, 5950, 940, 'acc-bank'), liaPay(10, 6000, 910, 'acc-bank')],
-    },
-    {
-      id: 'lia-study', name: 'กู้ยืมการศึกษา', type: 'education', status: 'Active',
-      principal: 200000, remaining: 85000, rate: 1.5, monthly: 2000, dueDay: 10,
-      payments: [liaPay(12, 1500, 106, 'acc-savings')],
-    },
-    {
-      id: 'lia-personal', name: 'สินเชื่อส่วนบุคคล', type: 'personal', status: 'Inactive',
-      principal: 150000, remaining: 0, rate: 12, monthly: 0, dueDay: 5,
-      notes: 'ปิดบัญชีแล้ว', payments: [],
-    },
-  ]
-
-  const budgets: Budget[] = [
-    { id: 'bud-food', categoryId: 'cat-อาหาร', amount: 8000, period: currentMonthKey(now) },
-    { id: 'bud-transport', categoryId: 'cat-ขนส่ง', amount: 3000, period: currentMonthKey(now) },
-    { id: 'bud-shopping', categoryId: 'cat-ช้อปปิ้ง', amount: 5000, period: currentMonthKey(now) },
-    { id: 'bud-fun', categoryId: 'cat-บันเทิง', amount: 2000, period: currentMonthKey(now) },
-    { id: 'bud-utility', categoryId: 'cat-ค่าสาธารณูปโภค', amount: 3000, period: currentMonthKey(now) },
-    { id: 'bud-food-prev', categoryId: 'cat-อาหาร', amount: 7600, period: currentMonthKey(prevMonthDate) },
-    { id: 'bud-transport-prev', categoryId: 'cat-ขนส่ง', amount: 2800, period: currentMonthKey(prevMonthDate) },
-    { id: 'bud-shopping-prev', categoryId: 'cat-ช้อปปิ้ง', amount: 4500, period: currentMonthKey(prevMonthDate) },
-    { id: 'bud-fun-prev', categoryId: 'cat-บันเทิง', amount: 1800, period: currentMonthKey(prevMonthDate) },
-    { id: 'bud-utility-prev', categoryId: 'cat-ค่าสาธารณูปโภค', amount: 3200, period: currentMonthKey(prevMonthDate) },
-  ]
-
-  const preferences: Preferences = {
-    displayName: 'ผู้ใช้ MyWealth',
-    email: 'user@mywealth.app',
-    phone: '081-234-5678',
-    currency: 'THB',
-    dateFormat: 'DD/MM/YYYY',
-    language: 'th',
-    savingsGoal: 30,
-    notifications: { cardDue: true, budget: true, weekly: false, goal: true, marketing: false },
-    widgets: {
-      hero: true,
-      quick: true,
-      stats: true,
-      budget: true,
-      charts: true,
-      calendar: true,
-      cards: true,
-      recent: true,
-      creditDue: true,
-      liabilityDue: true,
-      safeToSpend: true,
-      forecast: true,
-      waterfall: true,
-    },
-    widgetOrder: [
-      'hero',
-      'quick',
-      'stats',
-      'creditDue',
-      'liabilityDue',
-      'safeToSpend',
-      'forecast',
-      'budget',
-      'charts',
-      'waterfall',
-      'calendar',
-      'recent',
-      'cards',
-    ],
-  }
-
-  return {
-    accounts,
-    categories,
-    assets,
-    payees,
-    tags,
-    liabilities,
-    budgets,
-    transactions,
-    investmentTransactions,
-    assetValues,
-    preferences,
-  }
+/** Demo dataset — deterministic, generated in ./demoData. */
+function demoState(): AppState {
+  return buildDemoState()
 }
 
-function load(): AppState {
+/** Read persisted preferences only when the user actually has some. */
+function storedPrefsOrNull(): Preferences | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<AppState>
-      const base = seed()
-      return {
-        accounts: parsed.accounts ?? base.accounts,
-        categories: parsed.categories ?? base.categories,
-        assets: parsed.assets ?? base.assets,
-        payees: parsed.payees ?? base.payees,
-        tags: parsed.tags ?? base.tags,
-        liabilities: parsed.liabilities ?? base.liabilities,
-        budgets: parsed.budgets ?? base.budgets,
-        transactions: parsed.transactions ?? base.transactions,
-        investmentTransactions: parsed.investmentTransactions ?? base.investmentTransactions,
-        assetValues: parsed.assetValues ?? base.assetValues,
-        preferences: (() => {
-          const merged = { ...base.preferences, ...(parsed.preferences ?? {}) }
-          return {
-            ...merged,
-            widgets: { ...base.preferences.widgets, ...(merged.widgets ?? {}) },
-            widgetOrder: mergeWidgetOrder(base.preferences.widgetOrder, merged.widgetOrder),
-          }
-        })(),
-      }
-    }
+    if (!localStorage.getItem(PREFS_KEY)) return null
   } catch {
-    /* ignore corrupt storage */
+    return null
   }
-  return seed()
+  return loadStoredPrefs()
+}
+
+/** Layer saved demo edits (IndexedDB / legacy localStorage) over a fresh dataset. */
+function mergeDemoState(saved: Partial<AppState>, base: AppState): AppState {
+  return {
+    accounts: saved.accounts ?? base.accounts,
+    categories: saved.categories ?? base.categories,
+    assets: saved.assets ?? base.assets,
+    payees: saved.payees ?? base.payees,
+    tags: saved.tags ?? base.tags,
+    liabilities: saved.liabilities ?? base.liabilities,
+    budgets: saved.budgets ?? base.budgets,
+    transactions: saved.transactions ?? base.transactions,
+    investmentTransactions: saved.investmentTransactions ?? base.investmentTransactions,
+    assetValues: saved.assetValues ?? base.assetValues,
+    preferences: (() => {
+      const merged = {
+        ...base.preferences,
+        ...(storedPrefsOrNull() ?? {}),
+        ...(saved.preferences ?? {}),
+      }
+      return {
+        ...merged,
+        widgets: { ...base.preferences.widgets, ...(merged.widgets ?? {}) },
+        widgetOrder: mergeWidgetOrder(base.preferences.widgetOrder, merged.widgetOrder),
+      }
+    })(),
+  }
 }
 
 function emptyPreferences(): Preferences {
@@ -603,9 +336,12 @@ export function DataProvider({
   mode?: DataMode
 }) {
   const live = mode === 'live'
-  const [state, setState] = useState<AppState>(() => (live ? emptyState() : load()))
+  // Demo boots from the in-code sample data (no I/O, instant paint), then saved
+  // edits are layered on from IndexedDB.
+  const [state, setState] = useState<AppState>(() => (live ? emptyState() : demoState()))
   const stateRef = useRef(state)
   stateRef.current = state
+  const demoHydratedRef = useRef(live)
 
   const [backendStatus, setBackendStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>(
     live ? 'loading' : 'ready'
@@ -762,6 +498,43 @@ export function DataProvider({
     }
   }, [live, refreshFromServer])
 
+  /** Demo mode: restore edits saved in IndexedDB (or the pre-2.5 localStorage copy). */
+  useEffect(() => {
+    if (live) return
+    let cancelled = false
+
+    const hydrate = async () => {
+      // The pre-2.5 demo stored the whole state in localStorage; drop it.
+      try {
+        localStorage.removeItem(LEGACY_DEMO_KEY)
+      } catch {
+        /* ignore */
+      }
+      DEMO_STALE_KEYS.forEach((key) => void idbDelete(key))
+
+      let saved: Partial<AppState> | null = null
+      try {
+        saved = (await idbGet<AppState>(DEMO_CACHE_KEY)) ?? null
+      } catch {
+        saved = null
+      }
+      if (cancelled) return
+      if (saved) {
+        setState((previous) => mergeDemoState(saved as Partial<AppState>, previous))
+      } else {
+        // Nothing to restore: persist the generated set right away so edits made
+        // in this session survive an immediate reload.
+        void idbSet(DEMO_CACHE_KEY, stateRef.current)
+      }
+      demoHydratedRef.current = true
+    }
+
+    void hydrate()
+    return () => {
+      cancelled = true
+    }
+  }, [live])
+
   const runBackend = useCallback(
     async (
       fn: () => Promise<{ success?: boolean; message?: string } | void>,
@@ -856,23 +629,29 @@ export function DataProvider({
   }, [live, isOnline, pendingWrites, syncError, backendStatus, backgroundSyncing])
 
   useEffect(() => {
+    // Preferences are tiny — keep them synchronous so theme/widget choices apply
+    // on the very first paint of the next visit.
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(state.preferences))
+    } catch {
+      /* ignore */
+    }
+
     if (live) {
-      try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify(state.preferences))
-      } catch {
-        /* ignore */
-      }
       if (backendStatus !== 'ready') return
       const timer = window.setTimeout(() => {
         void idbSet(LIVE_CACHE_KEY, state)
       }, 350)
       return () => window.clearTimeout(timer)
     }
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-    } catch {
-      /* storage full or unavailable */
-    }
+
+    // Demo edits go to IndexedDB (same path as the live cache) instead of the
+    // whole state in localStorage: no 5MB ceiling and no main-thread stringify.
+    if (!demoHydratedRef.current) return
+    const timer = window.setTimeout(() => {
+      void idbSet(DEMO_CACHE_KEY, state)
+    }, 400)
+    return () => window.clearTimeout(timer)
   }, [state, live, backendStatus])
 
   const addTransaction = useCallback((input: TransactionInput) => {
@@ -1615,8 +1394,12 @@ export function DataProvider({
       toast.success('โหลดข้อมูลจากเซิร์ฟเวอร์ใหม่แล้ว')
       return
     }
-    setState(seed())
-    toast.success('รีเซ็ตข้อมูลตัวอย่างแล้ว')
+    void idbDelete(DEMO_CACHE_KEY)
+    demoHydratedRef.current = true
+    setState(demoState())
+    toast.success('รีเซ็ตข้อมูลตัวอย่างแล้ว', {
+      description: 'กลับไปใช้ชุดข้อมูลสาธิตเริ่มต้น',
+    })
   }, [live, refreshFromServer])
 
   const value = useMemo<DataContextValue>(

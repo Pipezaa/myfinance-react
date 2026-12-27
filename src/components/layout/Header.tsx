@@ -22,6 +22,7 @@ import { currentMonthKey, daysUntilDate, formatMoney, toISODate } from '@/lib/fo
 import { idbGet, idbSet } from '@/lib/idb'
 import type { Transaction } from '@/lib/types'
 import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import {
   DropdownMenu,
@@ -31,7 +32,20 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { Bell, ChevronDown, Menu, Moon, Search, Sun, User, Monitor, CreditCard, Target, Check } from 'lucide-react'
+import {
+  Bell,
+  Check,
+  ChevronDown,
+  CreditCard,
+  FlaskConical,
+  Menu,
+  Monitor,
+  Moon,
+  Search,
+  Sun,
+  Target,
+  User,
+} from 'lucide-react'
 
 interface HeaderProps {
   onMenuClick: () => void
@@ -71,6 +85,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   const [dismissed, setDismissed] = useState<Set<string>>(new Set())
   const [alertsLoaded, setAlertsLoaded] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
+  const [resetDemoOpen, setResetDemoOpen] = useState(false)
 
   // Restore which alerts this device already read, then persist every change.
   useEffect(() => {
@@ -247,9 +262,23 @@ export function Header({ onMenuClick }: HeaderProps) {
         </button>
 
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-bold text-ios-label-primary md:text-xl">
-            {active?.label ?? extraTitle}
-          </h1>
+          <div className="flex min-w-0 items-center gap-2">
+            <h1 className="truncate text-lg font-bold text-ios-label-primary md:text-xl">
+              {active?.label ?? extraTitle}
+            </h1>
+            {!data.isLive && (
+              <button
+                type="button"
+                onClick={() => setResetDemoOpen(true)}
+                className="flex shrink-0 items-center gap-1 rounded-full bg-ios-orange/12 px-2 py-0.5 text-[10px] font-semibold text-ios-orange transition-colors hover:bg-ios-orange/20 active:scale-95"
+                title="กำลังใช้ข้อมูลตัวอย่าง — กดเพื่อรีเซ็ต"
+                aria-label="ข้อมูลตัวอย่าง — กดเพื่อรีเซ็ตข้อมูล"
+              >
+                <FlaskConical className="h-3 w-3" />
+                ตัวอย่าง
+              </button>
+            )}
+          </div>
           <p className="hidden truncate text-xs text-ios-label-tertiary sm:block">
             ยินดีต้อนรับกลับมา {preferences.displayName}
           </p>
@@ -506,6 +535,16 @@ export function Header({ onMenuClick }: HeaderProps) {
 
         <TransactionDetailDialog transaction={detailTx} onClose={() => setDetailTx(null)} />
         <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+
+        <ConfirmDialog
+          open={resetDemoOpen}
+          onOpenChange={setResetDemoOpen}
+          title="รีเซ็ตข้อมูลตัวอย่าง?"
+          description="ข้อมูลที่แก้ไขระหว่างทดลองใช้จะหายไป และกลับไปใช้ชุดข้อมูลสาธิตเริ่มต้น"
+          confirmLabel="รีเซ็ต"
+          destructive
+          onConfirm={() => data.resetData()}
+        />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
