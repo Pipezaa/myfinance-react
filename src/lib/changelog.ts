@@ -17,7 +17,7 @@ export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
       'command palette เปิด/ปิดทันที, ปิด sheet ลื่นขึ้น',
       'ปุ่ม/รายการค้นหากดแล้วมี feedback, กราฟเคารพ reduced motion',
       'ลากสลับวิดเจ็ตบนเดสก์ท็อปมีอนิเมชันนุ่มขึ้น',
-      'แถบเมนูล่างดีไซน์ใหม่ แบบ floating + pill เลื่อนตามแท็บ',
+      'แถบเมนูล่างดีไซน์ใหม่: icon ล้วน + ปุ่มเพิ่มรายการลอยกลาง',
     ],
   },
   {

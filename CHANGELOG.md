@@ -30,7 +30,7 @@
 - Replaced `transition-all` on the sidebar, credit-card usage bar (now `scaleX`), theme cards, progress bars, balance-sheet bars and the header search button with explicit properties.
 - Buttons and command-palette rows dip slightly on press (disabled for reduced motion).
 - Dashboard widget reordering glides between slots on desktop (View Transitions); it stays instant on mobile and with reduced motion.
-- Bottom navigation rebuilt: floating glass bar with a sliding highlight pill, safe-area padding, press feedback, and "เพิ่มเติม" taking the highlight on secondary pages (Reports, Masters, Settings…).
+- Bottom navigation rebuilt: floating glass bar with icon-only tabs (ภาพรวม · รายการ · รายงาน · เพิ่มเติม), a raised centre “เพิ่มรายการ” action, sliding highlight, safe-area padding and press feedback. Secondary pages highlight “เพิ่มเติม”.
 - Improvement plans for the motion work live in `plans/` (all seven are implemented).
 
 ---

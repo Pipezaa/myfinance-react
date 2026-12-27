@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
-import { NAV_ITEMS, PRIMARY_NAV_ITEMS } from '@/lib/nav'
+import { NAV_ITEMS } from '@/lib/nav'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
 import {
   Sheet,
@@ -10,118 +10,85 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet'
-import { LayoutGrid, Plus, Search } from 'lucide-react'
+import { LayoutDashboard, LayoutGrid, List, PieChart, Plus, Search } from 'lucide-react'
 
-/** 4 primary destinations + "เพิ่มเติม". */
-const ITEM_COUNT = PRIMARY_NAV_ITEMS.length + 1
+/**
+ * Icon-only bar: ภาพรวม · รายการ · [เพิ่ม] · รายงาน · เพิ่มเติม.
+ * The centre slot is an action, not a destination, so the sliding highlight
+ * only ever sits on slots 0, 1, 3 or 4.
+ */
+const TABS = [
+  { id: 'dashboard', label: 'ภาพรวม', href: '/dashboard', icon: LayoutDashboard, slot: 0 },
+  { id: 'transactions', label: 'รายการ', href: '/transactions', icon: List, slot: 1 },
+  { id: 'reports', label: 'รายงาน', href: '/reports', icon: PieChart, slot: 3 },
+] as const
+
+const SLOT_COUNT = 5
+const MORE_SLOT = 4
 
 export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
-  const [fabHidden, setFabHidden] = useState(false)
   const { openAdd } = useTxDialog()
   const navigate = useNavigate()
   const location = useLocation()
-  // The settings form has its own primary save button near the FAB; never cover it.
-  const hideFab = location.pathname === '/settings'
 
-  const primaryIndex = PRIMARY_NAV_ITEMS.findIndex(
-    (item) => location.pathname === item.href || location.pathname.startsWith(`${item.href}/`)
+  const activeTab = TABS.find(
+    (tab) => location.pathname === tab.href || location.pathname.startsWith(`${tab.href}/`)
   )
-  // Anything outside the four primary routes lives behind "เพิ่มเติม", so that
-  // tab takes the highlight instead of leaving the bar with no active state.
-  const activeIndex = primaryIndex >= 0 ? primaryIndex : ITEM_COUNT - 1
-  const moreActive = primaryIndex < 0
-
-  // Get out of the way while reading: hide the FAB when scrolling down,
-  // bring it back when scrolling up or near the top.
-  useEffect(() => {
-    let lastY = window.scrollY
-    const onScroll = () => {
-      const y = window.scrollY
-      const delta = y - lastY
-      if (Math.abs(delta) < 6) return
-      if (y < 120) setFabHidden(false)
-      else setFabHidden(delta > 0)
-      lastY = y
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+  // Anything outside the three primary routes lives behind "เพิ่มเติม".
+  const activeSlot = activeTab?.slot ?? MORE_SLOT
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => openAdd('expense')}
-        className={cn(
-          'fixed right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_10px_30px_-6px_var(--color-ios-blue)] ring-1 ring-white/25 transition-[transform,opacity] duration-200 active:scale-95 lg:hidden',
-          'bottom-[calc(env(safe-area-inset-bottom)+5.5rem)]',
-          fabHidden || hideFab ? 'pointer-events-none translate-y-3 opacity-0' : 'opacity-100'
-        )}
-        aria-label="เพิ่มรายการ"
-        aria-hidden={fabHidden || hideFab}
-        tabIndex={fabHidden || hideFab ? -1 : 0}
-      >
-        <Plus className="h-6 w-6" strokeWidth={2.5} />
-      </button>
-
       <nav
         aria-label="เมนูหลัก"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 px-3 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] lg:hidden"
       >
-        <div className="pointer-events-auto relative mx-auto max-w-md overflow-hidden rounded-[26px] border border-black/[0.06] bg-ios-bg-primary/75 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-gray-950/75">
-          {/* Sliding highlight: one pill that travels between tabs. */}
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-y-1.5 left-0 rounded-[20px] bg-ios-blue/[0.13] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none dark:bg-white/10"
-            style={{
-              width: `calc(100% / ${ITEM_COUNT})`,
-              transform: `translateX(${activeIndex * 100}%)`,
-            }}
-          />
+        <div className="pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-black/[0.06] bg-ios-bg-primary/75 p-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-gray-950/75">
+          <div className="relative grid grid-cols-5 items-center">
+            {/* Sliding highlight — never lands on the centre action. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 rounded-[20px] bg-ios-blue/[0.13] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none dark:bg-white/10"
+              style={{
+                width: `calc(100% / ${SLOT_COUNT})`,
+                transform: `translateX(${activeSlot * 100}%)`,
+              }}
+            />
 
-          <div className="relative grid" style={{ gridTemplateColumns: `repeat(${ITEM_COUNT}, minmax(0, 1fr))` }}>
-            {PRIMARY_NAV_ITEMS.map((item, index) => {
-              const Icon = item.icon
-              const isActive = primaryIndex === index
-              return (
-                <NavLink
-                  key={item.id}
-                  to={item.href}
-                  className={cn(
-                    'relative flex flex-col items-center gap-1 rounded-[20px] px-1 pb-2.5 pt-2 text-[10.5px] font-medium transition-colors duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100',
-                    isActive ? 'text-ios-blue' : 'text-ios-label-tertiary'
-                  )}
-                >
-                  <Icon
-                    className={cn(
-                      'h-[22px] w-[22px] transition-transform duration-200',
-                      isActive ? 'scale-105' : 'scale-100'
-                    )}
-                    strokeWidth={isActive ? 2.3 : 1.9}
-                  />
-                  <span className="max-w-full truncate">{item.label}</span>
-                </NavLink>
-              )
-            })}
+            <TabLink tab={TABS[0]} active={activeTab?.id === TABS[0].id} />
+            <TabLink tab={TABS[1]} active={activeTab?.id === TABS[1].id} />
+
+            {/* Centre action: raised, filled, the only coloured control. */}
+            <div className="relative flex justify-center">
+              <button
+                type="button"
+                onClick={() => openAdd('expense')}
+                aria-label="เพิ่มรายการใหม่"
+                className="-mt-7 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_12px_28px_-8px_var(--color-ios-blue)] ring-4 ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
+              >
+                <Plus className="h-7 w-7" strokeWidth={2.6} />
+              </button>
+            </div>
+
+            <TabLink tab={TABS[2]} active={activeTab?.id === TABS[2].id} />
 
             <button
               type="button"
               onClick={() => setMoreOpen(true)}
+              aria-label="เมนูเพิ่มเติม"
               aria-expanded={moreOpen}
               className={cn(
-                'relative flex flex-col items-center gap-1 rounded-[20px] px-1 pb-2.5 pt-2 text-[10.5px] font-medium transition-colors duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100',
-                moreActive ? 'text-ios-blue' : 'text-ios-label-tertiary'
+                'relative flex h-12 items-center justify-center rounded-[20px] transition-colors duration-150 active:scale-[0.94] motion-reduce:transition-none',
+                activeSlot === MORE_SLOT
+                  ? 'text-ios-blue'
+                  : 'text-ios-label-tertiary hover:text-ios-label-secondary'
               )}
             >
               <LayoutGrid
-                className={cn(
-                  'h-[22px] w-[22px] transition-transform duration-200',
-                  moreActive ? 'scale-105' : 'scale-100'
-                )}
-                strokeWidth={moreActive ? 2.3 : 1.9}
+                className="h-6 w-6 transition-transform duration-200"
+                strokeWidth={activeSlot === MORE_SLOT ? 2.3 : 1.9}
               />
-              <span className="max-w-full truncate">เพิ่มเติม</span>
             </button>
           </div>
         </div>
@@ -207,5 +174,31 @@ export function BottomNav() {
         </SheetContent>
       </Sheet>
     </>
+  )
+}
+
+function TabLink({
+  tab,
+  active,
+}: {
+  tab: (typeof TABS)[number]
+  active: boolean
+}) {
+  const Icon = tab.icon
+  return (
+    <NavLink
+      to={tab.href}
+      aria-label={tab.label}
+      title={tab.label}
+      className={cn(
+        'relative flex h-12 items-center justify-center rounded-[20px] transition-colors duration-150 active:scale-[0.94] motion-reduce:transition-none',
+        active ? 'text-ios-blue' : 'text-ios-label-tertiary hover:text-ios-label-secondary'
+      )}
+    >
+      <Icon
+        className="h-6 w-6 transition-transform duration-200"
+        strokeWidth={active ? 2.3 : 1.9}
+      />
+    </NavLink>
   )
 }
