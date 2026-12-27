@@ -7,8 +7,8 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
-    version: '2.4.1',
-    date: '26 ธ.ค. 2026',
+    version: '2.5.0',
+    date: '27 ธ.ค. 2026',
     items: [
       'ลำดับวิดเจ็ตตรงกับ grid 2 คอลัมน์',
       'ค้นหา master แล้วเปิดรายการนั้นจริง',

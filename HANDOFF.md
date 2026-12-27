@@ -11,7 +11,7 @@
 | Path | `C:\myfinance-react` |
 | Branch | `main` |
 | Commit ล่าสุด | ดู `git log -1 --oneline` (branch `main`) |
-| Version | `2.4.1` (2026-12-26) |
+| Version | `2.5.0` (2026-12-27) |
 | Deploy | Cloudflare Pages `myfinance-react.pages.dev` (อัปโหลด zip เอง) |
 | Backend | Google Apps Script `Code.gs` ที่ `G:\My Drive\Financial Application\Code Project\DEV` |
 | สถานะ git | สะอาด ณ วันที่เขียน (ยกเว้นไฟล์นี้ที่เพิ่งสร้าง) |
@@ -181,6 +181,6 @@ src/index.css                       design tokens/themes
 ## Prompt สั้น ๆ สำหรับ AI session ใหม่
 
 > อ่าน `C:\myfinance-react\HANDOFF.md` และ `CHANGELOG.md` ก่อนทำงาน
-> โปรเจกต์ MyWealth React PWA เวอร์ชัน 2.4.1 — ดู commit ล่าสุดจาก `git log -1`
+> โปรเจกต์ MyWealth React PWA เวอร์ชัน 2.5.0 — ดู commit ล่าสุดจาก `git log -1`
 > ห้ามแก้ `Code.gs` โดยไม่ถาม, UI ภาษาไทย, deploy manual ด้วย zip
 > ตรวจ `npx tsc -b`, `npm test`, `npm run build` ก่อน commit ทุกครั้ง

@@ -44,39 +44,31 @@ export function BottomNav() {
         aria-label="เมนูหลัก"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 lg:hidden"
       >
-        {/* Floor: keeps the home-indicator band reading as part of the tab bar
-            instead of showing page content sliding underneath it. */}
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(env(safe-area-inset-bottom)+0.75rem)] bg-ios-bg-primary dark:bg-gray-950"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] h-7 bg-gradient-to-t from-ios-bg-primary to-transparent dark:from-gray-950"
-        />
-        <div className="absolute inset-x-0 bottom-0 px-3 pb-[calc(env(safe-area-inset-bottom)+0.375rem)]">
-          <div className="pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-black/[0.06] bg-ios-bg-primary/75 p-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-gray-950/75">
-            <div className="relative grid grid-cols-5 items-center">
-              {/* Sliding highlight — never lands on the centre action. */}
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 rounded-[20px] bg-ios-blue/[0.13] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none dark:bg-white/10"
-                style={{
-                  width: `calc(100% / ${SLOT_COUNT})`,
-                  transform: `translateX(${activeSlot * 100}%)`,
-                }}
-              />
+        {/* Docked bar: the glass runs to the screen edge and the home-indicator
+            inset is padding inside it, so the bar reads as attached to the
+            bottom instead of hovering above it. */}
+        <div className="pointer-events-auto border-t border-black/[0.06] bg-ios-bg-primary/80 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-2xl dark:border-white/10 dark:bg-gray-950/85">
+          <div className="relative mx-auto grid max-w-md grid-cols-5 items-center pt-1.5">
+            {/* Sliding highlight — never lands on the centre action. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 left-0 rounded-[20px] bg-ios-blue/[0.13] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none dark:bg-white/10"
+              style={{
+                width: `calc(100% / ${SLOT_COUNT})`,
+                transform: `translateX(${activeSlot * 100}%)`,
+              }}
+            />
 
             <TabLink tab={TABS[0]} active={activeTab?.id === TABS[0].id} />
             <TabLink tab={TABS[1]} active={activeTab?.id === TABS[1].id} />
 
-            {/* Centre action: raised, filled, the only coloured control. */}
+            {/* Centre action: the only raised, coloured control. */}
             <div className="relative flex justify-center">
               <button
                 type="button"
                 onClick={() => openAdd('expense')}
                 aria-label="เพิ่มรายการใหม่"
-                className="-mt-8 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_8px_20px_-6px_var(--color-ios-blue)] ring-[3px] ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
+                className="-mt-6 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_8px_20px_-6px_var(--color-ios-blue)] ring-[3px] ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
               >
                 <Plus className="h-6 w-6" strokeWidth={2.6} />
               </button>
@@ -101,7 +93,6 @@ export function BottomNav() {
                 strokeWidth={activeSlot === MORE_SLOT ? 2.3 : 1.9}
               />
             </button>
-            </div>
           </div>
         </div>
       </nav>
