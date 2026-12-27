@@ -292,7 +292,10 @@ export function CommandPalette({
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="top-[10%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 sm:top-[14%]">
+        <DialogContent
+          instant
+          className="top-[10%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 sm:top-[14%]"
+        >
           <DialogTitle className="sr-only">ค้นหาทั้งแอป</DialogTitle>
           <DialogDescription className="sr-only">
             ค้นหารายการ บัญชี หมวดหมู่ หน้า และทางลัด

@@ -6,20 +6,20 @@ These plans are read-only specs. Do not modify source while planning. Execute on
 
 | # | Plan | Severity | Status |
 |---|---|---|---|
-| 001 | Make the command palette open/close instant | HIGH | TODO |
-| 002 | Fix mobile sheet exit easing | HIGH | TODO |
-| 003 | Replace `transition-all` on high-traffic surfaces | MEDIUM | TODO |
+| 005 | Consolidate motion easings into tokens | LOW | DONE (`--ease-*` / `--duration-*` in `src/index.css`) |
+| 001 | Make the command palette open/close instant | HIGH | DONE (`instant` prop + `[data-instant]` rule) |
+| 002 | Fix mobile sheet exit easing | HIGH | DONE (`180ms var(--ease-out)`) |
 | 004 | Respect reduced motion in the trend chart | MEDIUM | TODO |
-| 005 | Consolidate motion easings into tokens | LOW | TODO |
-| 006 | Animate dashboard widget reordering instead of jumping | MEDIUM | TODO |
+| 003 | Replace `transition-all` on high-traffic surfaces | MEDIUM | TODO |
 | 007 | Add press feedback to buttons and palette rows | LOW | TODO |
+| 006 | Animate dashboard widget reordering instead of jumping | MEDIUM | TODO |
 
-Recommended order: `005 → 001 → 002 → 004 → 003 → 007 → 006`.
+Remaining recommended order: `004 → 003 → 007 → 006`.
 
-Rationale: 005 adds `--ease-out` / `--ease-enter` / `--ease-drawer`, so 002–004 and 007 can
-reference tokens instead of literals. Then 001 and 002 fix the two HIGH findings, 004 and
-003 are cleanups, 007 is a small win, and 006 (View Transitions) is the largest change and
-benefits from the tokens already existing.
+Rationale: 005 added `--ease-out` / `--ease-enter` / `--ease-drawer`, so 002–004 and 007 can
+reference tokens instead of literals. 001 and 002 (both HIGH) are done; 004 and 003 are
+cleanups, 007 is a small win, and 006 (View Transitions) is the largest change and benefits
+from the tokens already existing.
 
 Each plan is self-contained: if 005 is skipped, use the literal curves printed inside that
 plan's snippets.

@@ -78,6 +78,18 @@
   --text-shadow-hero: 0 2px 10px rgba(0, 0, 0, 0.22);
 }
 
+/* Motion tokens — one place to tune how the whole app moves.
+   Hover/press → fast + ease-out · surfaces in → enter + ease-enter
+   surfaces out → 180ms + ease-out · large slides → drawer. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+  --duration-enter: 280ms;
+}
+
 .dark {
   --color-ios-bg-primary: #000000;  --color-ios-bg-secondary: #1c1c1e;
   --color-ios-bg-tertiary: #2c2c2e;
@@ -344,7 +356,7 @@
 }
 .donut-enter {
   transform-origin: center;
-  animation: donut-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: donut-in 520ms var(--ease-enter) both;
 }
 @keyframes waterfall-in {
   from { transform: scaleY(0); opacity: 0.4; }
@@ -352,7 +364,7 @@
 }
 .waterfall-bar {
   transform-origin: bottom;
-  animation: waterfall-in 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: waterfall-in 600ms var(--ease-enter) both;
 }
 @keyframes calendar-slide-next {
   from { opacity: 0; transform: translateX(16px); }
@@ -363,10 +375,10 @@
   to { opacity: 1; transform: none; }
 }
 .calendar-slide-next {
-  animation: calendar-slide-next 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: calendar-slide-next 280ms var(--ease-enter) both;
 }
 .calendar-slide-prev {
-  animation: calendar-slide-prev 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: calendar-slide-prev 280ms var(--ease-enter) both;
 }
 @keyframes skeleton-sweep {
   100% { transform: translateX(100%); }
@@ -394,19 +406,19 @@
   to { opacity: 1; transform: none; }
 }
 .stagger-row {
-  animation: row-in 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: row-in 240ms var(--ease-enter) both;
 }
 @keyframes toast-icon-pop {
   from { opacity: 0; transform: scale(0.6) rotate(-8deg); }
   to { opacity: 1; transform: none; }
 }
 [data-sonner-toast][data-styled="true"] [data-icon] {
-  animation: toast-icon-pop 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: toast-icon-pop 320ms var(--ease-enter) both;
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation-duration: 320ms;
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-timing-function: var(--ease-drawer);
 }
 ::view-transition-old(root) {
   animation-name: theme-fade-out;
@@ -462,10 +474,10 @@
     opacity: 0.8;
   }
   .ios-dialog-content[data-state="open"] {
-    animation: sheet-up-in 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: sheet-up-in var(--duration-enter) var(--ease-enter);
   }
   .ios-dialog-content[data-state="closed"] {
-    animation: sheet-up-out 200ms ease-in;
+    animation: sheet-up-out 180ms var(--ease-out);
   }
 }
 .celebration-piece {
@@ -476,13 +488,20 @@
   animation: confetti-fall var(--duration, 1800ms) cubic-bezier(0.2, 0.6, 0.4, 1) var(--delay, 0ms) forwards;
 }
 .page-enter {
-  animation: page-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: page-in 220ms var(--ease-enter);
 }
 [role="dialog"][data-state="open"] {
-  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-timing-function: var(--ease-enter);
 }
 [role="dialog"][data-state="closed"] {
-  animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  animation-timing-function: var(--ease-out);
+}
+
+/* Opt-out for dialogs that must open/close in the same frame (command palette). */
+[data-instant][data-state="open"],
+[data-instant][data-state="closed"] {
+  animation: none !important;
+  transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
   .page-enter { animation: none; }

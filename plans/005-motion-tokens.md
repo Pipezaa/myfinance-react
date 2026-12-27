@@ -1,6 +1,6 @@
 # 005 — Consolidate motion easings into tokens
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: `22cdf74`
 - **Severity**: LOW
 - **Category**: Cohesion

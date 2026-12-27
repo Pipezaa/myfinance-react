@@ -1,6 +1,6 @@
 # 002 — Fix mobile sheet exit easing
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: `22cdf74`
 - **Severity**: HIGH
 - **Category**: Easing & duration

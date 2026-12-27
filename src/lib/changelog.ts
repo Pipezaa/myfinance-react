@@ -14,6 +14,7 @@ export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
       'ค้นหา master แล้วเปิดรายการนั้นจริง',
       'ปรับมือถือ: zoom, safe area, 16px inputs, overscroll',
       'theme-color เปลี่ยนตามธีม',
+      'command palette เปิด/ปิดทันที, ปิด sheet ลื่นขึ้น',
     ],
   },
   {

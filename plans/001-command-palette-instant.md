@@ -1,6 +1,6 @@
 # 001 — Make the command palette open/close instant
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: `22cdf74`
 - **Severity**: HIGH
 - **Category**: Purpose & frequency
