@@ -9,6 +9,7 @@ import {
   YAxis,
 } from 'recharts'
 import { formatCompact, formatMoney } from '@/lib/format'
+import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import type { Preferences } from '@/lib/types'
 
 export interface TrendPoint {
@@ -34,6 +35,8 @@ export function TrendChart({
   height = 280,
   onSelect,
 }: TrendChartProps) {
+  const reduceMotion = usePrefersReducedMotion()
+
   if (data.length === 0) {
     return (
       <div
@@ -93,8 +96,8 @@ export function TrendChart({
               fill="var(--color-ios-green)"
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
-              isAnimationActive
-              animationDuration={650}
+              isAnimationActive={!reduceMotion}
+              animationDuration={reduceMotion ? 0 : 650}
               animationEasing="ease-out"
               className={onSelect ? 'cursor-pointer' : undefined}
               onClick={(entry: unknown) => {
@@ -107,8 +110,8 @@ export function TrendChart({
               fill="var(--color-ios-red)"
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
-              isAnimationActive
-              animationDuration={650}
+              isAnimationActive={!reduceMotion}
+              animationDuration={reduceMotion ? 0 : 650}
               animationEasing="ease-out"
               className={onSelect ? 'cursor-pointer' : undefined}
               onClick={(entry: unknown) => {

@@ -462,7 +462,7 @@ export function Settings() {
                                 type="button"
                                 aria-pressed={active}
                                 onClick={() => setVisualTheme(item.id)}
-                                className={`group relative overflow-hidden rounded-ios border-2 text-left transition-all ${
+                                className={`group relative overflow-hidden rounded-ios border-2 text-left transition-[border-color,box-shadow,transform] duration-200 [transition-timing-function:var(--ease-out)] ${
                                   active
                                     ? 'border-ios-blue shadow-ios-lg'
                                     : 'border-transparent hover:border-ios-gray-4'

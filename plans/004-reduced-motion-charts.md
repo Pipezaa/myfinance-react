@@ -1,6 +1,6 @@
 # 004 — Respect reduced motion in the trend chart
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: `22cdf74`
 - **Severity**: MEDIUM
 - **Category**: Accessibility

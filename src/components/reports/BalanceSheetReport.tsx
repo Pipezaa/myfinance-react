@@ -156,7 +156,10 @@ export function BalanceSheetReport() {
               </div>
               <div className="h-2.5 overflow-hidden rounded-full bg-ios-gray-5 dark:bg-gray-800">
                 <div
-                  className={cn('h-full rounded-full transition-all', row.tone)}
+                  className={cn(
+                    'h-full rounded-full transition-[width] duration-300 [transition-timing-function:var(--ease-out)]',
+                    row.tone
+                  )}
                   style={{ width: `${(row.value / maxSide) * 100}%` }}
                 />
               </div>

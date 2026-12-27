@@ -9,12 +9,12 @@ These plans are read-only specs. Do not modify source while planning. Execute on
 | 005 | Consolidate motion easings into tokens | LOW | DONE (`--ease-*` / `--duration-*` in `src/index.css`) |
 | 001 | Make the command palette open/close instant | HIGH | DONE (`instant` prop + `[data-instant]` rule) |
 | 002 | Fix mobile sheet exit easing | HIGH | DONE (`180ms var(--ease-out)`) |
-| 004 | Respect reduced motion in the trend chart | MEDIUM | TODO |
-| 003 | Replace `transition-all` on high-traffic surfaces | MEDIUM | TODO |
-| 007 | Add press feedback to buttons and palette rows | LOW | TODO |
+| 004 | Respect reduced motion in the trend chart | MEDIUM | DONE (`usePrefersReducedMotion`) |
+| 003 | Replace `transition-all` on high-traffic surfaces | MEDIUM | DONE |
+| 007 | Add press feedback to buttons and palette rows | LOW | DONE |
 | 006 | Animate dashboard widget reordering instead of jumping | MEDIUM | TODO |
 
-Remaining recommended order: `004 → 003 → 007 → 006`.
+Remaining: `006` only (View Transitions on reorder).
 
 Rationale: 005 added `--ease-out` / `--ease-enter` / `--ease-drawer`, so 002–004 and 007 can
 reference tokens instead of literals. 001 and 002 (both HIGH) are done; 004 and 003 are

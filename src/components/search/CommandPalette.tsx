@@ -356,7 +356,7 @@ export function CommandPalette({
                         onMouseEnter={() => setActive(flatItems.indexOf(item))}
                         onClick={() => run(item.run)}
                         className={cn(
-                          'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors',
+                          'flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-[scale,background-color] duration-150 [transition-timing-function:var(--ease-out)] active:scale-[0.995] motion-reduce:transition-none motion-reduce:active:scale-100',
                           selected
                             ? 'bg-ios-bg-secondary dark:bg-gray-800'
                             : 'hover:bg-ios-bg-secondary/70 dark:hover:bg-gray-800/70'

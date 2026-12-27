@@ -15,6 +15,7 @@ export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
       'ปรับมือถือ: zoom, safe area, 16px inputs, overscroll',
       'theme-color เปลี่ยนตามธีม',
       'command palette เปิด/ปิดทันที, ปิด sheet ลื่นขึ้น',
+      'ปุ่ม/รายการค้นหากดแล้วมี feedback, กราฟเคารพ reduced motion',
     ],
   },
   {

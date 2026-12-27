@@ -31,7 +31,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 pt-[env(safe-area-inset-top)] shadow-2xl backdrop-blur-xl transition-all duration-300 dark:border-gray-800',
+          'fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 pt-[env(safe-area-inset-top)] shadow-2xl backdrop-blur-xl transition-[width,translate] duration-300 [transition-timing-function:var(--ease-drawer)] dark:border-gray-800',
           'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
           'lg:translate-x-0',
@@ -149,7 +149,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
                       onClick={onMobileClose}
                       className={({ isActive }) =>
                         cn(
-                          'relative flex items-center gap-3 rounded-ios px-3 py-2.5 text-sm transition-all',
+                          'relative flex items-center gap-3 rounded-ios px-3 py-2.5 text-sm transition-colors duration-150',
                           collapsed && 'lg:justify-center lg:px-0',
                           isActive
                             ? 'bg-gradient-to-r from-ios-blue/15 to-transparent font-semibold text-ios-blue before:absolute before:left-0 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-ios-blue'

@@ -230,8 +230,11 @@ export function CreditCards() {
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-white/20">
                       <div
-                        className={cn('h-full rounded-full transition-all', over ? 'bg-ios-red' : 'bg-white')}
-                        style={{ width: `${Math.min(percent, 100)}%` }}
+                        className={cn(
+                          'h-full origin-left rounded-full transition-[transform,background-color] duration-300 [transition-timing-function:var(--ease-out)]',
+                          over ? 'bg-ios-red' : 'bg-white'
+                        )}
+                        style={{ width: '100%', transform: `scaleX(${Math.min(percent, 100) / 100})` }}
                       />
                     </div>
                   </div>

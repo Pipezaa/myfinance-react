@@ -258,7 +258,7 @@ export function Header({ onMenuClick }: HeaderProps) {
         <button
           type="button"
           onClick={() => setPaletteOpen(true)}
-          className="relative hidden h-10 w-56 items-center gap-2 rounded-ios border border-ios-gray-5 bg-ios-bg-secondary pl-9 pr-2 text-left text-sm text-ios-label-tertiary transition-all hover:border-ios-blue hover:bg-ios-bg-primary dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800 md:flex xl:w-64"
+          className="relative hidden h-10 w-56 items-center gap-2 rounded-ios border border-ios-gray-5 bg-ios-bg-secondary pl-9 pr-2 text-left text-sm text-ios-label-tertiary transition-colors hover:border-ios-blue hover:bg-ios-bg-primary dark:border-gray-800 dark:bg-gray-900 dark:hover:bg-gray-800 md:flex xl:w-64"
           aria-label="ค้นหาทั้งแอป"
         >
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2" />

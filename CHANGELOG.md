@@ -26,7 +26,10 @@
 - Command palette (`Ctrl/⌘K`) now opens and closes in the same frame — the 200ms zoom/fade was adding delay to the most frequent action in the app.
 - Bottom sheet dismissal uses a decelerating curve at 180ms instead of `ease-in` at 200ms, so closing starts immediately instead of stalling.
 - Motion curves consolidated into `--ease-out` / `--ease-enter` / `--ease-drawer` plus duration tokens; dialogs, charts, calendar slides and page entrances reference them instead of repeating literals.
-- Improvement plans for the remaining motion work live in `plans/` (reduced-motion charts, `transition-all` cleanup, dashboard reorder, press feedback).
+- Trend chart bars now skip their growth animation when the OS asks for reduced motion.
+- Replaced `transition-all` on the sidebar, credit-card usage bar (now `scaleX`), theme cards, progress bars, balance-sheet bars and the header search button with explicit properties.
+- Buttons and command-palette rows dip slightly on press (disabled for reduced motion).
+- Improvement plans for the remaining motion work live in `plans/` (dashboard reorder remains).
 
 ---
 

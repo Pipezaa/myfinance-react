@@ -1,6 +1,6 @@
 # 003 — Replace `transition-all` on high-traffic surfaces
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: `22cdf74`
 - **Severity**: MEDIUM
 - **Category**: Performance

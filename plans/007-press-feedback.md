@@ -1,6 +1,6 @@
 # 007 — Add press feedback to buttons and palette rows
 
-- **Status**: TODO
+- **Status**: DONE
 - **Commit**: `22cdf74`
 - **Severity**: LOW
 - **Category**: Physicality / feedback
