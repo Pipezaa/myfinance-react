@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { NAV_ITEMS } from '@/lib/nav'
 import {
   VISUAL_THEMES,
@@ -503,7 +504,7 @@ export function Header({ onMenuClick }: HeaderProps) {
                           className="block w-full px-3 py-2 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
                         >
                           <p className="truncate text-xs font-medium text-ios-label-primary">
-                            {tx.note || categoryLabelForTx(tx, categories)}
+                            {plainNote(tx.note) || categoryLabelForTx(tx, categories)}
                           </p>
                           <p
                             className={cn(

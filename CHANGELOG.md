@@ -11,6 +11,21 @@
 
 ---
 
+## [2.5.1] - 2026-12-27
+
+### Added
+
+- **Rich note editor** for the transaction “บันทึก” field (`RichNoteEditor`): bold, italic and bullet list with a live preview. Storage stays plain text in the same sheet column using a tiny markdown subset (`**bold**`, `*italic*`, `• ` lines), so the sheet, CSV export, search and the legacy app keep reading clean text.
+- Rendering is pure React text nodes (`RichNoteView`) — no `innerHTML`, so a note can never inject markup.
+- Transaction detail now renders the formatting; every list, notification, search haystack, CSV cell and map seed uses `plainNote()` so markdown markers never leak into one-line UI.
+- 9 unit tests for parse/plain/toggle helpers.
+
+### Notes
+
+- Legacy GAS/PWA and the raw sheet cell show the markers (`**ตัวหนา**`) — that is the trade-off of keeping the column plain text. Master “notes” fields are unchanged.
+
+---
+
 ## [2.5.0] - 2026-12-27
 
 ### Fixed (UX pass)

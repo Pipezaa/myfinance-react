@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.5.1',
+    date: '27 ธ.ค. 2026',
+    items: [
+      'ช่อง “บันทึก” ในการ์ดรายการเป็น rich text (หนา/เอียง/ลิสต์ + พรีวิว)',
+      'เก็บเป็นข้อความล้วนในชีตเดิม — ค้นหา/CSV/แอปเดิมยังใช้ได้',
+    ],
+  },
+  {
     version: '2.5.0',
     date: '27 ธ.ค. 2026',
     items: [

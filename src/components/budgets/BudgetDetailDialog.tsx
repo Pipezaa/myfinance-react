@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { budgetStatuses } from '@/lib/analytics'
 import { formatMoney, formatShortDate } from '@/lib/format'
@@ -270,7 +271,7 @@ export function BudgetDetailDialog({ target, onClose }: BudgetDetailDialogProps)
                                 {isSplit ? ' · รายการแยกหมวด' : ''}
                               </span>
                               <span className="block truncate text-[11px] text-ios-label-tertiary">
-                                {tx.note || 'ค่าใช้จ่าย'} · จ่ายจาก {account?.name ?? 'ไม่ระบุบัญชี'}
+                                {plainNote(tx.note) || 'ค่าใช้จ่าย'} · จ่ายจาก {account?.name ?? 'ไม่ระบุบัญชี'}
                               </span>
                             </span>
                             <span className="shrink-0 text-xs font-semibold text-ios-label-primary">

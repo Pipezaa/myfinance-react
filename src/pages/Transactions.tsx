@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'rea
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
 import { useDrilldown } from '@/components/reports/DrilldownProvider'
@@ -206,7 +207,7 @@ export function Transactions() {
           }
           return tx.categoryId ? categoryNameById.get(tx.categoryId) ?? '' : 'โอนเงิน'
         case 'note':
-          return tx.note
+          return plainNote(tx.note)
         case 'account':
           return accountNameById.get(tx.accountId) ?? tx.accountId.replace('liability_', 'เงินกู้: ')
         case 'amount':
@@ -242,7 +243,7 @@ export function Transactions() {
           tx.date,
           tx.type,
           categories.find((item) => item.id === tx.categoryId)?.name ?? '',
-          tx.note,
+          plainNote(tx.note),
           account?.name ?? '',
           (tx.tagIds ?? []).map((id) => tags.find((tag) => tag.id === id)?.name ?? '').join('|'),
           String(tx.amount),
@@ -445,7 +446,7 @@ export function Transactions() {
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center justify-between gap-2">
                         <span className="truncate text-sm font-medium text-ios-label-primary">
-                          {tx.note || payee?.name || categoryNames.join(' • ') || 'โอนเงิน'}
+                          {plainNote(tx.note) || payee?.name || categoryNames.join(' • ') || 'โอนเงิน'}
                         </span>
                         <span
                           className={cn(
@@ -704,7 +705,7 @@ export function Transactions() {
                           {(tx.image || (tx.images && tx.images.length > 0)) && (
                             <Paperclip className="h-3 w-3 shrink-0 text-ios-label-tertiary" />
                           )}
-                          <span className="truncate text-xs text-ios-label-primary">{tx.note}</span>
+                          <span className="truncate text-xs text-ios-label-primary">{plainNote(tx.note)}</span>
                         </div>
                         <div className="flex flex-wrap items-center gap-1">
                           {payee && (
@@ -885,7 +886,7 @@ export function Transactions() {
         open={pendingDelete !== null}
         onOpenChange={(open) => !open && setPendingDelete(null)}
         title="ลบรายการนี้?"
-        description={pendingDelete?.note}
+        description={plainNote(pendingDelete?.note)}
         confirmLabel="ลบ"
         destructive
         onConfirm={() => {

@@ -17,6 +17,8 @@ import { LiabilityDetailDialog } from '@/components/liabilities/LiabilityDetailD
 import { AssetPriceDialog } from '@/components/investments/AssetPriceDialog'
 import { formatDate, formatDateTime, formatMoney, formatPrice } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
+import { RichNoteView } from '@/components/common/RichNoteEditor'
 import {
   assetStats,
   investmentPositions,
@@ -318,9 +320,12 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
               </button>
             ) : null}
             {tx.note && (
-              <p className="text-sm text-ios-label-secondary">
-                {tx.type === 'transfer' ? `รายการโอนเงิน: ${tx.note}` : tx.note}
-              </p>
+              <div className="text-sm text-ios-label-secondary">
+                {tx.type === 'transfer' && (
+                  <p className="mb-0.5">รายการโอนเงิน:</p>
+                )}
+                <RichNoteView value={tx.note} />
+              </div>
             )}
             {tx.isPaid && (paymentTx || tx.paymentTxId) && (
               <div className="mt-0.5">
@@ -502,7 +507,7 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                   const label =
                     sibling.type !== 'transfer' && sibCategory
                       ? sibCategory.name
-                      : sibling.note || 'รายการชำระ'
+                      : plainNote(sibling.note) || 'รายการชำระ'
                   const isCurrent = sibling.id === tx.id
                   return (
                     <li key={sibling.id}>
@@ -528,9 +533,9 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                             {label}
                             {isCurrent && <span className="ml-1 text-[10px] text-ios-label-tertiary">(รายการนี้)</span>}
                           </span>
-                          {sibling.type !== 'transfer' && sibCategory && sibling.note && (
+                          {sibling.type !== 'transfer' && sibCategory && plainNote(sibling.note) && (
                             <span className="block truncate text-[10px] text-ios-label-tertiary">
-                              {sibling.note}
+                              {plainNote(sibling.note)}
                             </span>
                           )}
                         </span>
@@ -694,7 +699,7 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
         open={confirmDelete !== null}
         onOpenChange={(open) => !open && setConfirmDelete(null)}
         title={confirmDelete === 'series' ? 'ลบทั้งชุดผ่อนชำระ?' : 'ลบรายการนี้?'}
-        description={tx.note}
+        description={plainNote(tx.note)}
         confirmLabel="ลบ"
         destructive
         onConfirm={() => {
@@ -1351,17 +1356,17 @@ function PaidItemsTable({
                         size="xs"
                       />
                       <span className="truncate text-ios-label-primary">
-                        {itemPayee?.name ?? (item.note || (isSplit ? 'รายการแยกหมวด' : 'N/A'))}
+                        {itemPayee?.name ?? (plainNote(item.note) || (isSplit ? 'รายการแยกหมวด' : 'N/A'))}
                       </span>
                     </span>
-                    {(item.note || itemSplitNames) && (
+                    {(plainNote(item.note) || itemSplitNames) && (
                       <span className="mt-0.5 block truncate text-[10px] text-ios-label-tertiary">
                         {isSplit && (
                           <span className="mr-1 rounded bg-ios-purple/10 px-1 text-ios-purple">
                             แยก {item.splits?.length} หมวด
                           </span>
                         )}
-                        {itemSplitNames || item.note}
+                        {itemSplitNames || plainNote(item.note)}
                       </span>
                     )}
                   </td>

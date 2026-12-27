@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import {
@@ -171,7 +172,7 @@ export function Reports() {
         tx.date,
         tx.type,
         categories.find((item) => item.id === tx.categoryId)?.name ?? '',
-        tx.note,
+        plainNote(tx.note),
         String(tx.amount),
       ]),
     ]

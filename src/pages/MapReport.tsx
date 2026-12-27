@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { callServer } from '@/lib/api'
 import {
@@ -161,7 +162,7 @@ function buildDemoLocations(
       return date >= startDate && date <= endDate
     })
     .map((tx) => {
-      const seed = hashString(tx.note || 'place')
+      const seed = hashString(plainNote(tx.note) || 'place')
       const category = primaryCategoryForTx(tx, categories)
       const payee = payees.find((item) => item.id === tx.payeeId)
       const from = accounts.find((item) => item.id === tx.accountId)
@@ -173,7 +174,7 @@ function buildDemoLocations(
         date: tx.date.slice(0, 10),
         type: 'Expense',
         amount: tx.amount,
-        description: tx.note,
+        description: plainNote(tx.note),
         payeeName: payee?.name,
         categoryName: category?.name,
         payeeImage: payee?.image,

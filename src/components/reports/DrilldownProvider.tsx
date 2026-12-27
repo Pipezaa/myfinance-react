@@ -23,6 +23,7 @@ import {
 } from '@/lib/analytics'
 import { formatMoney, formatShortDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { categoryColor, type Transaction } from '@/lib/types'
 import { Edit, Eye, Filter, Link2, Paperclip, X } from 'lucide-react'
 
@@ -241,7 +242,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
         case 'category':
           return row.categoryId ? categoryNameById.get(row.categoryId) ?? '' : 'โอนเงิน'
         case 'note':
-          return `${payeeNameById.get(row.tx.payeeId ?? '') ?? ''} ${row.tx.note}`.trim()
+          return `${payeeNameById.get(row.tx.payeeId ?? '') ?? ''} ${plainNote(row.tx.note)}`.trim()
         case 'account':
           return accountNameById.get(row.tx.accountId) ?? row.tx.accountId
         case 'amount':
@@ -567,7 +568,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                           <div className="min-w-0 flex-1">
                             <div className="flex items-start justify-between gap-2">
                               <p className="truncate text-sm font-medium text-ios-label-primary">
-                                {tx.note || payee?.name || category?.name || 'โอนเงิน'}
+                                {plainNote(tx.note) || payee?.name || category?.name || 'โอนเงิน'}
                               </p>
                               <span className={cn('shrink-0 text-sm font-semibold', amountTone)}>
                                 {formatMoney(row.amount, preferences, { sign: tx.type === 'income' })}
@@ -787,7 +788,7 @@ function DrilldownDialog({ filter, onClose }: { filter: DrilldownFilter | null; 
                                   />
                                 </span>
                               )}
-                              <p className="min-w-0 flex-1 truncate text-xs text-ios-label-primary">{tx.note}</p>
+                              <p className="min-w-0 flex-1 truncate text-xs text-ios-label-primary">{plainNote(tx.note)}</p>
                             </div>
                             {isSplit && (
                               <span

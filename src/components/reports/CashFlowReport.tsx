@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { useDrilldown } from './DrilldownProvider'
 import { cashFlowStatement, type CashFlowLine, type CashFlowSection, type DateRange } from '@/lib/analytics'
@@ -55,7 +56,7 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
             id: tx.id,
             date: tx.date,
             title: `${tx.type === 'Buy' ? 'ซื้อ' : 'ขาย'} ${asset?.name ?? 'สินทรัพย์'}`,
-            subtitle: tx.note || asset?.symbol,
+            subtitle: plainNote(tx.note) || asset?.symbol,
             meta: [
               `${tx.units.toLocaleString('en-US', { maximumFractionDigits: 8 })} หน่วย`,
               `@ ${formatPrice(tx.price, preferences)}`,
@@ -83,9 +84,9 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
           rows.push({
             id: tx.id,
             date: tx.date,
-            title: tx.note || line.name,
+            title: plainNote(tx.note) || line.name,
             subtitle: `${fromLabel} → ${toLabel}`,
-            meta: tx.note ? [line.name] : [],
+            meta: plainNote(tx.note) ? [line.name] : [],
             amount: signed,
             image: to?.image ?? from?.image ?? liabilityFrom?.image ?? liabilityTo?.image,
             fallback: '💳',

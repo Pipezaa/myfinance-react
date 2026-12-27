@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { creditCardSummary, creditUsed, accountBalance } from '@/lib/analytics'
 import { daysUntilDate, formatDate, formatMoney, formatShortDate, toISODate } from '@/lib/format'
@@ -460,12 +461,14 @@ export function CreditCards() {
                               )}
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-sm text-ios-label-primary">
-                                  {payee?.name || item.note || categoryNames.join(' • ') || 'รายการ'}
+                                  {payee?.name || plainNote(item.note) || categoryNames.join(' • ') || 'รายการ'}
                                 </p>
                                 <p className="truncate text-[11px] text-ios-label-tertiary">
                                   {formatShortDate(item.date)}
                                   {categoryNames.length > 0 ? ` • ${categoryNames.join(' • ')}` : ''}
-                                  {payee && item.note && item.note !== payee.name ? ` • ${item.note}` : ''}
+                                  {payee && plainNote(item.note) && plainNote(item.note) !== payee.name
+                                    ? ` • ${plainNote(item.note)}`
+                                    : ''}
                                   {item.installmentNo
                                     ? ` • ผ่อน ${item.installmentNo}/${item.installmentTotal}`
                                     : ''}

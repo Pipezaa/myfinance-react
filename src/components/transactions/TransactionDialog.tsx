@@ -28,6 +28,7 @@ import type { Transaction, TransactionSplit, TxType } from '@/lib/types'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { NumberInput } from '@/components/common/NumberInput'
+import { RichNoteEditor } from '@/components/common/RichNoteEditor'
 import {
   SearchableMasterCombobox,
   SearchableTagMultiCombobox,
@@ -902,12 +903,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
               <div className="space-y-3 border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
           <div className="space-y-2">
             <Label htmlFor="tx-note">บันทึก</Label>
-            <Input
-              id="tx-note"
-              value={note}
-              onChange={(event) => setNote(event.target.value)}
-              placeholder="รายละเอียด"
-            />
+            <RichNoteEditor id="tx-note" value={note} onChange={setNote} placeholder="รายละเอียด" />
           </div>
 
           {/* Attachments (multiple, drag & drop) */}

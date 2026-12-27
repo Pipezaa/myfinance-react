@@ -22,6 +22,7 @@ import { NAV_ITEMS } from '@/lib/nav'
 import { formatShortDate, formatMoney } from '@/lib/format'
 import type { Transaction } from '@/lib/types'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 
 const RECENT_KEY = 'myfin:recent-searches'
 
@@ -155,7 +156,7 @@ export function CommandPalette({
     const txItems: PaletteItem[] = transactions
       .filter((tx) =>
         matches(
-          tx.note,
+          plainNote(tx.note),
           tx.amount,
           payeeName(tx.payeeId),
           categoryName(tx.categoryId),
@@ -166,7 +167,7 @@ export function CommandPalette({
       .slice(0, 7)
       .map((tx) => ({
         id: `tx-${tx.id}`,
-        label: tx.note || payeeName(tx.payeeId) || categoryName(tx.categoryId) || 'รายการ',
+        label: plainNote(tx.note) || payeeName(tx.payeeId) || categoryName(tx.categoryId) || 'รายการ',
         subtitle: `${formatShortDate(tx.date)} • ${formatMoney(tx.amount, preferences)}${
           categoryName(tx.categoryId) ? ` • ${categoryName(tx.categoryId)}` : ''
         }`,

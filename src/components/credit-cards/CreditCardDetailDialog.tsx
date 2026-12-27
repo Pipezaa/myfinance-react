@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { useDrilldown, type DrilldownFilter } from '@/components/reports/DrilldownProvider'
@@ -88,7 +89,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
       return {
         id: payment.id,
         date: payment.date,
-        title: payment.note || 'ชำระบัตรเครดิต',
+        title: plainNote(payment.note) || 'ชำระบัตรเครดิต',
         subtitle: `${from?.name ?? 'บัญชี'} → ${card.name}`,
         meta: payment.image || (payment.images?.length ?? 0) > 0 ? ['มีไฟล์แนบ'] : [],
         amount: payment.amount,
@@ -202,7 +203,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
               : category
                 ? [category.name]
                 : []
-          const label = payee?.name || tx.note || categoryNames.join(' • ') || 'รายการ'
+          const label = payee?.name || plainNote(tx.note) || categoryNames.join(' • ') || 'รายการ'
           return (
             <li key={tx.id}>
               <button
@@ -472,7 +473,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
                               color="#34c759"
                             />
                             <span className="min-w-0">
-                              <span className="block truncate text-ios-label-primary">{payment.note || 'ชำระบัตร'}</span>
+                              <span className="block truncate text-ios-label-primary">{plainNote(payment.note) || 'ชำระบัตร'}</span>
                               <span className="block truncate text-[10px] text-ios-label-tertiary">
                                 {formatDate(payment.date, preferences)}
                                 {from ? ` • ${from.name}` : ''}
@@ -559,7 +560,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
                           className="flex w-full items-center justify-between rounded-lg px-1 py-2.5 text-left text-sm transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
                         >
                           <span>
-                            <span className="block text-ios-label-primary">{payment.note || 'ชำระบัตร'}</span>
+                            <span className="block text-ios-label-primary">{plainNote(payment.note) || 'ชำระบัตร'}</span>
                             <span className="text-[11px] text-ios-label-tertiary">
                               {new Date(payment.date).toLocaleDateString('th-TH', {
                                 day: '2-digit',

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { useTxDialog } from '@/components/transactions/TransactionDialogProvider'
 import { useDrilldown } from '@/components/reports/DrilldownProvider'
@@ -990,7 +991,7 @@ export function Dashboard() {
                   <CategoryAvatar category={category} size="md" type={tx.type} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-ios-label-primary">
-                      {tx.note || categoryLabel}
+                      {plainNote(tx.note) || categoryLabel}
                     </span>
                     <span className="block truncate text-xs text-ios-label-tertiary">
                       {formatShortDate(tx.date)} •{' '}

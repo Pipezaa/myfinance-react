@@ -1,6 +1,7 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
+import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { formatMoney, toISODate } from '@/lib/format'
 import type { Account, Category, Liability, Transaction } from '@/lib/types'
@@ -156,7 +157,7 @@ export function FinancialCalendar({
         }
       } else {
         const account = accounts.find((item) => item.id === tx.accountId)
-        pushItem(account?.id ?? 'transfer', tx.note || 'โอนเงิน', account?.image, undefined, tx.amount)
+        pushItem(account?.id ?? 'transfer', plainNote(tx.note) || 'โอนเงิน', account?.image, undefined, tx.amount)
       }
 
       map.set(key, entry)
