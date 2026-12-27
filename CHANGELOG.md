@@ -19,7 +19,7 @@
 - Customize sheet shows เต็ม/ครึ่ง per widget and explains left→right / top→bottom order.
 - Command palette master results now deep-link to `/masters?tab=…&edit=…` and open that master's editor (previously just opened the Masters page).
 - Masters tab is URL-synced; closing the deep-linked editor clears `edit`.
-- Mobile: re-enabled pinch zoom, added dynamic viewport height, safe-area padding for sidebar, 16px form controls on touch, sheet overscroll containment, control text selection off, dynamic `theme-color`.
+- Mobile: re-enabled pinch zoom, added dynamic viewport height, safe-area padding for sidebar, 16px form controls on touch (portrait and landscape, so iOS no longer zooms when focusing a field), sheet overscroll containment, control text selection off, dynamic `theme-color`.
 
 ---
 
