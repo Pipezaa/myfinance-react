@@ -319,12 +319,26 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                 {payee.name}
               </button>
             ) : null}
+            {tx.placeName && (
+              <a
+                href={
+                  tx.latitude !== undefined && tx.longitude !== undefined
+                    ? `https://www.google.com/maps/search/?api=1&query=${tx.latitude},${tx.longitude}`
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tx.placeName)}`
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-ios-blue hover:underline"
+              >
+                📍 {tx.placeName}
+              </a>
+            )}
             {tx.note && (
               <div className="text-sm text-ios-label-secondary">
                 {tx.type === 'transfer' && (
                   <p className="mb-0.5">รายการโอนเงิน:</p>
                 )}
-                <RichNoteView value={tx.note} />
+                <RichNoteView value={tx.note} html={tx.noteHtml} />
               </div>
             )}
             {tx.isPaid && (paymentTx || tx.paymentTxId) && (

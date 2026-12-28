@@ -1,7 +1,13 @@
 import { useId, useRef, useState } from 'react'
 import { Bold, Italic, List } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { hasNoteFormatting, parseRichNote, toggleBullet, toggleInline } from '@/lib/richNote'
+import {
+  hasNoteFormatting,
+  parseRichNote,
+  sanitizeNoteHtml,
+  toggleBullet,
+  toggleInline,
+} from '@/lib/richNote'
 
 interface RichNoteEditorProps {
   id?: string
@@ -118,9 +124,33 @@ function ToolbarButton({
   )
 }
 
-/** Safe renderer for the note subset — plain React nodes, no innerHTML. */
-export function RichNoteView({ value, className }: { value: string; className?: string }) {
-  const lines = parseRichNote(value)
+/**
+ * Renders a note: sanitized HTML when the row has `note_html`, otherwise the
+ * markdown-lite fallback built from text nodes (no innerHTML at all).
+ */
+export function RichNoteView({
+  value,
+  html,
+  className,
+}: {
+  value?: string
+  html?: string
+  className?: string
+}) {
+  const safeHtml = html ? sanitizeNoteHtml(html) : ''
+  if (safeHtml) {
+    return (
+      <div
+        className={cn(
+          'break-words [&_a]:text-ios-blue [&_a]:underline [&_em]:italic [&_li]:my-0.5 [&_p]:my-0.5 [&_strong]:font-semibold [&_ul]:my-0.5 [&_ul]:list-disc [&_ul]:pl-4',
+          className
+        )}
+        dangerouslySetInnerHTML={{ __html: safeHtml }}
+      />
+    )
+  }
+
+  const lines = parseRichNote(value ?? '')
   return (
     <div className={cn('space-y-0.5 whitespace-pre-wrap break-words', className)}>
       {lines.map((line, index) =>

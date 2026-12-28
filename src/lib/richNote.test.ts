@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { hasNoteFormatting, parseRichNote, plainNote, toggleBullet, toggleInline } from './richNote'
+import {
+  hasNoteFormatting,
+  parseRichNote,
+  plainNote,
+  richNoteToHtml,
+  toggleBullet,
+  toggleInline,
+} from './richNote'
 
 describe('parseRichNote', () => {
   it('splits bold, italic and bullets into tokens', () => {
@@ -33,6 +40,24 @@ describe('plainNote', () => {
     expect(plainNote('• กาแฟ\n• ขนม')).toBe('กาแฟ · ขนม')
     expect(plainNote('')).toBe('')
     expect(plainNote(undefined)).toBe('')
+  })
+})
+
+describe('richNoteToHtml', () => {
+  it('serializes bold, italic and bullets', () => {
+    expect(richNoteToHtml('**ค่าอาหาร** กลางวัน')).toBe('<p><strong>ค่าอาหาร</strong> กลางวัน</p>')
+    expect(richNoteToHtml('*ส่วนตัว*')).toBe('<p><em>ส่วนตัว</em></p>')
+    expect(richNoteToHtml('• กาแฟ\n• ขนม')).toBe('<ul><li>กาแฟ</li><li>ขนม</li></ul>')
+  })
+
+  it('escapes user text so it can never inject markup', () => {
+    expect(richNoteToHtml('<script>alert(1)</script>')).toBe(
+      '<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>'
+    )
+  })
+
+  it('returns an empty string for an empty note', () => {
+    expect(richNoteToHtml('   ')).toBe('')
   })
 })
 

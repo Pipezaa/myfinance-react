@@ -343,6 +343,7 @@ export function buildDemoState(now = new Date()): AppState {
         isPaid: true,
         latitude: place.latitude,
         longitude: place.longitude,
+        placeName: place.name,
       })
     }
 
@@ -361,6 +362,7 @@ export function buildDemoState(now = new Date()): AppState {
         isPaid: onCard ? !isCurrent : true,
         latitude: onCard ? undefined : place.latitude,
         longitude: onCard ? undefined : place.longitude,
+        placeName: onCard ? undefined : place.name,
       })
     }
 

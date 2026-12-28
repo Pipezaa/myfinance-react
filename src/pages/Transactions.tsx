@@ -466,6 +466,11 @@ export function Transactions() {
                           {formatShortDate(tx.date)}
                           {timeLabel ? ` · ${timeLabel}` : ''}
                         </span>
+                        {tx.placeName && (
+                          <span className="inline-flex max-w-full items-center gap-0.5 rounded-full bg-ios-blue/10 px-1.5 py-px text-ios-blue">
+                            📍 <span className="truncate">{tx.placeName}</span>
+                          </span>
+                        )}
                         {account && (
                           <span className="inline-flex items-center gap-0.5 rounded-full bg-ios-bg-secondary px-1.5 py-0.5 dark:bg-gray-800">
                             <EntityAvatar
@@ -707,6 +712,9 @@ export function Transactions() {
                           )}
                           <span className="truncate text-xs text-ios-label-primary">{plainNote(tx.note)}</span>
                         </div>
+                        {tx.placeName && (
+                          <p className="mt-0.5 truncate text-[10px] text-ios-blue">📍 {tx.placeName}</p>
+                        )}
                         <div className="flex flex-wrap items-center gap-1">
                           {payee && (
                             <button

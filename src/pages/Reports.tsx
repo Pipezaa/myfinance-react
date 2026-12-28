@@ -167,12 +167,13 @@ export function Reports() {
       return
     }
     const rows = [
-      ['date', 'type', 'category', 'note', 'amount'],
+      ['date', 'type', 'category', 'note', 'place', 'amount'],
       ...periodTx.map((tx) => [
         tx.date,
         tx.type,
         categories.find((item) => item.id === tx.categoryId)?.name ?? '',
         plainNote(tx.note),
+        tx.placeName ?? '',
         String(tx.amount),
       ]),
     ]

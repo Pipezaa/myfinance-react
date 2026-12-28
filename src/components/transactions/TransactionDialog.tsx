@@ -39,6 +39,8 @@ import { AttachmentThumb, isImageAttachmentUrl } from '@/components/common/Attac
 import { LocationMap } from '@/components/common/LocationMap'
 import { FormRow } from '@/components/common/FormRow'
 import { useLightbox } from '@/components/common/ImageLightbox'
+import { buildPlaceSuggestions, formatDistance, rememberFavoritePlace } from '@/lib/places'
+import { reverseGeocodePlace } from '@/lib/googleMaps'
 
 interface TransactionDialogProps {
   open: boolean
@@ -102,8 +104,10 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     payees,
     tags,
     preferences,
+    transactions,
     addTransaction,
     updateTransaction,
+    updatePreferences,
     quickCreatePayee,
     quickCreateTag,
     quickCreateCategory,
@@ -125,8 +129,52 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   const [detailsOpen, setDetailsOpen] = useState(true)
   const [latitude, setLatitude] = useState<number | undefined>(undefined)
   const [longitude, setLongitude] = useState<number | undefined>(undefined)
+  const [placeName, setPlaceName] = useState('')
+  /** True once the user (or the saved row) picked a name — stops auto-fill from overwriting it. */
+  const [placeTouched, setPlaceTouched] = useState(false)
   const [locating, setLocating] = useState(false)
   const [locationError, setLocationError] = useState('')
+  const geocodedRef = useRef('')
+
+  const placeSuggestions = useMemo(
+    () =>
+      buildPlaceSuggestions({
+        transactions,
+        favorites: preferences.favoritePlaces,
+        latitude,
+        longitude,
+        limit: 10,
+      }),
+    [transactions, preferences.favoritePlaces, latitude, longitude]
+  )
+  const placeNames = placeSuggestions.map((item) => item.name)
+  const selectPlaceValue = placeNames.includes(placeName) ? placeName : '__custom'
+
+  /** Pick the closest known place (or ask Google) so the field is filled in by default. */
+  useEffect(() => {
+    if (!open) return
+    if (latitude === undefined || longitude === undefined) return
+    if (placeTouched) return
+
+    const nearest = placeSuggestions.find(
+      (item) => item.distance !== undefined && item.distance <= 300
+    )
+    if (nearest) {
+      setPlaceName(nearest.name)
+      return
+    }
+
+    const key = `${latitude.toFixed(4)},${longitude.toFixed(4)}`
+    if (geocodedRef.current === key) return
+    geocodedRef.current = key
+    let cancelled = false
+    void reverseGeocodePlace(latitude, longitude).then((name) => {
+      if (!cancelled && name) setPlaceName(name)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open, latitude, longitude, placeTouched, placeSuggestions])
   const [installment, setInstallment] = useState(false)
   const [months, setMonths] = useState('3')
   const [updateAll, setUpdateAll] = useState(true)
@@ -207,6 +255,8 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       )
       setLatitude(copyMode ? undefined : initial.latitude)
       setLongitude(copyMode ? undefined : initial.longitude)
+      setPlaceName(copyMode ? '' : initial.placeName ?? '')
+      setPlaceTouched(Boolean(initial.placeName))
       setLocationError('')
       setInstallment(false)
       setMonths(String(initial.installmentTotal ?? 3))
@@ -227,6 +277,8 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setImages([])
       setLatitude(undefined)
       setLongitude(undefined)
+      setPlaceName('')
+      setPlaceTouched(false)
       setLocationError('')
       setInstallment(false)
       setMonths('3')
@@ -415,6 +467,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       images: images.length > 0 ? images : undefined,
       latitude,
       longitude,
+      placeName: placeName.trim() || undefined,
       // Preserve existing card paid-state on edit; new rows are unpaid by default (blank cell)
       isPaid: isEdit && initial ? initial.isPaid : false,
       splits: usingSplit
@@ -987,7 +1040,10 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="min-w-0">
                 <Label className="block">ตำแหน่งที่ตั้ง</Label>
-                <p className="mt-0.5 font-mono text-[11px] text-ios-label-tertiary">
+                <p className="mt-0.5 truncate text-[11px] text-ios-label-secondary">
+                  {placeName ? `📍 ${placeName}` : 'ยังไม่ระบุสถานที่'}
+                </p>
+                <p className="mt-0.5 font-mono text-[10px] text-ios-label-tertiary">
                   {latitude !== undefined && longitude !== undefined
                     ? `${latitude.toFixed(6)}, ${longitude.toFixed(6)}`
                     : locating
@@ -1035,7 +1091,73 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
               </div>
             </div>
             {latitude !== undefined && longitude !== undefined && (
-              <LocationMap latitude={latitude} longitude={longitude} height={160} />
+              <LocationMap latitude={latitude} longitude={longitude} height={140} />
+            )}
+
+            <div className="flex items-start gap-2">
+              <Select
+                value={selectPlaceValue}
+                onValueChange={(value) => {
+                  setPlaceTouched(true)
+                  if (value === '__custom') {
+                    if (placeNames.includes(placeName)) setPlaceName('')
+                    return
+                  }
+                  setPlaceName(value)
+                }}
+              >
+                <SelectTrigger className="h-9 flex-1" aria-label="สถานที่">
+                  <SelectValue placeholder="เลือกสถานที่" />
+                </SelectTrigger>
+                <SelectContent>
+                  {placeSuggestions.map((item) => (
+                    <SelectItem key={item.id} value={item.name} textValue={item.name}>
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <span className="truncate">{item.name}</span>
+                        {item.distance !== undefined && (
+                          <span className="shrink-0 text-[10px] text-ios-label-tertiary">
+                            · {formatDistance(item.distance)}
+                          </span>
+                        )}
+                      </span>
+                    </SelectItem>
+                  ))}
+                  <SelectItem value="__custom">อื่น ๆ (พิมพ์เอง)</SelectItem>
+                </SelectContent>
+              </Select>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-9 shrink-0 px-2"
+                disabled={!placeName.trim()}
+                title="บันทึกเป็นสถานที่โปรด"
+                aria-label="บันทึกเป็นสถานที่โปรด"
+                onClick={() => {
+                  updatePreferences({
+                    favoritePlaces: rememberFavoritePlace(preferences.favoritePlaces, {
+                      name: placeName,
+                      latitude,
+                      longitude,
+                    }),
+                  })
+                  toast.success('บันทึกเป็นสถานที่โปรดแล้ว', { description: placeName })
+                }}
+              >
+                ★
+              </Button>
+            </div>
+
+            {selectPlaceValue === '__custom' && (
+              <Input
+                value={placeName}
+                onChange={(event) => {
+                  setPlaceTouched(true)
+                  setPlaceName(event.target.value)
+                }}
+                placeholder="ชื่อสถานที่ เช่น โลตัส รามอินทรา"
+                maxLength={120}
+              />
             )}
           </div>
 

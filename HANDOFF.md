@@ -11,7 +11,7 @@
 | Path | `C:\myfinance-react` |
 | Branch | `main` |
 | Commit ล่าสุด | ดู `git log -1 --oneline` (branch `main`) |
-| Version | `2.5.0` (2026-12-27) |
+| Version | `2.6.0` (2026-12-28) |
 | Deploy | Cloudflare Pages `myfinance-react.pages.dev` (อัปโหลด zip เอง) |
 | Backend | Google Apps Script `Code.gs` ที่ `G:\My Drive\Financial Application\Code Project\DEV` |
 | สถานะ git | สะอาด ณ วันที่เขียน (ยกเว้นไฟล์นี้ที่เพิ่งสร้าง) |
@@ -46,6 +46,8 @@ npm run zip:pages    # สร้าง myfinance-react-pages.zip
 - **`src/lib/backend.ts`** — map server rows → state, save/CRUD, master mapping, HTML entity decode, asset price history, liability derivation
 - **`src/lib/store.tsx`** — DataProvider: state, IndexedDB cache, delta sync, write queue, optimistic updates, preferences (localStorage), widget order migration
 - **`src/lib/demoData.ts`** — ชุดข้อมูลตัวอย่างแบบ deterministic (12 เดือน, seed คงที่) ใช้เมื่อไม่ได้ต่อ backend; demo boot จากโค้ดทันทีแล้ว hydrate จาก IndexedDB (`myfin:demo-state:v2`)
+- **`src/lib/richNote.ts`** — markdown-lite ของช่องบันทึก (`richNoteToHtml` / `sanitizeNoteHtml` / `plainNote`) — คอลัมน์ `description` เก็บข้อความล้วน, `note_html` เก็บ HTML ที่ sanitize
+- **`src/lib/places.ts`** + `lib/googleMaps.ts` (`reverseGeocodePlace`) — ตัวเลือสถานที่ตามระยะทาง + reverse geocode; ชื่อเก็บในคอลัมน์ `place_name`
 - **`src/lib/analytics.ts`** — รายรับ/รายจ่าย, งบดุลย้อนหลัง, บัตรเครดิต, หนี้สิน, สินทรัพย์, กระแสเงินสด
 - **`src/lib/liabilityMath.ts`** — ดอกเบี้ยรายวัน actual/365, split เงินต้น/ดอกเบี้ย, amortization/payoff simulator
 - **`src/lib/forecast.ts`** — cash-flow forecast 30/60/90 วัน (hybrid: committed + ค่าเฉลี่ย 90 วัน + override)
@@ -182,6 +184,6 @@ src/index.css                       design tokens/themes
 ## Prompt สั้น ๆ สำหรับ AI session ใหม่
 
 > อ่าน `C:\myfinance-react\HANDOFF.md` และ `CHANGELOG.md` ก่อนทำงาน
-> โปรเจกต์ MyWealth React PWA เวอร์ชัน 2.5.0 — ดู commit ล่าสุดจาก `git log -1`
+> โปรเจกต์ MyWealth React PWA เวอร์ชัน 2.6.0 — ดู commit ล่าสุดจาก `git log -1`
 > ห้ามแก้ `Code.gs` โดยไม่ถาม, UI ภาษาไทย, deploy manual ด้วย zip
 > ตรวจ `npx tsc -b`, `npm test`, `npm run build` ก่อน commit ทุกครั้ง

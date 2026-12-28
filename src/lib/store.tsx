@@ -13,6 +13,7 @@ import { addMonths, currentMonthKey, formatMoney } from './format'
 import { backend, fetchAssetValues, fetchState } from './backend'
 import { idbDelete, idbGet, idbSet } from './idb'
 import { buildDemoState } from './demoData'
+import { richNoteToHtml } from './richNote'
 import { PageSkeleton } from '@/components/common/Skeleton'
 import {
   CATEGORY_COLORS,
@@ -658,6 +659,11 @@ export function DataProvider({
     const { installmentMonths, updateAllInstallments: _ignore, ...payload } = input
     const created: Transaction[] = []
     const recordedAt = new Date().toISOString()
+    /** Rich-text detail is derived here so every write path keeps the two columns in sync. */
+    const withNoteHtml = (row: Transaction): Transaction => ({
+      ...row,
+      noteHtml: richNoteToHtml(row.note),
+    })
 
     if (payload.type === 'expense' && installmentMonths && installmentMonths > 1) {
       const parentId = uid('inst')
@@ -666,21 +672,23 @@ export function DataProvider({
         const date = new Date(payload.date)
         const next = new Date(date.getFullYear(), date.getMonth() + index, date.getDate(), date.getHours(), date.getMinutes())
         const isLast = index === installmentMonths - 1
-        created.push({
-          ...payload,
-          id: uid('tx'),
-          date: datetime(next, next.getHours(), next.getMinutes()),
-          amount: isLast ? Math.round((payload.amount - per * (installmentMonths - 1)) * 100) / 100 : per,
-          note: `${payload.note || 'ผ่อนชำระ'} (${index + 1}/${installmentMonths})`,
-          isPaid: index === 0 ? payload.isPaid : false,
-          installmentParentId: parentId,
-          installmentNo: index + 1,
-          installmentTotal: installmentMonths,
-          recordedAt,
-        })
+        created.push(
+          withNoteHtml({
+            ...payload,
+            id: uid('tx'),
+            date: datetime(next, next.getHours(), next.getMinutes()),
+            amount: isLast ? Math.round((payload.amount - per * (installmentMonths - 1)) * 100) / 100 : per,
+            note: `${payload.note || 'ผ่อนชำระ'} (${index + 1}/${installmentMonths})`,
+            isPaid: index === 0 ? payload.isPaid : false,
+            installmentParentId: parentId,
+            installmentNo: index + 1,
+            installmentTotal: installmentMonths,
+            recordedAt,
+          })
+        )
       }
     } else {
-      created.push({ ...payload, id: uid('tx'), recordedAt })
+      created.push(withNoteHtml({ ...payload, id: uid('tx'), recordedAt }))
     }
 
     setState((prev) => ({ ...prev, transactions: [...created, ...prev.transactions] }))
@@ -689,9 +697,14 @@ export function DataProvider({
       { description: payload.note || undefined }
     )
     if (live) {
-      void runBackend(() => backend.submitTransaction(input), {
-        optimisticIds: created.map((tx) => tx.id),
-      })
+      void runBackend(
+        () =>
+          backend.submitTransaction({
+            ...input,
+            noteHtml: richNoteToHtml(input.note),
+          }),
+        { optimisticIds: created.map((tx) => tx.id) }
+      )
     }
   }, [live, runBackend])
 
@@ -710,13 +723,15 @@ export function DataProvider({
           ...prev,
           transactions: prev.transactions.map((tx) => {
             if (tx.installmentParentId !== target.installmentParentId) return tx
+            const note = `${patch.note.replace(/\s*\(\d+\/\d+\)$/, '')} (${tx.installmentNo}/${total})`
             return {
               ...tx,
               accountId: patch.accountId,
               categoryId: patch.categoryId,
               payeeId: patch.payeeId,
               tagIds: patch.tagIds,
-              note: `${patch.note.replace(/\s*\(\d+\/\d+\)$/, '')} (${tx.installmentNo}/${total})`,
+              note,
+              noteHtml: richNoteToHtml(note),
               recordedAt: editedAt,
             }
           }),
@@ -726,14 +741,19 @@ export function DataProvider({
       return {
         ...prev,
         transactions: prev.transactions.map((tx) =>
-          tx.id === id ? { ...tx, ...patch, recordedAt: new Date().toISOString() } : tx
+          tx.id === id
+            ? { ...tx, ...patch, noteHtml: richNoteToHtml(patch.note), recordedAt: new Date().toISOString() }
+            : tx
         ),
       }
     })
     toast.success('อัปเดตรายการแล้ว')
     if (live && existing) {
       const splitConversion = Boolean(input.splits?.length || existing.splits?.length)
-      void runBackend(() => backend.submitTransaction(input, existing), { fullSync: splitConversion })
+      void runBackend(
+        () => backend.submitTransaction({ ...input, noteHtml: richNoteToHtml(input.note) }, existing),
+        { fullSync: splitConversion }
+      )
     }
   }, [live, runBackend])
 

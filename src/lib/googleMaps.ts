@@ -17,10 +17,23 @@ export interface GoogleMarkerInstance {
   addListener(event: string, callback: () => void): void
 }
 
+export interface GoogleGeocoderResult {
+  formatted_address?: string
+  types?: string[]
+}
+
+interface GoogleGeocoder {
+  geocode(
+    request: { location: { lat: number; lng: number } },
+    callback: (results: GoogleGeocoderResult[] | null, status: string) => void
+  ): void
+}
+
 export interface GoogleMapsNamespace {
   Map: new (element: HTMLElement, options: Record<string, unknown>) => GoogleMapInstance
   Marker: new (options: Record<string, unknown>) => GoogleMarkerInstance
   LatLngBounds: new () => GoogleBounds
+  Geocoder?: new () => GoogleGeocoder
   Size?: new (width: number, height: number) => unknown
   Point?: new (x: number, y: number) => unknown
   Animation?: { DROP?: number; BOUNCE?: number }
@@ -100,6 +113,41 @@ export async function fetchGoogleMapsKey(): Promise<string> {
     /* fall back to the cached key below */
   }
   return cachedMapsKey
+}
+
+/**
+ * Reverse-geocode a point into something a human can read ("โลตัส รามอินทรา").
+ * Returns null when the Geocoding API is not enabled for the key — callers fall
+ * back to the nearest known place or let the user type a name.
+ */
+export async function reverseGeocodePlace(
+  latitude: number,
+  longitude: number
+): Promise<string | null> {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null
+  try {
+    const maps = await loadGoogleMapsApi()
+    if (!maps.Geocoder) return null
+    const geocoder = new maps.Geocoder()
+    return await new Promise<string | null>((resolve) => {
+      geocoder.geocode({ location: { lat: latitude, lng: longitude } }, (results, status) => {
+        if (status !== 'OK' || !results || results.length === 0) {
+          resolve(null)
+          return
+        }
+        const best =
+          results.find(
+            (item) =>
+              item.types?.includes('point_of_interest') || item.types?.includes('establishment')
+          ) ?? results[0]
+        const name = (best.formatted_address ?? '').trim()
+        // Keep it short enough for a picker row.
+        resolve(name ? name.split(',').slice(0, 2).join(', ').slice(0, 80) : null)
+      })
+    })
+  } catch {
+    return null
+  }
 }
 
 /** Warm the cached key and the Maps JS library once after login so the first map view is instant. */

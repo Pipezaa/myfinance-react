@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.6.0',
+    date: '28 ธ.ค. 2026',
+    items: [
+      'เก็บรายละเอียดแบบ HTML (note_html) + ข้อความล้วนคู่กัน',
+      'เลือกสถานที่ (place_name) ใกล้สุดให้อัตโนมัติ + บันทึกเป็นโปรด',
+      'แผนที่รายจ่าย: ค้นหาหลายคำ, เก็บตัวกรองใน URL, การ์ดสถานที่ + ลิงก์ ?tx=',
+    ],
+  },
+  {
     version: '2.5.1',
     date: '27 ธ.ค. 2026',
     items: [

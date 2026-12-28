@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { plainNote } from '@/lib/richNote'
@@ -48,6 +49,8 @@ interface MapLocation {
   type: string
   amount: number
   description?: string
+  /** Human-readable place for these coordinates. */
+  placeName?: string
   payeeName?: string
   categoryName?: string
   payeeImage?: string
@@ -139,10 +142,11 @@ function locationImage(item: MapLocation): string | undefined {
 }
 
 function locationTitle(item: MapLocation): string {
-  return item.description || item.payeeName || item.categoryName || 'รายการไม่มีชื่อ'
+  return item.placeName || item.description || item.payeeName || item.categoryName || 'รายการไม่มีชื่อ'
 }
 
 function locationMeta(item: MapLocation): string {
+  if (item.placeName) return item.payeeName || item.categoryName || item.accountFromName || '-'
   if (item.description) return item.payeeName || item.categoryName || '-'
   return item.accountFromName || item.accountToName || '-'
 }
@@ -162,19 +166,24 @@ function buildDemoLocations(
       return date >= startDate && date <= endDate
     })
     .map((tx) => {
+      // Real coordinates when the demo rows carry them, otherwise a deterministic
+      // spread around Bangkok so the pins still look plausible.
       const seed = hashString(plainNote(tx.note) || 'place')
+      const hasPoint =
+        Number.isFinite(tx.latitude) && Number.isFinite(tx.longitude) && tx.latitude !== undefined
       const category = primaryCategoryForTx(tx, categories)
       const payee = payees.find((item) => item.id === tx.payeeId)
       const from = accounts.find((item) => item.id === tx.accountId)
       const to = accounts.find((item) => item.id === tx.toAccountId)
       return {
         id: tx.id,
-        latitude: 13.7 + ((seed % 80) - 40) / 1000,
-        longitude: 100.5 + ((Math.floor(seed / 80) % 80) - 40) / 1000,
+        latitude: hasPoint ? tx.latitude! : 13.7 + ((seed % 80) - 40) / 1000,
+        longitude: hasPoint ? tx.longitude! : 100.5 + ((Math.floor(seed / 80) % 80) - 40) / 1000,
         date: tx.date.slice(0, 10),
         type: 'Expense',
         amount: tx.amount,
         description: plainNote(tx.note),
+        placeName: tx.placeName,
         payeeName: payee?.name,
         categoryName: category?.name,
         payeeImage: payee?.image,
@@ -193,11 +202,41 @@ export function MapReport() {
   const { isLive, transactions, categories, payees, accounts, preferences } = data
   const { openDrilldown } = useDrilldown()
 
-  const [startDate, setStartDate] = useState(() => toISODate(addDays(new Date(), -89)))
-  const [endDate, setEndDate] = useState(() => todayISO())
-  const [search, setSearch] = useState('')
-  const [typeFilter, setTypeFilter] = useState<MapTypeFilter>('')
+  const [params, setParams] = useSearchParams()
+  const [startDate, setStartDate] = useState(() => params.get('from') || toISODate(addDays(new Date(), -89)))
+  const [endDate, setEndDate] = useState(() => params.get('to') || todayISO())
+  const [search, setSearch] = useState(() => params.get('q') ?? '')
+  const [typeFilter, setTypeFilter] = useState<MapTypeFilter>(() => {
+    const value = params.get('type')
+    return value === 'Income' || value === 'Expense' || value === 'Transfer' ? value : ''
+  })
   const [tab, setTab] = useState('map')
+
+  /** Filters live in the URL so a map view can be refreshed or shared. */
+  useEffect(() => {
+    const next = new URLSearchParams()
+    if (search.trim()) next.set('q', search.trim())
+    if (typeFilter) next.set('type', typeFilter)
+    next.set('from', startDate)
+    next.set('to', endDate)
+    const txId = params.get('tx')
+    if (txId) next.set('tx', txId)
+    setParams(next, { replace: true })
+    // `params` is intentionally excluded: it changes on every write above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search, typeFilter, startDate, endDate])
+
+  /** Deep link from elsewhere: /map-report?tx=<id> opens that transaction. */
+  const openedFromLink = useRef(false)
+  useEffect(() => {
+    const txId = params.get('tx')
+    if (!txId || openedFromLink.current) return
+    const match = transactions.find((tx) => tx.id === txId)
+    if (match) {
+      openedFromLink.current = true
+      setDetailTx(match)
+    }
+  }, [params, transactions])
 
   const [liveLocations, setLiveLocations] = useState<MapLocation[]>([])
   // Start from the key cached at login so the map can load before the server replies.
@@ -307,24 +346,25 @@ export function MapReport() {
   /* ------------------------------- filtering ------------------------------ */
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase()
+    // Every word must match somewhere (so "โลตัส มกราคม" narrows instead of missing).
+    const tokens = search.trim().toLowerCase().split(/\s+/).filter(Boolean)
     return activeLocations.filter((item) => {
       if (typeFilter && item.type !== typeFilter) return false
-      if (query) {
-        const haystack = [
-          item.description,
-          item.payeeName,
-          item.categoryName,
-          item.accountFromName,
-          item.accountToName,
-          item.date,
-        ]
-          .filter(Boolean)
-          .join(' ')
-          .toLowerCase()
-        if (!haystack.includes(query)) return false
-      }
-      return true
+      if (tokens.length === 0) return true
+      const haystack = [
+        item.placeName,
+        item.description,
+        item.payeeName,
+        item.categoryName,
+        item.accountFromName,
+        item.accountToName,
+        item.date,
+        String(item.amount),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return tokens.every((token) => haystack.includes(token))
     })
   }, [activeLocations, search, typeFilter])
 
@@ -581,14 +621,35 @@ export function MapReport() {
     </div>
   ) : null
 
+  const selectedPlace =
+    selectedGroup && selectedGroup.items.every((item) => item.placeName === selectedGroup.items[0].placeName)
+      ? selectedGroup.items[0].placeName
+      : ''
+
   const selectedCard = selectedGroup ? (
-    <div className="absolute bottom-3 left-3 right-3 z-20 max-h-64 overflow-y-auto rounded-ios border border-ios-gray-5 bg-ios-bg-primary/95 p-3 shadow-ios-lg backdrop-blur dark:border-gray-800 dark:bg-gray-950/95">
+    <div className="absolute bottom-3 left-3 right-3 z-20 max-h-72 overflow-y-auto rounded-ios border border-ios-gray-5 bg-ios-bg-primary/95 p-3 shadow-ios-lg backdrop-blur dark:border-gray-800 dark:bg-gray-950/95">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-ios-label-primary">
-          {selectedGroup.items.length > 1
-            ? `${selectedGroup.items.length} รายการที่พิกัดเดียวกัน`
-            : 'รายละเอียดสถานที่'}
-        </p>
+        <div className="min-w-0">
+          <p className="flex items-center gap-1 truncate text-xs font-semibold text-ios-label-primary">
+            {selectedPlace ? (
+              <>
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-ios-red" />
+                {selectedPlace}
+              </>
+            ) : selectedGroup.items.length > 1 ? (
+              `${selectedGroup.items.length} รายการที่พิกัดเดียวกัน`
+            ) : (
+              'รายละเอียดสถานที่'
+            )}
+          </p>
+          <p className="text-[10px] text-ios-label-tertiary">
+            {selectedGroup.items.length} รายการ • รวม{' '}
+            {formatMoney(
+              selectedGroup.items.reduce((sum, item) => sum + item.amount, 0),
+              preferences
+            )}
+          </p>
+        </div>
         <button
           type="button"
           onClick={() => setSelectedGroupKey(null)}
@@ -633,6 +694,21 @@ export function MapReport() {
           )
         })}
       </div>
+      {selectedPlace && (
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-2 w-full gap-1.5"
+          onClick={() => {
+            setSearch(selectedPlace)
+            setSelectedGroupKey(null)
+            setTab('list')
+          }}
+        >
+          <Search className="h-3.5 w-3.5" />
+          ดูเฉพาะสถานที่นี้
+        </Button>
+      )}
     </div>
   ) : null
 

@@ -604,6 +604,8 @@ export function mapServerTransactions(rows: RawRecord[]): Transaction[] {
         splitParentId: splitParent,
         latitude: splitLatitude,
         longitude: splitLongitude,
+        placeName: first.place_name ? unescapeHtml(String(first.place_name)) : undefined,
+        noteHtml: first.note_html ? String(first.note_html) : undefined,
         recordedAt,
       })
       return
@@ -639,6 +641,8 @@ export function mapServerTransactions(rows: RawRecord[]): Transaction[] {
       paymentTxId: row.payment_tx_id ? String(row.payment_tx_id) : undefined,
       latitude: parseCoordinate(row.latitude),
       longitude: parseCoordinate(row.longitude),
+      placeName: row.place_name ? unescapeHtml(String(row.place_name)) : undefined,
+      noteHtml: row.note_html ? String(row.note_html) : undefined,
       recordedAt: normalizeTimestamp(row.timestamp),
     })
   })
@@ -855,6 +859,9 @@ export function buildTxPayload(
     input.longitude !== undefined && input.longitude !== null && Number.isFinite(Number(input.longitude))
       ? Number(input.longitude)
       : ''
+  // Human-readable place for the coordinates + rich-text detail (plain `description` stays canonical).
+  payload.place_name = input.placeName || ''
+  payload.note_html = input.noteHtml || ''
 
   if (usingSplit) {
     payload.category = null

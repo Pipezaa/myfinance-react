@@ -136,6 +136,17 @@ export interface Transaction {
   /** GPS coordinates (optional, used by the Map Report) */
   latitude?: number
   longitude?: number
+  /** Human-readable place for those coordinates ("โลตัส รามอินทรา") */
+  placeName?: string
+  /** Rich-text detail as sanitized HTML; `note` stays the plain-text version */
+  noteHtml?: string
+}
+
+export interface FavoritePlace {
+  id: string
+  name: string
+  latitude?: number
+  longitude?: number
 }
 
 export interface InvestmentTx {
@@ -179,6 +190,8 @@ export interface Preferences {
   widgetOrder: string[]
   /** Custom background uploaded through Apps Script saveSettings (Drive URL). */
   customBackgroundUrl?: string
+  /** Places pinned by the user for the location picker (max 10 kept). */
+  favoritePlaces?: FavoritePlace[]
 }
 
 export interface AppState {

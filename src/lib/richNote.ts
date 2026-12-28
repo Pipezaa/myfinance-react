@@ -77,6 +77,94 @@ export function plainNote(note: string | undefined | null): string {
     .join(' · ')
 }
 
+const escapeHtml = (text: string) =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+
+/** Serialize the markdown-lite note into HTML for the `note_html` column. */
+export function richNoteToHtml(note: string): string {
+  if (!note.trim()) return ''
+  const out: string[] = []
+  let listOpen = false
+
+  const closeList = () => {
+    if (listOpen) {
+      out.push('</ul>')
+      listOpen = false
+    }
+  }
+
+  parseRichNote(note).forEach((line) => {
+    if (line.bullet) {
+      if (!listOpen) {
+        out.push('<ul>')
+        listOpen = true
+      }
+      out.push(`<li>${line.tokens.map(tokenToHtml).join('')}</li>`)
+      return
+    }
+    closeList()
+    const body = line.tokens.map(tokenToHtml).join('')
+    if (body.trim().length > 0) out.push(`<p>${body}</p>`)
+  })
+  closeList()
+  return out.join('')
+}
+
+function tokenToHtml(token: RichNoteToken): string {
+  let html = escapeHtml(token.text).replace(/\n/g, '<br>')
+  if (token.italic) html = `<em>${html}</em>`
+  if (token.bold) html = `<strong>${html}</strong>`
+  return html
+}
+
+const ALLOWED_TAGS = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'A'])
+const DROP_WITH_CONTENT = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'IMG', 'SVG', 'MATH', 'FORM'])
+
+/**
+ * Allowlist sanitizer for stored HTML (data comes from the sheet, so it is never
+ * trusted). Keeps only formatting tags and safe link hrefs; strips every
+ * attribute except `href` on links.
+ */
+export function sanitizeNoteHtml(html: string | undefined | null): string {
+  if (!html) return ''
+  if (typeof window === 'undefined' || typeof window.DOMParser === 'undefined') return ''
+  const doc = new window.DOMParser().parseFromString(html, 'text/html')
+  const body = doc.body
+
+  const walk = (node: Element) => {
+    Array.from(node.children).forEach((child) => {
+      if (DROP_WITH_CONTENT.has(child.tagName)) {
+        child.remove()
+        return
+      }
+      walk(child)
+      if (!ALLOWED_TAGS.has(child.tagName)) {
+        // Unwrap unknown-but-harmless tags, keeping their text.
+        child.replaceWith(...Array.from(child.childNodes))
+        return
+      }
+      Array.from(child.attributes).forEach((attribute) => {
+        const keepHref =
+          child.tagName === 'A' &&
+          attribute.name === 'href' &&
+          /^https?:\/\//i.test(attribute.value.trim())
+        if (!keepHref) child.removeAttribute(attribute.name)
+      })
+      if (child.tagName === 'A') {
+        child.setAttribute('rel', 'noopener noreferrer')
+        child.setAttribute('target', '_blank')
+      }
+    })
+  }
+
+  walk(body)
+  return body.innerHTML
+}
+
 interface WrapResult {
   value: string
   selectionStart: number
