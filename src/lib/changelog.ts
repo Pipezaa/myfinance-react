@@ -7,6 +7,11 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.6.1',
+    date: '28 ธ.ค. 2026',
+    items: ['แก้ช่องจำนวนเงินแสดงเล็กบนเดสก์ท็อปที่มีเมาส์'],
+  },
+  {
     version: '2.6.0',
     date: '28 ธ.ค. 2026',
     items: [

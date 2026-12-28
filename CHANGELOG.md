@@ -11,6 +11,14 @@
 
 ---
 
+## [2.6.1] - 2026-12-28
+
+### Fixed
+
+- The amount field in the transaction form rendered at 14px on desktop browsers with a mouse, while phones and touch laptops showed it at 30–36px. Cause: `Input` used `pointer-fine:text-sm`, and Tailwind emits capability-variant utilities **after** normal ones, so it overrode the call-site `text-3xl sm:text-4xl` (both have the same specificity). `Input` is back to `text-base sm:text-sm`, which `tailwind-merge` can drop when a field asks for a bigger size; the coarse-pointer rule in `index.css` still forces 16px on touch to prevent iOS zoom.
+
+---
+
 ## [2.6.0] - 2026-12-28
 
 ### Added
