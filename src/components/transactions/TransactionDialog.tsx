@@ -156,28 +156,45 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   )
   /** Real venues around the pin (Places API) — filled in once per coordinate. */
   const [nearbyPlaces, setNearbyPlaces] = useState<PlaceSuggestion[]>([])
+  const [nearbyLoading, setNearbyLoading] = useState(false)
+  /** Mirrors for async handlers: never let a slow geocode overwrite a real venue. */
+  const nearbyRef = useRef<PlaceSuggestion[]>([])
+  const placeTouchedRef = useRef(false)
+  useEffect(() => {
+    placeTouchedRef.current = placeTouched
+  }, [placeTouched])
 
   useEffect(() => {
     if (!open || latitude === undefined || longitude === undefined) {
       setNearbyPlaces([])
+      setNearbyLoading(false)
       return
     }
     let cancelled = false
     const key = `${latitude.toFixed(4)},${longitude.toFixed(4)}`
     if (geocodedRef.current === `nearby:${key}`) return
-    void loadNearbyPlaces(latitude, longitude, 20).then((places) => {
+    setNearbyLoading(true)
+    // Never let a slow Maps/key fetch leave the field looking like it is loading.
+    const timeout = new Promise<never>((resolve) => window.setTimeout(() => resolve([] as never), 6000))
+    void Promise.race([loadNearbyPlaces(latitude, longitude, 20), timeout]).then((places) => {
       if (cancelled) return
+      setNearbyLoading(false)
       geocodedRef.current = `nearby:${key}`
-      setNearbyPlaces(
-        places.map((place) => ({
-          id: `nearby-${place.name.toLowerCase()}`,
-          name: place.name,
-          latitude: place.latitude,
-          longitude: place.longitude,
-          distance: distanceMeters(latitude, longitude, place.latitude, place.longitude),
-          source: 'nearby' as const,
-        }))
-      )
+      const mapped: PlaceSuggestion[] = places.map((place) => ({
+        id: `nearby-${place.name.toLowerCase()}`,
+        name: place.name,
+        latitude: place.latitude,
+        longitude: place.longitude,
+        distance: distanceMeters(latitude, longitude, place.latitude, place.longitude),
+        source: 'nearby' as const,
+      }))
+      nearbyRef.current = mapped
+      setNearbyPlaces(mapped)
+      // Fill the field as soon as the real venues arrive (unless the user typed one).
+      if (!placeTouchedRef.current) {
+        const nearest = mapped[0]
+        if (nearest && (nearest.distance ?? Infinity) <= 120) setPlaceName(nearest.name)
+      }
     })
     return () => {
       cancelled = true
@@ -246,7 +263,8 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     geocodedRef.current = key
     let cancelled = false
     void reverseGeocodePlace(latitude, longitude).then((name) => {
-      if (!cancelled && name) setPlaceName(name)
+      // A venue lookup may have finished meanwhile — the POI name wins.
+      if (!cancelled && name && nearbyRef.current.length === 0) setPlaceName(name)
     })
     return () => {
       cancelled = true
@@ -1246,6 +1264,16 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 placeholder="ชื่อสถานที่ เช่น โลตัส รามอินทรา"
                 maxLength={120}
               />
+            )}
+
+            {latitude !== undefined && longitude !== undefined && (
+              <p className="text-[10px] leading-snug text-ios-label-tertiary">
+                {nearbyLoading
+                  ? 'กำลังค้นหาสถานที่ใกล้เคียง…'
+                  : nearbyPlaces.length > 0
+                    ? `พบสถานที่ใกล้เคียง ${nearbyPlaces.length} แห่ง (ใกล้สุด ${formatDistance(nearbyPlaces[0].distance ?? 0)})`
+                    : 'ไม่พบสถานที่ใกล้เคียงจาก Google — เลือกจากรายการหรือพิมพ์ชื่อเอง'}
+              </p>
             )}
           </div>
 

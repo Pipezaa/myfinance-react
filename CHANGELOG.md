@@ -11,6 +11,17 @@
 
 ---
 
+## [2.6.3] - 2026-12-28
+
+### Fixed
+
+- The place picker could come up empty and stay on “กำลังค้นหาสถานที่ใกล้เคียง…”: the Maps script cached by the service worker may have been loaded **without the `places` library**, so `maps.places` was undefined and the lookup silently returned nothing. The lookup now calls `maps.importLibrary('places')` on demand.
+- Nearby lookup no longer relies on `rankBy: 'distance'` (rejected by some API/key combinations). It sweeps 60 m + 250 m, merges by name and ranks by the distance we compute, so the venue you are standing in is always in the list.
+- After venues arrive, the field is filled with the nearest POI within 120 m (previously a slow reverse-geocode could overwrite it with a street name).
+- A 6-second timeout stops the “searching…” hint from hanging when the Maps key/network is unavailable; the picker then shows “ไม่พบสถานที่ใกล้เคียงจาก Google — เลือกจากรายการหรือพิมพ์ชื่อเอง”.
+
+---
+
 ## [2.6.2] - 2026-12-28
 
 ### Changed

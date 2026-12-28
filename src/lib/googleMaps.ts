@@ -223,6 +223,14 @@ export async function loadNearbyPlaces(
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return []
   try {
     const maps = await loadGoogleMapsApi()
+    // A cached copy of the Maps script may have been loaded without the places
+    // library; the modern loader can pull it in on demand.
+    if (!maps.places) {
+      const loader = maps as unknown as { importLibrary?: (name: string) => Promise<unknown> }
+      if (typeof loader.importLibrary === 'function') {
+        await loader.importLibrary('places').catch(() => undefined)
+      }
+    }
     if (!maps.places?.PlacesService) return []
     const host = document.createElement('div')
     const service = new maps.places.PlacesService(host)
@@ -230,26 +238,30 @@ export async function loadNearbyPlaces(
 
     const search = (request: Parameters<GooglePlacesService['nearbySearch']>[0]) =>
       new Promise<GooglePlaceResult[]>((resolve) => {
-        service.nearbySearch(request, (results, status) => {
-          resolve(status === 'OK' && results ? results : [])
-        })
+        try {
+          service.nearbySearch(request, (results, status) => {
+            resolve(status === 'OK' && results ? results : [])
+          })
+        } catch {
+          resolve([])
+        }
       })
 
-    // Distance ranking needs a type/keyword; `point_of_interest` is the broad one.
-    let results = await search({ location, rankBy: 'distance', type: 'point_of_interest' })
-    if (results.length === 0) {
-      // Older keys / unsupported param: fall back to a tight radius search.
-      results = await search({ location, radius: 300, type: 'point_of_interest' })
-    }
-    if (results.length === 0) {
-      results = await search({ location, radius: 300 })
-    }
-    // Distance ranking can come back thin in dense areas; top it up so the picker
-    // still lists the shops around the pin.
-    if (results.length < 5) {
-      const extra = await search({ location, radius: 250, type: 'store' })
-      const seen = new Set(results.map((item) => item.name))
-      results = [...results, ...extra.filter((item) => !seen.has(item.name))]
+    // `rankBy: 'distance'` is unreliable across API versions (it rejects some
+    // type/keyword combinations and can throw), so query two tight radii instead
+    // and rank by the distance we compute ourselves. The 60 m sweep guarantees
+    // the venue you are standing in comes back — prominence ranking alone often
+    // pushed it out of the top 20.
+    const seen = new Set<string>()
+    const results: GooglePlaceResult[] = []
+    for (const radius of [60, 250]) {
+      const batch = await search({ location, radius })
+      batch.forEach((item) => {
+        const key = (item.name ?? '').trim().toLowerCase()
+        if (!key || seen.has(key)) return
+        seen.add(key)
+        results.push(item)
+      })
     }
 
     return results
