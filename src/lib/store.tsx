@@ -288,11 +288,27 @@ export interface DataContextValue extends AppState {
   /** Pull the latest price history for one asset (used when opening the price dialog). */
   refreshAssetValues: (assetId: string) => Promise<void>
 
-  payCreditCard: (cardAccountId: string, fromAccountId: string, transactionIds: string[], date?: string, images?: string[]) => void
+  payCreditCard: (
+    cardAccountId: string,
+    fromAccountId: string,
+    transactionIds: string[],
+    date?: string,
+    images?: string[],
+    note?: string,
+    noteHtml?: string
+  ) => void
   payLiability: (
     liabilityId: string,
     accountId: string,
-    input: { principal: number; interest: number; date?: string; payeeId?: string; note?: string; images?: string[] }
+    input: {
+      principal: number
+      interest: number
+      date?: string
+      payeeId?: string
+      note?: string
+      noteHtml?: string
+      images?: string[]
+    }
   ) => void
   /** Create a new liability + the transfer that deposits the loan into an account. */
   recordNewLoan: (input: NewLoanInput) => void
@@ -1213,7 +1229,9 @@ export function DataProvider({
     fromAccountId: string,
     transactionIds: string[],
     date?: string,
-    images?: string[]
+    images?: string[],
+    note?: string,
+    noteHtml?: string
   ) => {
     if (transactionIds.length === 0) return
     const selectedBefore = stateRef.current.transactions.filter((tx) => transactionIds.includes(tx.id))
@@ -1242,7 +1260,8 @@ export function DataProvider({
             accountId: fromAccountId,
             toAccountId: cardAccountId,
             amount: total,
-            note: 'ชำระบิลบัตรเครดิต',
+            note: 'ชำระบิลบัตรเครดิต' + (note?.trim() ? ` • ${note.trim()}` : ''),
+            noteHtml: noteHtml || undefined,
             isPaid: true,
             image: images?.[0],
             images: images && images.length > 0 ? images : undefined,
@@ -1256,7 +1275,17 @@ export function DataProvider({
     toast.success('บันทึกการชำระบัตรแล้ว', { description: `${transactionIds.length} รายการ` })
     if (live) {
       void runBackend(
-        () => backend.payCreditCard(cardAccountId, fromAccountId, payTotal, sheetRowIds, date, images),
+        () =>
+          backend.payCreditCard(
+            cardAccountId,
+            fromAccountId,
+            payTotal,
+            sheetRowIds,
+            date,
+            images,
+            note,
+            noteHtml
+          ),
         { optimisticIds: [paymentTxId] }
       )
     }

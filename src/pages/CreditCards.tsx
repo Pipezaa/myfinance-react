@@ -11,6 +11,7 @@ import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { FormRow } from '@/components/common/FormRow'
 import { AttachmentUpload } from '@/components/common/AttachmentUpload'
+import { RichNoteEditor } from '@/components/common/RichNoteEditor'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -45,6 +46,8 @@ export function CreditCards() {
   const [payDate, setPayDate] = useState('')
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [paymentImages, setPaymentImages] = useState<string[]>([])
+  const [paymentNote, setPaymentNote] = useState('')
+  const [paymentNoteHtml, setPaymentNoteHtml] = useState('')
   const [detailCard, setDetailCard] = useState<Account | null>(null)
 
   const sourceAccounts = useMemo(
@@ -92,6 +95,8 @@ export function CreditCards() {
     )
     setPayFrom(fundable[0]?.id ?? '')
     setPaymentImages([])
+    setPaymentNote('')
+    setPaymentNoteHtml('')
     setPayDate(
       `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}T${String(
         now.getHours()
@@ -113,7 +118,15 @@ export function CreditCards() {
       })
       return
     }
-    payCreditCard(payCard.id, payFrom, selectedIds, payDate || undefined, paymentImages)
+    payCreditCard(
+      payCard.id,
+      payFrom,
+      selectedIds,
+      payDate || undefined,
+      paymentImages,
+      paymentNote.trim() || undefined,
+      paymentNoteHtml || undefined
+    )
     setPayCard(null)
     setSelectedIds([])
     setPaymentImages([])
@@ -491,7 +504,17 @@ export function CreditCards() {
                   <span className="text-xs font-semibold text-ios-label-primary">รายละเอียดเพิ่มเติม</span>
                 </div>
                 <div className="border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
-                  <AttachmentUpload value={paymentImages} onChange={setPaymentImages} label="แนบหลักฐานการชำระ" />
+                  <RichNoteEditor
+                      id="cc-pay-note"
+                      html={paymentNoteHtml}
+                      onChange={(html, text) => {
+                        setPaymentNoteHtml(html)
+                        setPaymentNote(text)
+                      }}
+                      preview={false}
+                      placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)"
+                    />
+                    <AttachmentUpload value={paymentImages} onChange={setPaymentImages} label="แนบหลักฐานการชำระ" />
                 </div>
               </div>
             </div>

@@ -201,7 +201,9 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
     ? transactions.find((item) => item.id === tx.paymentTxId)
     : undefined
 
-  const isCreditCardPayment = tx.type === 'transfer' && tx.note.trim() === 'ชำระบิลบัตรเครดิต'
+  // The sheet description may carry a user note after " • ", so match the prefix.
+  const isCreditCardPayment =
+    tx.type === 'transfer' && plainNote(tx.note).trim().startsWith('ชำระบิลบัตรเครดิต')
   const paidItems = isCreditCardPayment
     ? transactions
         .filter((item) => item.paymentTxId === tx.id)

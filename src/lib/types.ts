@@ -160,6 +160,8 @@ export interface InvestmentTx {
   fees: number
   amount: number
   note?: string
+  /** Rich-text note (HTML) for this investment entry. */
+  noteHtml?: string
   image?: string
   images?: string[]
   /** Transaction created by the server for this investment cash-flow (trade or dividend income) */

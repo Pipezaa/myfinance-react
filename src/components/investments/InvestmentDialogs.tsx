@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { RichNoteEditor } from '@/components/common/RichNoteEditor'
 import { NumberInput } from '@/components/common/NumberInput'
 import { FormRow } from '@/components/common/FormRow'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
@@ -57,6 +58,7 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
   const [fees, setFees] = useState('0')
   const [dividend, setDividend] = useState('')
   const [note, setNote] = useState('')
+  const [noteHtml, setNoteHtml] = useState('')
   const [images, setImages] = useState<string[]>([])
   /** Which open session seeded the form (background syncs must not reset it). */
   const initKeyRef = useRef('')
@@ -99,6 +101,7 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
     setFees('0')
     setDividend('')
     setNote('')
+    setNoteHtml('')
     setImages([])
   }, [open, defaultAssetId, assets, accounts])
 
@@ -148,6 +151,7 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
       fees: Number(fees) || 0,
       amount,
       note: note.trim() || undefined,
+      noteHtml: noteHtml || undefined,
       image: images[0],
       images: images.length > 0 ? images : undefined,
     })
@@ -354,10 +358,14 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
               <div className="space-y-3 border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
                 <div className="space-y-2">
                   <Label htmlFor="inv-note">บันทึก</Label>
-                  <Input
+                  <RichNoteEditor
                     id="inv-note"
-                    value={note}
-                    onChange={(event) => setNote(event.target.value)}
+                    html={noteHtml}
+                    onChange={(html, text) => {
+                      setNoteHtml(html)
+                      setNote(text)
+                    }}
+                    preview={false}
                     placeholder="รายละเอียด"
                   />
                 </div>

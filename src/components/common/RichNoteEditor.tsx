@@ -29,6 +29,8 @@ interface RichNoteEditorProps {
   onChange: (html: string, text: string) => void
   placeholder?: string
   className?: string
+  /** Deprecated: the WYSIWYG editor needs no separate preview panel. */
+  preview?: boolean
 }
 
 /**

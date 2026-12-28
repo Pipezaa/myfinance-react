@@ -11,6 +11,18 @@
 
 ---
 
+## [2.7.1] - 2026-12-28
+
+### Added / Fixed
+
+- **Rich note in the other write paths** (previously only the main transaction form had it):
+  - Investment buy/sell dialog — the note is now a rich-text editor, and it is **no longer dropped** (it used to be sent nowhere; `saveInvestmentTransaction` ignored it).
+  - Credit-card payment dialog and liability repayment dialog — optional “บันทึกเพิ่มเติม (ไม่บังคับ)” field, stored as `note_html` on the generated transfer/expense rows.
+- Server descriptions keep their original prefix (`ชำระบิลบัตรเครดิต`, `ดอกเบี้ยเงินกู้: …`, `ชำระเงินต้น: …`, `ซื้อ/ขาย <asset>`) and append the user note after ` • `, so existing detection/parsing keeps working. The card-payment detector now matches the prefix instead of the exact string.
+- Investment rows now map `note_html` back into the app, and the investment note is written to both the investment row and its cash-flow transfer.
+
+---
+
 ## [2.7.0] - 2026-12-28
 
 ### Added

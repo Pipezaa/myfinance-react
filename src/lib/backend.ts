@@ -371,6 +371,7 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
       fees,
       amount: row.total_amount !== undefined && row.total_amount !== '' ? num(row.total_amount) : fallbackAmount,
       note: row.description ? unescapeHtml(String(row.description)) : undefined,
+      noteHtml: row.note_html ? String(row.note_html) : undefined,
       image: images[0],
       images: images.length > 0 ? images : undefined,
       linkedTxId: row.linked_tx_id ? String(row.linked_tx_id) : undefined,
@@ -1095,7 +1096,9 @@ export const backend = {
     amount: number,
     transactionIdsToPay: string[],
     date?: string,
-    images?: string[]
+    images?: string[],
+    note?: string,
+    noteHtml?: string
   ): Promise<ApiResponse> {
     return normalizeResult(
       await callServer('payCreditCardBill', [
@@ -1105,6 +1108,8 @@ export const backend = {
           amount,
           transactionIdsToPay,
           date: date || new Date().toISOString(),
+          note: note || '',
+          note_html: noteHtml || '',
           fileData: attachmentFilesJson(images),
         },
       ])
@@ -1114,7 +1119,15 @@ export const backend = {
   async payLiability(
     liabilityId: string,
     accountId: string,
-    input: { principal: number; interest: number; date?: string; payeeId?: string; images?: string[] },
+    input: {
+      principal: number
+      interest: number
+      date?: string
+      payeeId?: string
+      note?: string
+      noteHtml?: string
+      images?: string[]
+    },
     hasInterestCategory: boolean
   ): Promise<ApiResponse> {
     if (input.interest > 0 && !hasInterestCategory) {
@@ -1129,6 +1142,8 @@ export const backend = {
           date: input.date || new Date().toISOString(),
           principal: input.principal,
           interest: input.interest,
+          note: input.note || '',
+          note_html: input.noteHtml || '',
           fileData: attachmentFilesJson(input.images),
         },
       ])
@@ -1176,6 +1191,8 @@ export const backend = {
           price_per_unit: input.price,
           fees: input.fees,
           cash_account_id: input.cashAccountId,
+          note: input.note || '',
+          note_html: input.noteHtml || '',
           ...attachmentPayload,
         },
       ])

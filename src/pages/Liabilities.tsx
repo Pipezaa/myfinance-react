@@ -16,6 +16,7 @@ import { FormRow } from '@/components/common/FormRow'
 import { SearchableMasterCombobox } from '@/components/common/MasterCombobox'
 import { useCelebration } from '@/components/common/CelebrationProvider'
 import { AttachmentUpload } from '@/components/common/AttachmentUpload'
+import { RichNoteEditor } from '@/components/common/RichNoteEditor'
 import { useTableSort } from '@/lib/tableSort'
 import type { Transaction } from '@/lib/types'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -75,6 +76,8 @@ export function Liabilities() {
   const [payDate, setPayDate] = useState('')
   const [payPayee, setPayPayee] = useState('')
   const [paymentImages, setPaymentImages] = useState<string[]>([])
+  const [paymentNote, setPaymentNote] = useState('')
+  const [paymentNoteHtml, setPaymentNoteHtml] = useState('')
   const [detail, setDetail] = useState<Liability | null>(null)
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Liability | null>(null)
@@ -159,6 +162,8 @@ export function Liabilities() {
     setPayPayee('')
     setPayFrom(sourceAccounts[0]?.id ?? '')
     setPaymentImages([])
+    setPaymentNote('')
+    setPaymentNoteHtml('')
   }
 
   const principalValue = Number(payPrincipal) || 0
@@ -206,6 +211,8 @@ export function Liabilities() {
       interest: interestValue,
       date: payDate || undefined,
       payeeId: payPayee || undefined,
+      note: paymentNote.trim() || undefined,
+      noteHtml: paymentNoteHtml || undefined,
       images: paymentImages,
     })
     if (principalValue > 0 && principalValue >= paying.remaining - 0.005) {
@@ -620,6 +627,16 @@ export function Liabilities() {
                   <span className="text-xs font-semibold text-ios-label-primary">รายละเอียดเพิ่มเติม</span>
                 </div>
                 <div className="space-y-2 border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
+                  <RichNoteEditor
+                    id="lia-pay-note"
+                    html={paymentNoteHtml}
+                    onChange={(html, text) => {
+                      setPaymentNoteHtml(html)
+                      setPaymentNote(text)
+                    }}
+                    preview={false}
+                    placeholder="บันทึกเพิ่มเติม (ไม่บังคับ)"
+                  />
                   <AttachmentUpload
                     value={paymentImages}
                     onChange={setPaymentImages}
