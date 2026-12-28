@@ -20,6 +20,28 @@ export interface GoogleMarkerInstance {
 export interface GoogleGeocoderResult {
   formatted_address?: string
   types?: string[]
+  address_components?: Array<{ long_name?: string; short_name?: string; types?: string[] }>
+}
+
+interface GooglePlaceResult {
+  name?: string
+  vicinity?: string
+  geometry?: { location?: { lat(): number; lng(): number } }
+  types?: string[]
+}
+
+interface GooglePlacesService {
+  nearbySearch(
+    request: { location: { lat: number; lng: number }; radius: number; type?: string },
+    callback: (results: GooglePlaceResult[] | null, status: string) => void
+  ): void
+}
+
+export interface NearbyPlace {
+  name: string
+  latitude: number
+  longitude: number
+  distance: number
 }
 
 interface GoogleGeocoder {
@@ -34,6 +56,10 @@ export interface GoogleMapsNamespace {
   Marker: new (options: Record<string, unknown>) => GoogleMarkerInstance
   LatLngBounds: new () => GoogleBounds
   Geocoder?: new () => GoogleGeocoder
+  places?: {
+    PlacesService: new (element: HTMLElement) => GooglePlacesService
+    PlacesServiceStatus?: { OK: string }
+  }
   Size?: new (width: number, height: number) => unknown
   Point?: new (x: number, y: number) => unknown
   Animation?: { DROP?: number; BOUNCE?: number }
@@ -115,10 +141,30 @@ export async function fetchGoogleMapsKey(): Promise<string> {
   return cachedMapsKey
 }
 
+/** Prefer a real venue name, then a street + area, never a full postal address. */
+function readableResultName(result: GoogleGeocoderResult): string {
+  const components = result.address_components ?? []
+  const component = (...wanted: string[]) =>
+    components.find((item) => wanted.every((type) => item.types?.includes(type)))?.long_name
+
+  const venue =
+    component('point_of_interest') ||
+    component('establishment') ||
+    component('premise') ||
+    component('subpremise')
+  if (venue) return venue
+
+  const street = component('route')
+  const area = component('sublocality') || component('locality') || component('administrative_area_level_2')
+  const combined = [street, area].filter(Boolean).join(' ')
+  if (combined) return combined
+
+  return (result.formatted_address ?? '').split(',')[0] ?? ''
+}
+
 /**
- * Reverse-geocode a point into something a human can read ("โลตัส รามอินทรา").
- * Returns null when the Geocoding API is not enabled for the key — callers fall
- * back to the nearest known place or let the user type a name.
+ * Reverse-geocode a point into a short name. Geocoding only knows addresses, so
+ * this keeps the venue/street part and drops the province/postcode tail.
  */
 export async function reverseGeocodePlace(
   latitude: number,
@@ -135,19 +181,75 @@ export async function reverseGeocodePlace(
           resolve(null)
           return
         }
-        const best =
-          results.find(
-            (item) =>
-              item.types?.includes('point_of_interest') || item.types?.includes('establishment')
-          ) ?? results[0]
-        const name = (best.formatted_address ?? '').trim()
-        // Keep it short enough for a picker row.
-        resolve(name ? name.split(',').slice(0, 2).join(', ').slice(0, 80) : null)
+        const ranked = [...results].sort((a, b) => {
+          const rank = (item: GoogleGeocoderResult) =>
+            item.types?.includes('point_of_interest') || item.types?.includes('establishment')
+              ? 0
+              : item.types?.includes('premise')
+                ? 1
+                : 2
+          return rank(a) - rank(b)
+        })
+        const name = readableResultName(ranked[0]).trim().slice(0, 60)
+        resolve(name || null)
       })
     })
   } catch {
     return null
   }
+}
+
+/** Nearby venues around a point (Places API). Empty when the library/key is unavailable. */
+export async function loadNearbyPlaces(
+  latitude: number,
+  longitude: number,
+  radius = 150
+): Promise<NearbyPlace[]> {
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return []
+  try {
+    const maps = await loadGoogleMapsApi()
+    if (!maps.places?.PlacesService) return []
+    const host = document.createElement('div')
+    const service = new maps.places.PlacesService(host)
+    return await new Promise<NearbyPlace[]>((resolve) => {
+      service.nearbySearch(
+        { location: { lat: latitude, lng: longitude }, radius },
+        (results, status) => {
+          if (status !== 'OK' || !results) {
+            resolve([])
+            return
+          }
+          const places = results
+            .map((item) => {
+              const lat = item.geometry?.location?.lat()
+              const lng = item.geometry?.location?.lng()
+              if (!item.name || lat === undefined || lng === undefined) return null
+              return {
+                name: item.name,
+                latitude: lat,
+                longitude: lng,
+                distance: Math.round(distanceBetween(latitude, longitude, lat, lng)),
+              }
+            })
+            .filter((item): item is NearbyPlace => Boolean(item))
+            .sort((a, b) => a.distance - b.distance)
+          resolve(places)
+        }
+      )
+    })
+  } catch {
+    return []
+  }
+}
+
+function distanceBetween(aLat: number, aLng: number, bLat: number, bLng: number): number {
+  const toRad = (deg: number) => (deg * Math.PI) / 180
+  const dLat = toRad(bLat - aLat)
+  const dLng = toRad(bLng - aLng)
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLng / 2) ** 2
+  return 2 * 6_371_000 * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
 /** Warm the cached key and the Maps JS library once after login so the first map view is instant. */
@@ -181,7 +283,7 @@ export async function loadGoogleMapsApi(providedKey?: string): Promise<GoogleMap
   mapsScriptKey = key
   mapsScriptPromise = new Promise<GoogleMapsNamespace>((resolve, reject) => {
     const script = document.createElement('script')
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&language=th&region=TH`
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&language=th&region=TH&libraries=places`
     script.async = true
     script.defer = true
     script.dataset.googleMaps = '1'

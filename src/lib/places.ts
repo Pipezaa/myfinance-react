@@ -14,7 +14,7 @@ export const DEFAULT_PLACE_LABELS = [
   'ร้านอาหาร',
 ] as const
 
-export type PlaceSource = 'history' | 'favorite' | 'default'
+export type PlaceSource = 'nearby' | 'history' | 'favorite' | 'default' | 'custom'
 
 export interface PlaceSuggestion {
   id: string

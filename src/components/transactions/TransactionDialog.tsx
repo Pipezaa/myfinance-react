@@ -39,8 +39,14 @@ import { AttachmentThumb, isImageAttachmentUrl } from '@/components/common/Attac
 import { LocationMap } from '@/components/common/LocationMap'
 import { FormRow } from '@/components/common/FormRow'
 import { useLightbox } from '@/components/common/ImageLightbox'
-import { buildPlaceSuggestions, formatDistance, rememberFavoritePlace } from '@/lib/places'
-import { reverseGeocodePlace } from '@/lib/googleMaps'
+import {
+  buildPlaceSuggestions,
+  distanceMeters,
+  formatDistance,
+  rememberFavoritePlace,
+  type PlaceSuggestion,
+} from '@/lib/places'
+import { loadNearbyPlaces, reverseGeocodePlace } from '@/lib/googleMaps'
 
 interface TransactionDialogProps {
   open: boolean
@@ -124,6 +130,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   const [tagIds, setTagIds] = useState<string[]>([])
   const [date, setDate] = useState(nowValue())
   const [note, setNote] = useState('')
+  const [noteHtml, setNoteHtml] = useState('')
   const [images, setImages] = useState<string[]>([])
   const [dragActive, setDragActive] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(true)
@@ -147,7 +154,57 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       }),
     [transactions, preferences.favoritePlaces, latitude, longitude]
   )
-  const placeNames = placeSuggestions.map((item) => item.name)
+  /** Real venues around the pin (Places API) — filled in once per coordinate. */
+  const [nearbyPlaces, setNearbyPlaces] = useState<PlaceSuggestion[]>([])
+
+  useEffect(() => {
+    if (!open || latitude === undefined || longitude === undefined) {
+      setNearbyPlaces([])
+      return
+    }
+    let cancelled = false
+    const key = `${latitude.toFixed(4)},${longitude.toFixed(4)}`
+    if (geocodedRef.current === `nearby:${key}`) return
+    void loadNearbyPlaces(latitude, longitude, 200).then((places) => {
+      if (cancelled) return
+      geocodedRef.current = `nearby:${key}`
+      setNearbyPlaces(
+        places.slice(0, 10).map((place) => ({
+          id: `nearby-${place.name.toLowerCase()}`,
+          name: place.name,
+          latitude: place.latitude,
+          longitude: place.longitude,
+          distance: distanceMeters(latitude, longitude, place.latitude, place.longitude),
+          source: 'nearby' as const,
+        }))
+      )
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open, latitude, longitude])
+
+  /** Nearby venues first, then history/favourites/defaults, then the current value. */
+  const mergedSuggestions = useMemo(() => {
+    const seen = new Set<string>()
+    const merged: PlaceSuggestion[] = []
+    for (const item of [...nearbyPlaces, ...placeSuggestions]) {
+      const key = item.name.trim().toLowerCase()
+      if (!key || seen.has(key)) continue
+      seen.add(key)
+      merged.push(item)
+    }
+    if (placeName.trim() && !seen.has(placeName.trim().toLowerCase())) {
+      merged.unshift({
+        id: 'current',
+        name: placeName.trim(),
+        source: 'custom' as PlaceSuggestion['source'],
+      })
+    }
+    return merged.slice(0, 24)
+  }, [nearbyPlaces, placeSuggestions, placeName])
+
+  const placeNames = mergedSuggestions.map((item) => item.name)
   const selectPlaceValue = placeNames.includes(placeName) ? placeName : '__custom'
 
   /** Pick the closest known place (or ask Google) so the field is filled in by default. */
@@ -156,11 +213,24 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     if (latitude === undefined || longitude === undefined) return
     if (placeTouched) return
 
-    const nearest = placeSuggestions.find(
-      (item) => item.distance !== undefined && item.distance <= 300
-    )
-    if (nearest) {
-      setPlaceName(nearest.name)
+    // A place the user already used right here wins over anything a lookup returns.
+    const reused = placeSuggestions
+      .filter(
+        (item) =>
+          (item.source === 'history' || item.source === 'favorite') &&
+          item.distance !== undefined &&
+          item.distance <= 80
+      )
+      .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))[0]
+    if (reused) {
+      setPlaceName(reused.name)
+      return
+    }
+
+    // Otherwise the nearest real venue around the pin.
+    const venue = nearbyPlaces[0]
+    if (venue) {
+      setPlaceName(venue.name)
       return
     }
 
@@ -174,7 +244,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     return () => {
       cancelled = true
     }
-  }, [open, latitude, longitude, placeTouched, placeSuggestions])
+  }, [open, latitude, longitude, placeTouched, placeSuggestions, nearbyPlaces])
   const [installment, setInstallment] = useState(false)
   const [months, setMonths] = useState('3')
   const [updateAll, setUpdateAll] = useState(true)
@@ -244,6 +314,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setTagIds(initial.tagIds ?? [])
       setDate(copyMode ? nowValue() : initial.date)
       setNote(initial.note)
+      setNoteHtml(copyMode ? '' : initial.noteHtml ?? '')
       setImages(
         copyMode
           ? []
@@ -274,6 +345,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setTagIds([])
       setDate(initialDate || nowValue())
       setNote('')
+      setNoteHtml('')
       setImages([])
       setLatitude(undefined)
       setLongitude(undefined)
@@ -468,6 +540,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       latitude,
       longitude,
       placeName: placeName.trim() || undefined,
+      noteHtml: noteHtml || undefined,
       // Preserve existing card paid-state on edit; new rows are unpaid by default (blank cell)
       isPaid: isEdit && initial ? initial.isPaid : false,
       splits: usingSplit
@@ -956,7 +1029,15 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
               <div className="space-y-3 border-t border-ios-gray-5 px-3 py-3 dark:border-gray-800">
           <div className="space-y-2">
             <Label htmlFor="tx-note">บันทึก</Label>
-            <RichNoteEditor id="tx-note" value={note} onChange={setNote} placeholder="รายละเอียด" />
+            <RichNoteEditor
+              id="tx-note"
+              html={noteHtml}
+              onChange={(html, text) => {
+                setNoteHtml(html)
+                setNote(text)
+              }}
+              placeholder="รายละเอียด"
+            />
           </div>
 
           {/* Attachments (multiple, drag & drop) */}
@@ -1110,7 +1191,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                   <SelectValue placeholder="เลือกสถานที่" />
                 </SelectTrigger>
                 <SelectContent>
-                  {placeSuggestions.map((item) => (
+                  {mergedSuggestions.map((item) => (
                     <SelectItem key={item.id} value={item.name} textValue={item.name}>
                       <span className="flex min-w-0 items-center gap-1.5">
                         <span className="truncate">{item.name}</span>

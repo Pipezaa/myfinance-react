@@ -1,112 +1,176 @@
-import { useId, useRef, useState } from 'react'
-import { Bold, Italic, List } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { useEffect, useId, useRef, useState } from 'react'
 import {
-  hasNoteFormatting,
-  parseRichNote,
-  sanitizeNoteHtml,
-  toggleBullet,
-  toggleInline,
-} from '@/lib/richNote'
+  Bold,
+  Eraser,
+  Italic,
+  Link2,
+  List,
+  ListOrdered,
+  Strikethrough,
+  Underline,
+} from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { parseRichNote, sanitizeNoteHtml } from '@/lib/richNote'
 
 interface RichNoteEditorProps {
   id?: string
-  value: string
-  onChange: (value: string) => void
+  /** Sanitized HTML (the same value stored in the `note_html` column). */
+  html: string
+  /** `html` is the editor content, `text` is the plain-text projection. */
+  onChange: (html: string, text: string) => void
   placeholder?: string
-  /** Show the live preview under the textarea. */
-  preview?: boolean
   className?: string
 }
 
 /**
- * Markdown-lite note editor: a multi-line field with a formatting toolbar.
- * The stored value stays plain text (see `lib/richNote.ts`), so searching,
- * CSV export and the legacy app keep working.
+ * WYSIWYG note editor built on `contentEditable` + `execCommand` (still the only
+ * dependency-free way to get real rich text). Output is sanitized by our own
+ * allowlist before it is rendered or stored, so nothing a user pastes can inject
+ * markup.
  */
 export function RichNoteEditor({
   id,
-  value,
+  html,
   onChange,
   placeholder = 'รายละเอียด',
-  preview = true,
   className,
 }: RichNoteEditorProps) {
-  const areaRef = useRef<HTMLTextAreaElement>(null)
-  const [pending, setPending] = useState<{ start: number; end: number } | null>(null)
+  const editorRef = useRef<HTMLDivElement>(null)
   const fallbackId = useId()
   const inputId = id ?? fallbackId
+  const [active, setActive] = useState<Record<string, boolean>>({})
 
-  const apply = (result: { value: string; selectionStart: number; selectionEnd: number }) => {
-    onChange(result.value)
-    setPending({ start: result.selectionStart, end: result.selectionEnd })
-    // Restore the caret after React commits the new value.
-    requestAnimationFrame(() => {
-      const area = areaRef.current
-      if (!area) return
-      area.focus()
-      area.setSelectionRange(result.selectionStart, result.selectionEnd)
-    })
+  // Keep the DOM in sync when the value changes from outside (open/edit/reset),
+  // but never while the user is typing — that would move the caret.
+  useEffect(() => {
+    const editor = editorRef.current
+    if (!editor) return
+    if (document.activeElement === editor) return
+    const next = sanitizeNoteHtml(html)
+    if (editor.innerHTML !== next) editor.innerHTML = next
+  }, [html])
+
+  const emit = () => {
+    const editor = editorRef.current
+    if (!editor) return
+    onChange(sanitizeNoteHtml(editor.innerHTML), editor.innerText.replace(/\n{3,}/g, '\n\n').trim())
+    refreshActive()
   }
 
-  const withSelection = (run: (value: string, start: number, end: number) => ReturnType<typeof toggleInline>) => {
-    const area = areaRef.current
-    if (!area) return
-    const start = area.selectionStart ?? value.length
-    const end = area.selectionEnd ?? value.length
-    apply(run(value, start, end))
+  const refreshActive = () => {
+    try {
+      setActive({
+        bold: document.queryCommandState('bold'),
+        italic: document.queryCommandState('italic'),
+        underline: document.queryCommandState('underline'),
+        strikeThrough: document.queryCommandState('strikeThrough'),
+        insertUnorderedList: document.queryCommandState('insertUnorderedList'),
+        insertOrderedList: document.queryCommandState('insertOrderedList'),
+      })
+    } catch {
+      /* queryCommandState can throw in some browsers */
+    }
   }
 
-  const lines = value ? value.split('\n').length : 1
-  const showPreview = preview && value.trim().length > 0 && hasNoteFormatting(value)
+  const run = (command: string, value?: string) => {
+    editorRef.current?.focus()
+    try {
+      document.execCommand(command, false, value)
+    } catch {
+      /* ignore unsupported commands */
+    }
+    emit()
+  }
+
+  const addLink = () => {
+    const url = window.prompt('ใส่ลิงก์ (https://…)')
+    if (!url) return
+    if (!/^https?:\/\//i.test(url.trim())) return
+    run('createLink', url.trim())
+  }
 
   return (
-    <div className={cn('overflow-hidden rounded-ios border border-ios-gray-5 bg-background focus-within:border-ios-blue dark:border-gray-800', className)}>
-      <div className="flex items-center gap-0.5 border-b border-ios-gray-5 px-1.5 py-1 dark:border-gray-800">
-        <ToolbarButton label="ตัวหนา" onClick={() => withSelection((v, s, e) => toggleInline(v, s, e, '**'))}>
+    <div
+      className={cn(
+        'overflow-hidden rounded-ios border border-ios-gray-5 bg-background focus-within:border-ios-blue dark:border-gray-800',
+        className
+      )}
+    >
+      <div className="flex flex-wrap items-center gap-0.5 border-b border-ios-gray-5 px-1.5 py-1 dark:border-gray-800">
+        <ToolbarButton label="ตัวหนา" active={active.bold} onClick={() => run('bold')}>
           <Bold className="h-3.5 w-3.5" />
         </ToolbarButton>
-        <ToolbarButton label="ตัวเอียง" onClick={() => withSelection((v, s, e) => toggleInline(v, s, e, '*'))}>
+        <ToolbarButton label="ตัวเอียง" active={active.italic} onClick={() => run('italic')}>
           <Italic className="h-3.5 w-3.5" />
         </ToolbarButton>
-        <ToolbarButton label="รายการ" onClick={() => withSelection(toggleBullet)}>
+        <ToolbarButton label="ขีดเส้นใต้" active={active.underline} onClick={() => run('underline')}>
+          <Underline className="h-3.5 w-3.5" />
+        </ToolbarButton>
+        <ToolbarButton
+          label="ขีดฆ่า"
+          active={active.strikeThrough}
+          onClick={() => run('strikeThrough')}
+        >
+          <Strikethrough className="h-3.5 w-3.5" />
+        </ToolbarButton>
+        <span className="mx-1 h-4 w-px bg-ios-gray-5 dark:bg-gray-800" />
+        <ToolbarButton
+          label="รายการหัวข้อย่อย"
+          active={active.insertUnorderedList}
+          onClick={() => run('insertUnorderedList')}
+        >
           <List className="h-3.5 w-3.5" />
         </ToolbarButton>
-        <span className="ml-auto pr-1 text-[10px] text-ios-label-tertiary">เลือกข้อความแล้วกดปุ่ม</span>
+        <ToolbarButton
+          label="รายการลำดับเลข"
+          active={active.insertOrderedList}
+          onClick={() => run('insertOrderedList')}
+        >
+          <ListOrdered className="h-3.5 w-3.5" />
+        </ToolbarButton>
+        <ToolbarButton label="ใส่ลิงก์" onClick={addLink}>
+          <Link2 className="h-3.5 w-3.5" />
+        </ToolbarButton>
+        <ToolbarButton label="ล้างรูปแบบ" onClick={() => run('removeFormat')}>
+          <Eraser className="h-3.5 w-3.5" />
+        </ToolbarButton>
       </div>
 
-      <textarea
+      <div
         id={inputId}
-        ref={areaRef}
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value)
-          setPending(null)
+        ref={editorRef}
+        role="textbox"
+        aria-multiline="true"
+        aria-label="รายละเอียด"
+        contentEditable
+        suppressContentEditableWarning
+        data-placeholder={placeholder}
+        onInput={emit}
+        onBlur={emit}
+        onKeyUp={refreshActive}
+        onMouseUp={refreshActive}
+        onPaste={(event) => {
+          // Paste as plain text: avoids dragging styles/markup from other apps.
+          const text = event.clipboardData.getData('text/plain')
+          if (!text) return
+          event.preventDefault()
+          document.execCommand('insertText', false, text)
+          emit()
         }}
-        rows={Math.min(7, Math.max(3, lines))}
-        placeholder={placeholder}
-        className="w-full resize-none bg-transparent px-3 py-2 text-base text-foreground outline-none placeholder:text-muted-foreground sm:text-sm"
-        data-pending={pending ? '1' : undefined}
+        className="rich-editor max-h-56 min-h-[76px] w-full overflow-y-auto px-3 py-2 text-base text-foreground outline-none sm:text-sm"
       />
-
-      {showPreview && (
-        <div className="border-t border-ios-gray-5 bg-ios-bg-secondary/60 px-3 py-2 dark:border-gray-800 dark:bg-gray-900/60">
-          <p className="mb-1 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary">
-            ตัวอย่าง
-          </p>
-          <RichNoteView value={value} className="text-sm text-ios-label-primary" />
-        </div>
-      )}
     </div>
   )
 }
 
 function ToolbarButton({
   label,
+  active,
   onClick,
   children,
 }: {
   label: string
+  active?: boolean
   onClick: () => void
   children: React.ReactNode
 }) {
@@ -116,8 +180,14 @@ function ToolbarButton({
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
       aria-label={label}
+      aria-pressed={Boolean(active)}
       title={label}
-      className="flex h-7 w-7 items-center justify-center rounded-md text-ios-label-secondary transition-colors hover:bg-ios-gray-6 active:scale-95 dark:hover:bg-gray-800"
+      className={cn(
+        'flex h-7 w-7 items-center justify-center rounded-md transition-colors active:scale-95',
+        active
+          ? 'bg-ios-blue/15 text-ios-blue'
+          : 'text-ios-label-secondary hover:bg-ios-gray-6 dark:hover:bg-gray-800'
+      )}
     >
       {children}
     </button>
@@ -142,7 +212,7 @@ export function RichNoteView({
     return (
       <div
         className={cn(
-          'break-words [&_a]:text-ios-blue [&_a]:underline [&_em]:italic [&_li]:my-0.5 [&_p]:my-0.5 [&_strong]:font-semibold [&_ul]:my-0.5 [&_ul]:list-disc [&_ul]:pl-4',
+          'break-words [&_a]:text-ios-blue [&_a]:underline [&_em]:italic [&_li]:my-0.5 [&_ol]:my-0.5 [&_ol]:list-decimal [&_ol]:pl-4 [&_p]:my-0.5 [&_strong]:font-semibold [&_u]:underline [&_ul]:my-0.5 [&_ul]:list-disc [&_ul]:pl-4',
           className
         )}
         dangerouslySetInnerHTML={{ __html: safeHtml }}

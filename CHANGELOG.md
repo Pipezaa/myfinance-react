@@ -15,7 +15,8 @@
 
 ### Added
 
-- **`note_html` column** (Transactions sheet): the rich note is stored as sanitized HTML alongside the plain-text `description`. Rendering prefers the HTML and falls back to the markdown text, so rows saved by the legacy app still display correctly. Sanitizer is an allowlist walker (`p, br, strong, em, u, s, ul, ol, li, a[href]`) with no new dependency.
+- **`note_html` column** (Transactions sheet) + a **full WYSIWYG editor** for the transaction note: bold, italic, underline, strikethrough, bullet/numbered lists, links and “clear formatting”, built on `contentEditable` (no dependency). Content is pasted as plain text and every value is sanitized by an allowlist walker (`p, br, strong, b, em, i, u, s, ul, ol, li, a[href]`).
+- Rendering prefers `note_html` and falls back to the previous markdown text, so rows written by the legacy app or before this release still display correctly.
 - **`place_name` column** (Transactions sheet): a human-readable place for the stored coordinates.
   - The transaction form now has a place picker with ~10 suggestions ordered by distance (places you already used → favourites → generic labels). The nearest is selected automatically; when nothing is within 300 m it falls back to Google reverse-geocoding, and you can always type your own.
   - “★” saves the current place to `preferences.favoritePlaces` (max 10).

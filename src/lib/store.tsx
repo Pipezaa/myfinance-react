@@ -664,10 +664,10 @@ export function DataProvider({
     const { installmentMonths, updateAllInstallments: _ignore, ...payload } = input
     const created: Transaction[] = []
     const recordedAt = new Date().toISOString()
-    /** Rich-text detail is derived here so every write path keeps the two columns in sync. */
+    /** Keep `note_html` in sync with the plain text on every write path. */
     const withNoteHtml = (row: Transaction): Transaction => ({
       ...row,
-      noteHtml: richNoteToHtml(row.note),
+      noteHtml: row.noteHtml || richNoteToHtml(row.note),
     })
 
     if (payload.type === 'expense' && installmentMonths && installmentMonths > 1) {
@@ -706,7 +706,7 @@ export function DataProvider({
         () =>
           backend.submitTransaction({
             ...input,
-            noteHtml: richNoteToHtml(input.note),
+            noteHtml: input.noteHtml || richNoteToHtml(input.note),
           }),
         { optimisticIds: created.map((tx) => tx.id) }
       )
@@ -747,7 +747,12 @@ export function DataProvider({
         ...prev,
         transactions: prev.transactions.map((tx) =>
           tx.id === id
-            ? { ...tx, ...patch, noteHtml: richNoteToHtml(patch.note), recordedAt: new Date().toISOString() }
+            ? {
+                ...tx,
+                ...patch,
+                noteHtml: patch.noteHtml || richNoteToHtml(patch.note),
+                recordedAt: new Date().toISOString(),
+              }
             : tx
         ),
       }
@@ -756,7 +761,11 @@ export function DataProvider({
     if (live && existing) {
       const splitConversion = Boolean(input.splits?.length || existing.splits?.length)
       void runBackend(
-        () => backend.submitTransaction({ ...input, noteHtml: richNoteToHtml(input.note) }, existing),
+        () =>
+          backend.submitTransaction(
+            { ...input, noteHtml: input.noteHtml || richNoteToHtml(input.note) },
+            existing
+          ),
         { fullSync: splitConversion }
       )
     }
