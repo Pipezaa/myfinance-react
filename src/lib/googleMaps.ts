@@ -215,12 +215,59 @@ export async function reverseGeocodePlace(
  * 7-Eleven directly outside. With distance ranking Google returns the closest
  * POIs within roughly a block, capped at 20.
  */
+const PLACES_CACHE_PREFIX = 'myfin:places:v1:'
+const PLACES_CACHE_TTL_MS = 24 * 60 * 60 * 1000
+const PLACES_CACHE_MAX_ENTRIES = 60
+
+/** Places billing is per request, so the same ~100 m cell is only fetched once a day. */
+function readCachedPlaces(cell: string): NearbyPlace[] | null {
+  try {
+    const raw = localStorage.getItem(PLACES_CACHE_PREFIX + cell)
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as { at?: number; places?: NearbyPlace[] }
+    if (!Array.isArray(parsed.places)) return null
+    if (!parsed.at || Date.now() - parsed.at > PLACES_CACHE_TTL_MS) return null
+    return parsed.places
+  } catch {
+    return null
+  }
+}
+
+function writeCachedPlaces(cell: string, places: NearbyPlace[]) {
+  try {
+    localStorage.setItem(PLACES_CACHE_PREFIX + cell, JSON.stringify({ at: Date.now(), places }))
+    const keys = Object.keys(localStorage).filter((key) => key.startsWith(PLACES_CACHE_PREFIX))
+    if (keys.length > PLACES_CACHE_MAX_ENTRIES) {
+      keys
+        .map((key) => {
+          try {
+            const parsed = JSON.parse(localStorage.getItem(key) ?? '{}') as { at?: number }
+            return { key, at: parsed.at ?? 0 }
+          } catch {
+            return { key, at: 0 }
+          }
+        })
+        .sort((a, b) => a.at - b.at)
+        .slice(0, keys.length - PLACES_CACHE_MAX_ENTRIES)
+        .forEach((entry) => localStorage.removeItem(entry.key))
+    }
+  } catch {
+    /* quota or private mode — caching is optional */
+  }
+}
+
 export async function loadNearbyPlaces(
   latitude: number,
   longitude: number,
   limit = 20
 ): Promise<NearbyPlace[]> {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return []
+
+  // ~110 m grid: close enough that the same shop list applies.
+  const cell = `${latitude.toFixed(3)},${longitude.toFixed(3)}`
+  const cached = readCachedPlaces(cell)
+  if (cached) return cached.slice(0, limit)
+
   try {
     const maps = await loadGoogleMapsApi()
     // A cached copy of the Maps script may have been loaded without the places
@@ -254,17 +301,20 @@ export async function loadNearbyPlaces(
     // pushed it out of the top 20.
     const seen = new Set<string>()
     const results: GooglePlaceResult[] = []
-    for (const radius of [60, 250]) {
-      const batch = await search({ location, radius })
+    const collect = (batch: GooglePlaceResult[]) =>
       batch.forEach((item) => {
         const key = (item.name ?? '').trim().toLowerCase()
         if (!key || seen.has(key)) return
         seen.add(key)
         results.push(item)
       })
-    }
 
-    return results
+    // Start with a 60 m sweep — normally that is enough, and it keeps the billed
+    // request count at one. Only widen when the immediate block looks empty.
+    collect(await search({ location, radius: 60 }))
+    if (results.length < 5) collect(await search({ location, radius: 250 }))
+
+    const places = results
       .map((item) => {
         const lat = item.geometry?.location?.lat()
         const lng = item.geometry?.location?.lng()
@@ -278,7 +328,9 @@ export async function loadNearbyPlaces(
       })
       .filter((item): item is NearbyPlace => Boolean(item))
       .sort((a, b) => a.distance - b.distance)
-      .slice(0, limit)
+
+    if (places.length > 0) writeCachedPlaces(cell, places)
+    return places.slice(0, limit)
   } catch {
     return []
   }

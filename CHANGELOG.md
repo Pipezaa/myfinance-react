@@ -11,6 +11,16 @@
 
 ---
 
+## [2.6.4] - 2026-12-28
+
+### Changed
+
+- Place lookups now cost **one** Places request in the common case: a 60 m sweep is enough on most blocks, and the 250 m sweep only runs when fewer than 5 venues come back.
+- Nearby results are cached per ~110 m cell in `localStorage` for 24 hours (max 60 cells), so re-opening the form at the same place does not call the paid API again.
+- Background: Places Nearby Search is a *Pro* SKU (5,000 free calls/month, then $32 per 1,000); Geocoding is Essentials (10,000 free, then $5/1,000); map loads are Essentials (10,000 free, then $7/1,000).
+
+---
+
 ## [2.6.3] - 2026-12-28
 
 ### Fixed
