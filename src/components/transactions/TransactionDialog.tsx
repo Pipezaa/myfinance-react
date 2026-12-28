@@ -165,11 +165,11 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     let cancelled = false
     const key = `${latitude.toFixed(4)},${longitude.toFixed(4)}`
     if (geocodedRef.current === `nearby:${key}`) return
-    void loadNearbyPlaces(latitude, longitude, 200).then((places) => {
+    void loadNearbyPlaces(latitude, longitude, 20).then((places) => {
       if (cancelled) return
       geocodedRef.current = `nearby:${key}`
       setNearbyPlaces(
-        places.slice(0, 10).map((place) => ({
+        places.map((place) => ({
           id: `nearby-${place.name.toLowerCase()}`,
           name: place.name,
           latitude: place.latitude,
@@ -213,7 +213,15 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     if (latitude === undefined || longitude === undefined) return
     if (placeTouched) return
 
-    // A place the user already used right here wins over anything a lookup returns.
+    // The venue you are actually standing in wins (a 7-Eleven outside beats a
+    // restaurant you once used 70 m away).
+    const venue = nearbyPlaces[0]
+    if (venue && (venue.distance ?? Infinity) <= 120) {
+      setPlaceName(venue.name)
+      return
+    }
+
+    // Otherwise a place the user already used right here.
     const reused = placeSuggestions
       .filter(
         (item) =>
@@ -227,9 +235,8 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       return
     }
 
-    // Otherwise the nearest real venue around the pin.
-    const venue = nearbyPlaces[0]
-    if (venue) {
+    // Then the closest POI even if it is a little further away.
+    if (venue && (venue.distance ?? Infinity) <= 250) {
       setPlaceName(venue.name)
       return
     }

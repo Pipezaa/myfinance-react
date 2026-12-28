@@ -32,7 +32,15 @@ interface GooglePlaceResult {
 
 interface GooglePlacesService {
   nearbySearch(
-    request: { location: { lat: number; lng: number }; radius: number; type?: string },
+    request: {
+      location: { lat: number; lng: number }
+      /** Used when ranking by prominence. */
+      radius?: number
+      /** 'distance' returns the closest venues first (then `type` is required). */
+      rankBy?: string
+      type?: string
+      keyword?: string
+    },
     callback: (results: GooglePlaceResult[] | null, status: string) => void
   ): void
 }
@@ -199,11 +207,18 @@ export async function reverseGeocodePlace(
   }
 }
 
-/** Nearby venues around a point (Places API). Empty when the library/key is unavailable. */
+/**
+ * Venues around a point, nearest first (Places API).
+ *
+ * `rankBy: 'distance'` is the important part: the default ranking is by
+ * *prominence*, which is why a popular restaurant 150 m away used to win over the
+ * 7-Eleven directly outside. With distance ranking Google returns the closest
+ * POIs within roughly a block, capped at 20.
+ */
 export async function loadNearbyPlaces(
   latitude: number,
   longitude: number,
-  radius = 150
+  limit = 20
 ): Promise<NearbyPlace[]> {
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return []
   try {
@@ -211,32 +226,47 @@ export async function loadNearbyPlaces(
     if (!maps.places?.PlacesService) return []
     const host = document.createElement('div')
     const service = new maps.places.PlacesService(host)
-    return await new Promise<NearbyPlace[]>((resolve) => {
-      service.nearbySearch(
-        { location: { lat: latitude, lng: longitude }, radius },
-        (results, status) => {
-          if (status !== 'OK' || !results) {
-            resolve([])
-            return
-          }
-          const places = results
-            .map((item) => {
-              const lat = item.geometry?.location?.lat()
-              const lng = item.geometry?.location?.lng()
-              if (!item.name || lat === undefined || lng === undefined) return null
-              return {
-                name: item.name,
-                latitude: lat,
-                longitude: lng,
-                distance: Math.round(distanceBetween(latitude, longitude, lat, lng)),
-              }
-            })
-            .filter((item): item is NearbyPlace => Boolean(item))
-            .sort((a, b) => a.distance - b.distance)
-          resolve(places)
+    const location = { lat: latitude, lng: longitude }
+
+    const search = (request: Parameters<GooglePlacesService['nearbySearch']>[0]) =>
+      new Promise<GooglePlaceResult[]>((resolve) => {
+        service.nearbySearch(request, (results, status) => {
+          resolve(status === 'OK' && results ? results : [])
+        })
+      })
+
+    // Distance ranking needs a type/keyword; `point_of_interest` is the broad one.
+    let results = await search({ location, rankBy: 'distance', type: 'point_of_interest' })
+    if (results.length === 0) {
+      // Older keys / unsupported param: fall back to a tight radius search.
+      results = await search({ location, radius: 300, type: 'point_of_interest' })
+    }
+    if (results.length === 0) {
+      results = await search({ location, radius: 300 })
+    }
+    // Distance ranking can come back thin in dense areas; top it up so the picker
+    // still lists the shops around the pin.
+    if (results.length < 5) {
+      const extra = await search({ location, radius: 250, type: 'store' })
+      const seen = new Set(results.map((item) => item.name))
+      results = [...results, ...extra.filter((item) => !seen.has(item.name))]
+    }
+
+    return results
+      .map((item) => {
+        const lat = item.geometry?.location?.lat()
+        const lng = item.geometry?.location?.lng()
+        if (!item.name || lat === undefined || lng === undefined) return null
+        return {
+          name: item.name,
+          latitude: lat,
+          longitude: lng,
+          distance: Math.round(distanceBetween(latitude, longitude, lat, lng)),
         }
-      )
-    })
+      })
+      .filter((item): item is NearbyPlace => Boolean(item))
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, limit)
   } catch {
     return []
   }

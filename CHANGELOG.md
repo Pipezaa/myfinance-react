@@ -11,6 +11,15 @@
 
 ---
 
+## [2.6.2] - 2026-12-28
+
+### Changed
+
+- Place suggestions now come from **Places Nearby Search ranked by distance** (`rankBy: 'distance'`, broad `point_of_interest` type, topped up with a radius search when the list is thin). Google's default ranking is by *prominence*, which is why a popular restaurant ~150 m away could outrank the 7-Eleven directly outside.
+- Auto-fill priority is now: nearest POI within **120 m** → a place you already used within 80 m → nearest POI within 250 m → reverse-geocoded street/venue name. Previously a previously-used place within 80 m always won, even when another venue was closer.
+
+---
+
 ## [2.6.1] - 2026-12-28
 
 ### Fixed
