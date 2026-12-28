@@ -664,6 +664,11 @@ export interface FetchStateOptions {
   forceAssetValues?: boolean
   /** Locally-created ids that are replaced by the server rows in this sync. */
   optimisticIds?: string[]
+  /**
+   * Receives the server clock (`serverTime`) from the response. The caller stores
+   * it as the delta-sync cursor so a skewed device clock cannot skip rows.
+   */
+  onServerTime?: (iso: string) => void
 }
 
 export function mergeDeltaTransactions(
@@ -712,6 +717,10 @@ export async function fetchState(
   }
 
   const raw = res.data as RawRecord
+  const serverTime = typeof (res as { serverTime?: unknown }).serverTime === 'string'
+    ? String((res as { serverTime?: string }).serverTime)
+    : ''
+  if (serverTime) options.onServerTime?.(serverTime)
   const mapped = mapServerState(raw, preferences)
   const rawAssets = (raw.assets as RawRecord[]) ?? []
 

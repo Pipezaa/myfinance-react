@@ -48,6 +48,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     }
     try {
       localStorage.removeItem('myfin:last-sync')
+      localStorage.removeItem('myfin:last-sync:v2')
     } catch {
       /* ignore */
     }

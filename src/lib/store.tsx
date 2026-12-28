@@ -38,6 +38,13 @@ import {
 const LEGACY_DEMO_KEY = 'myfin.react.state.v7'
 const PREFS_KEY = 'myfin.react.prefs.v1'
 const LIVE_CACHE_KEY = 'myfin:live-state:v4'
+/**
+ * Delta-sync cursor. v2 stores the *server* clock, and the key change forces one
+ * full sync for clients whose old cursor was ahead of the server (which silently
+ * skipped rows written near the boundary).
+ */
+const LAST_SYNC_KEY = 'myfin:last-sync:v2'
+const LEGACY_LAST_SYNC_KEY = 'myfin:last-sync'
 /** Demo state (sample data + any edits made while demoing) lives in IndexedDB. */
 const DEMO_CACHE_KEY = 'myfin:demo-state:v2'
 /** Superseded demo caches — cleared on boot so a new dataset is not masked by old rows. */
@@ -380,7 +387,10 @@ export function DataProvider({
   const [syncError, setSyncError] = useState('')
   const [lastSyncedAt, setLastSyncedAt] = useState<number | null>(() => {
     try {
-      const raw = localStorage.getItem('myfin:last-sync')
+      // Drop the pre-2.7.2 cursor: it was the device clock and could be ahead of
+      // the server, permanently skipping newly written rows.
+      localStorage.removeItem(LEGACY_LAST_SYNC_KEY)
+      const raw = localStorage.getItem(LAST_SYNC_KEY)
       const value = raw ? Number(raw) : NaN
       return Number.isFinite(value) ? value : null
     } catch {
@@ -399,11 +409,11 @@ export function DataProvider({
       try {
         let lastSyncTime: string | null = null
         try {
-          const raw = localStorage.getItem('myfin:last-sync')
+          const raw = localStorage.getItem(LAST_SYNC_KEY)
           const value = raw ? Number(raw) : NaN
           if (Number.isFinite(value)) {
-            // 2-minute safety margin: duplicate rows are merged by id, missed rows are not.
-            lastSyncTime = new Date(value - 120_000).toISOString()
+            // 5-minute safety margin: duplicate rows are merged by id, missed rows are not.
+            lastSyncTime = new Date(value - 300_000).toISOString()
           }
         } catch {
           /* ignore */
@@ -421,6 +431,7 @@ export function DataProvider({
         }
         const reuseHistory =
           !freshAssets && historyIsFresh && previous.assetValues.length > 0
+        let serverSyncAt: number | null = null
         const mapped = await fetchState(loadStoredPrefs(), {
           previous,
           lastSyncTime,
@@ -428,6 +439,10 @@ export function DataProvider({
           optimisticIds,
           previousAssetValues: previous.assetValues,
           forceAssetValues: !reuseHistory,
+          onServerTime: (iso) => {
+            const ms = Date.parse(iso)
+            if (Number.isFinite(ms)) serverSyncAt = ms
+          },
         })
         if (!reuseHistory) {
           try {
@@ -441,10 +456,12 @@ export function DataProvider({
         setBackendStatus('ready')
         setBackendError('')
         setSyncError('')
-        const syncedAt = Date.now()
+        // Prefer the server clock so the next delta starts from a moment the server
+        // itself produced (device clocks drift).
+        const syncedAt = serverSyncAt ?? Date.now()
         setLastSyncedAt(syncedAt)
         try {
-          localStorage.setItem('myfin:last-sync', String(syncedAt))
+          localStorage.setItem(LAST_SYNC_KEY, String(syncedAt))
         } catch {
           /* best effort */
         }

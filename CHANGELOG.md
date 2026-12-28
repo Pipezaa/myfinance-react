@@ -11,6 +11,18 @@
 
 ---
 
+## [2.7.2] - 2026-12-28
+
+### Fixed
+
+- **A newly saved row could stay invisible on the web** (e.g. a future-dated transaction) while every older row showed. Cause: the delta-sync cursor (`myfin:last-sync`) was the *device* clock, so a clock a few minutes ahead of Apps Script filtered out rows written near the boundary — and once the cursor advanced past them they were never fetched again. Symptoms disappeared only after clearing the `*-sync` keys.
+  - The cursor is now taken from the **server clock** (`serverTime` in the `getInitialData` response).
+  - Cursor key moved to `myfin:last-sync:v2`; the old key is deleted once, which also forces a full sync for anyone already stuck.
+  - Safety margin raised from 2 to 5 minutes (duplicate rows merge by id, missed rows never come back).
+  - `ErrorBoundary` reset clears both keys.
+
+---
+
 ## [2.7.1] - 2026-12-28
 
 ### Added / Fixed
