@@ -11,7 +11,7 @@
 | Path | `C:\myfinance-react` |
 | Branch | `main` |
 | Commit ล่าสุด | ดู `git log -1 --oneline` (branch `main`) |
-| Version | `2.6.0` (2026-12-28) |
+| Version | `2.7.0` (2026-12-28) |
 | Deploy | Cloudflare Pages `myfinance-react.pages.dev` (อัปโหลด zip เอง) |
 | Backend | Google Apps Script `Code.gs` ที่ `G:\My Drive\Financial Application\Code Project\DEV` |
 | สถานะ git | สะอาด ณ วันที่เขียน (ยกเว้นไฟล์นี้ที่เพิ่งสร้าง) |

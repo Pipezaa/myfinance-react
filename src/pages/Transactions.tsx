@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -74,6 +74,17 @@ export function Transactions() {
   const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null)
   const [visibleCount, setVisibleCount] = useState(100)
   const deferredSearch = useDeferredValue(search)
+
+  // Deep link (Telegram "เปิดในแอป", notifications): /transactions?tx=<id>
+  const openedTxRef = useRef<string | null>(null)
+  useEffect(() => {
+    const txId = params.get('tx')
+    if (!txId || openedTxRef.current === txId) return
+    const match = transactions.find((tx) => tx.id === txId)
+    if (!match) return
+    openedTxRef.current = txId
+    setDetail(match)
+  }, [params, transactions])
 
   const typeFilterOptions = useMemo<MultiSelectOption[]>(
     () =>

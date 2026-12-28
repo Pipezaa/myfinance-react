@@ -11,6 +11,20 @@
 
 ---
 
+## [2.7.0] - 2026-12-28
+
+### Added
+
+- Deep link `/transactions?tx=<id>` opens that transaction's detail dialog — used by the new Telegram notification button “เปิดในแอป”.
+
+### Backend (Apps Script, DEV repo)
+
+- On-save Telegram notification now shows the **balance after the entry**, the **category budget** (with ⚠️/⛔), **month-to-date income/expense/net**, **money available after cards**, the **place name**, and the rich note as a quote — plus inline buttons (open in app / today's list).
+- Daily PDF report gained **charts** (donut of the month's categories + 7-day expense bar, generated with the Apps Script Charts service), a “money available after cards” KPI, and a shorter caption suited to Telegram's limit.
+- `tgSend` now truncates to Telegram's 4096-character limit, disables link previews, and retries once when Telegram answers 429 (`retry_after`).
+
+---
+
 ## [2.6.4] - 2026-12-28
 
 ### Changed
