@@ -15,7 +15,8 @@
 
 ### Added
 
-- **`note_html` column** (Transactions sheet) + a **full WYSIWYG editor** for the transaction note: bold, italic, underline, strikethrough, bullet/numbered lists, links and “clear formatting”, built on `contentEditable` (no dependency). Content is pasted as plain text and every value is sanitized by an allowlist walker (`p, br, strong, b, em, i, u, s, ul, ol, li, a[href]`).
+- **`note_html` column** (Transactions sheet) + a **full WYSIWYG editor** for the transaction note: bold, italic, underline, strikethrough, bullet/numbered lists, links, **text colour (8-swatch palette)**, **font family (Sarabun / Prompt / Mali / Source Code Pro)** and **size (16 / 18 / 22px)**, plus “clear formatting”. Built on `contentEditable` (no dependency); pasted text is forced to plain text.
+- The sanitizer keeps an allowlist of tags **and inline styles**: only `color`, `background-color`, `font-family` (whitelisted names), `font-size` (px), `font-weight`, `font-style`, `text-decoration` survive, and values that can load a resource (`url()`, `expression`, `javascript:`) are rejected. Legacy `<font color face size>` is converted to a `<span style>` instead of being dropped.
 - Rendering prefers `note_html` and falls back to the previous markdown text, so rows written by the legacy app or before this release still display correctly.
 - **`place_name` column** (Transactions sheet): a human-readable place for the stored coordinates.
   - The transaction form now has a place picker with ~10 suggestions ordered by distance (places you already used → favourites → generic labels). The nearest is selected automatically; when nothing is within 300 m it falls back to Google reverse-geocoding, and you can always type your own.

@@ -6,11 +6,20 @@ import {
   Link2,
   List,
   ListOrdered,
+  Palette,
   Strikethrough,
+  Type,
   Underline,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import { parseRichNote, sanitizeNoteHtml } from '@/lib/richNote'
+import {
+  NOTE_COLORS,
+  NOTE_FONTS,
+  NOTE_FONT_SIZES,
+  parseRichNote,
+  sanitizeNoteHtml,
+} from '@/lib/richNote'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 
 interface RichNoteEditorProps {
   id?: string
@@ -89,6 +98,24 @@ export function RichNoteEditor({
     run('createLink', url.trim())
   }
 
+  /** Wrap the selection in a span with the given inline styles (colour/font/size). */
+  const styleSelection = (styles: Record<string, string>) => {
+    const editor = editorRef.current
+    const selection = window.getSelection()
+    if (!editor || !selection || selection.rangeCount === 0) return
+    const range = selection.getRangeAt(0)
+    if (range.collapsed) return
+    const span = document.createElement('span')
+    Object.entries(styles).forEach(([property, value]) => span.style.setProperty(property, value))
+    span.appendChild(range.extractContents())
+    range.insertNode(span)
+    selection.removeAllRanges()
+    const next = document.createRange()
+    next.selectNodeContents(span)
+    selection.addRange(next)
+    emit()
+  }
+
   return (
     <div
       className={cn(
@@ -131,6 +158,86 @@ export function RichNoteEditor({
         <ToolbarButton label="ใส่ลิงก์" onClick={addLink}>
           <Link2 className="h-3.5 w-3.5" />
         </ToolbarButton>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              aria-label="สีตัวอักษร"
+              title="สีตัวอักษร"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ios-label-secondary transition-colors hover:bg-ios-gray-6 active:scale-95 dark:hover:bg-gray-800"
+            >
+              <Palette className="h-3.5 w-3.5" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-auto p-2">
+            <p className="mb-1 px-1 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary">
+              สีตัวอักษร
+            </p>
+            <div className="grid grid-cols-4 gap-1.5">
+              {NOTE_COLORS.map((color) => (
+                <button
+                  key={color}
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => styleSelection({ color })}
+                  aria-label={`สี ${color}`}
+                  className="h-6 w-6 rounded-full border border-black/10 transition-transform active:scale-90"
+                  style={{ backgroundColor: color }}
+                />
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              onMouseDown={(event) => event.preventDefault()}
+              aria-label="แบบอักษรและขนาด"
+              title="แบบอักษรและขนาด"
+              className="flex h-7 w-7 items-center justify-center rounded-md text-ios-label-secondary transition-colors hover:bg-ios-gray-6 active:scale-95 dark:hover:bg-gray-800"
+            >
+              <Type className="h-3.5 w-3.5" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-48 p-2">
+            <p className="mb-1 px-1 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary">
+              แบบอักษร
+            </p>
+            {NOTE_FONTS.map((font) => (
+              <button
+                key={font}
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => styleSelection({ 'font-family': `"${font}", sans-serif` })}
+                style={{ fontFamily: `"${font}", sans-serif` }}
+                className="block w-full rounded-md px-2 py-1 text-left text-sm text-ios-label-primary hover:bg-ios-bg-secondary dark:hover:bg-gray-800"
+              >
+                {font}
+              </button>
+            ))}
+            <p className="mb-1 mt-2 px-1 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary">
+              ขนาด
+            </p>
+            <div className="flex gap-1.5">
+              {NOTE_FONT_SIZES.map((size) => (
+                <button
+                  key={size.px}
+                  type="button"
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => styleSelection({ 'font-size': `${size.px}px` })}
+                  className="flex-1 rounded-md bg-ios-bg-secondary px-2 py-1 text-[11px] font-medium text-ios-label-primary hover:bg-ios-gray-5 dark:bg-gray-900 dark:hover:bg-gray-800"
+                >
+                  {size.label}
+                </button>
+              ))}
+            </div>
+          </PopoverContent>
+        </Popover>
+
         <ToolbarButton label="ล้างรูปแบบ" onClick={() => run('removeFormat')}>
           <Eraser className="h-3.5 w-3.5" />
         </ToolbarButton>

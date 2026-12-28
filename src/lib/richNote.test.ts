@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  filterSafeStyle,
   hasNoteFormatting,
   parseRichNote,
   plainNote,
   richNoteToHtml,
+  safeStyleValue,
   toggleBullet,
   toggleInline,
 } from './richNote'
@@ -58,6 +60,38 @@ describe('richNoteToHtml', () => {
 
   it('returns an empty string for an empty note', () => {
     expect(richNoteToHtml('   ')).toBe('')
+  })
+})
+
+describe('safeStyleValue', () => {
+  it('accepts the colours and sizes the toolbar produces', () => {
+    expect(safeStyleValue('color', '#ff3b30')).toBe('#ff3b30')
+    expect(safeStyleValue('color', 'rgb(0, 122, 255)')).toBe('rgb(0, 122, 255)')
+    expect(safeStyleValue('font-size', '18px')).toBe('18px')
+    expect(safeStyleValue('font-weight', '600')).toBe('600')
+    expect(safeStyleValue('text-decoration', 'underline')).toBe('underline')
+  })
+
+  it('normalises whitelisted font families only', () => {
+    expect(safeStyleValue('font-family', 'Prompt')).toBe('"Prompt", sans-serif')
+    expect(safeStyleValue('font-family', 'Comic Sans')).toBeNull()
+  })
+
+  it('rejects anything that can load a resource or escape the sandbox', () => {
+    expect(safeStyleValue('background-image', 'url(https://x/y.png)')).toBeNull()
+    expect(safeStyleValue('color', 'url(javascript:alert(1))')).toBeNull()
+    expect(safeStyleValue('color', 'expression(alert(1))')).toBeNull()
+    expect(safeStyleValue('font-size', '2em')).toBeNull()
+    expect(safeStyleValue('position', 'absolute')).toBeNull()
+  })
+})
+
+describe('filterSafeStyle', () => {
+  it('keeps safe declarations and drops the rest', () => {
+    expect(filterSafeStyle('color: #ff3b30; position: absolute; font-size: 18px')).toBe(
+      'color: #ff3b30; font-size: 18px'
+    )
+    expect(filterSafeStyle('background-image: url(x.png)')).toBe('')
   })
 })
 

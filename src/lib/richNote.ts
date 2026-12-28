@@ -121,8 +121,108 @@ function tokenToHtml(token: RichNoteToken): string {
   return html
 }
 
-const ALLOWED_TAGS = new Set(['P', 'BR', 'STRONG', 'B', 'EM', 'I', 'U', 'S', 'UL', 'OL', 'LI', 'A'])
+const ALLOWED_TAGS = new Set([
+  'P',
+  'BR',
+  'STRONG',
+  'B',
+  'EM',
+  'I',
+  'U',
+  'S',
+  'UL',
+  'OL',
+  'LI',
+  'A',
+  'SPAN',
+  'DIV',
+  'FONT',
+])
 const DROP_WITH_CONTENT = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'IMG', 'SVG', 'MATH', 'FORM'])
+
+/** Colours the toolbar can produce (readable on both light and dark cards). */
+export const NOTE_COLORS = [
+  '#007aff',
+  '#34c759',
+  '#ff3b30',
+  '#ff9f0a',
+  '#af52de',
+  '#0ea5e9',
+  '#ff2d55',
+  '#8e8e93',
+] as const
+
+/** Fonts loaded by the app (index.html) — anything else is dropped. */
+export const NOTE_FONTS = ['Sarabun', 'Prompt', 'Mali', 'Source Code Pro'] as const
+
+export const NOTE_FONT_SIZES = [
+  { label: 'ปกติ', px: 16 },
+  { label: 'ใหญ่', px: 18 },
+  { label: 'ใหญ่พิเศษ', px: 22 },
+] as const
+
+const COLOR_RE = /^(#[0-9a-f]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)|[a-z]{3,20})$/i
+const FONT_SIZE_RE = /^\d{1,2}(\.\d+)?px$/
+const FONT_WEIGHT_RE = /^(normal|bold|[1-9]00)$/
+const TEXT_DECORATION_RE = /^(underline|line-through|none)(\s+(underline|line-through))?$/i
+
+/**
+ * Validate a single inline style declaration. Only the properties the toolbar
+ * can produce survive, and only with values from a safe grammar (no `url(`,
+ * `expression`, `var(` or anything that can load a resource).
+ */
+export function safeStyleValue(property: string, rawValue: string): string | null {
+  const propertyName = property.trim().toLowerCase()
+  const value = rawValue.trim()
+  if (!value || /url\s*\(|expression|javascript:|@import/i.test(value)) return null
+
+  switch (propertyName) {
+    case 'color':
+    case 'background-color':
+      return COLOR_RE.test(value) ? value.toLowerCase() : null
+    case 'font-size':
+      return FONT_SIZE_RE.test(value) ? value.toLowerCase() : null
+    case 'font-family': {
+      const first = value.split(',')[0].replace(/["']/g, '').trim()
+      const match = NOTE_FONTS.find((font) => font.toLowerCase() === first.toLowerCase())
+      return match ? `"${match}", sans-serif` : null
+    }
+    case 'font-weight':
+      return FONT_WEIGHT_RE.test(value) ? value : null
+    case 'font-style':
+      return /^(normal|italic)$/i.test(value) ? value.toLowerCase() : null
+    case 'text-decoration':
+      return TEXT_DECORATION_RE.test(value) ? value.toLowerCase() : null
+    default:
+      return null
+  }
+}
+
+/** Filter a `style` attribute down to the safe declarations above. */
+export function filterSafeStyle(style: string): string {
+  return style
+    .split(';')
+    .map((declaration) => {
+      const index = declaration.indexOf(':')
+      if (index < 0) return ''
+      const property = declaration.slice(0, index)
+      const value = safeStyleValue(property, declaration.slice(index + 1))
+      return value ? `${property.trim().toLowerCase()}: ${value}` : ''
+    })
+    .filter(Boolean)
+    .join('; ')
+}
+
+/** Map the legacy `<font size>` attribute onto an allowed px size. */
+const LEGACY_FONT_SIZES: Record<string, number> = {
+  '1': 12,
+  '2': 14,
+  '3': 16,
+  '4': 18,
+  '5': 22,
+  '6': 26,
+  '7': 32,
+}
 
 /**
  * Allowlist sanitizer for stored HTML (data comes from the sheet, so it is never
@@ -147,16 +247,47 @@ export function sanitizeNoteHtml(html: string | undefined | null): string {
         child.replaceWith(...Array.from(child.childNodes))
         return
       }
-      Array.from(child.attributes).forEach((attribute) => {
+      // Legacy <font color face size> → <span style>, so the style filter below
+      // is the single place that decides what formatting survives.
+      let element: Element = child
+      if (child.tagName === 'FONT') {
+        const span = doc.createElement('span')
+        Array.from(child.attributes).forEach((attribute) => {
+          const map: Record<string, string> = {
+            color: 'color',
+            face: 'font-family',
+            size: 'font-size',
+          }
+          const property = map[attribute.name]
+          if (!property) return
+          if (property === 'font-size') {
+            const px = LEGACY_FONT_SIZES[attribute.value]
+            if (px) span.style.setProperty(property, `${px}px`)
+            return
+          }
+          span.style.setProperty(property, attribute.value)
+        })
+        while (child.firstChild) span.appendChild(child.firstChild)
+        child.replaceWith(span)
+        element = span
+      }
+
+      Array.from(element.attributes).forEach((attribute) => {
+        if (attribute.name === 'style') {
+          const safe = filterSafeStyle(attribute.value)
+          if (safe) element.setAttribute('style', safe)
+          else element.removeAttribute('style')
+          return
+        }
         const keepHref =
-          child.tagName === 'A' &&
+          element.tagName === 'A' &&
           attribute.name === 'href' &&
           /^https?:\/\//i.test(attribute.value.trim())
-        if (!keepHref) child.removeAttribute(attribute.name)
+        if (!keepHref) element.removeAttribute(attribute.name)
       })
-      if (child.tagName === 'A') {
-        child.setAttribute('rel', 'noopener noreferrer')
-        child.setAttribute('target', '_blank')
+      if (element.tagName === 'A') {
+        element.setAttribute('rel', 'noopener noreferrer')
+        element.setAttribute('target', '_blank')
       }
     })
   }
