@@ -64,7 +64,12 @@ function datetime(date: Date, hour = 12, minute = 0): string {
 
 /** Demo dataset — deterministic, generated in ./demoData. */
 function demoState(): AppState {
-  return buildDemoState()
+  const state = buildDemoState()
+  // Mirror what a save does, so the demo also exercises the note_html path.
+  return {
+    ...state,
+    transactions: state.transactions.map((tx) => ({ ...tx, noteHtml: richNoteToHtml(tx.note) })),
+  }
 }
 
 /** Read persisted preferences only when the user actually has some. */
