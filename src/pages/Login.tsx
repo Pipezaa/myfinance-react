@@ -30,7 +30,7 @@ export function Login() {
   }
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 px-4 py-10">
+    <div data-login className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 px-4 py-10">
       <div className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-ios-blue/30 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-32 -right-16 h-96 w-96 rounded-full bg-ios-purple/25 blur-3xl" />
 

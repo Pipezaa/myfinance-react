@@ -11,6 +11,25 @@
 
 ---
 
+## [2.8.4] - 2026-12-29
+
+### Fixed — Neumorph theme consistency pass
+
+- **Every surface now follows the same soft-UI rules** (surface = page colour; raised = outer shadow pair; pressed = inner inset pair; no hairlines, no blur):
+  - **Cards** in Settings / Map / Yearly Comparison now use `.ios-card` instead of a separate `bg-card shadow-sm` card, so they match every other card and get the soft hover lift.
+  - **Floating panels** (dialog, sheet, popover, dropdown, select menu, tooltip) share a new `.ios-float` surface utility driven by theme tokens instead of hardcoded `bg-popover/95 border shadow-lg backdrop-blur-xl`. In Neumorph they use the raised pair, opaque surface and no blur.
+  - **Tabs & segmented controls**: pressed track, raised active pill; Master-data pill tabs keep their accent indicator but it is raised, and unselected chips are raised pills. The white active-segment pill no longer loses to `dark:bg-gray-800`.
+  - **Sidebar / header / mobile tab bar**: opaque theme surface, no gradient/border/blur; header and sidebar use soft grooves; active nav item is a pressed pill; mobile tab bar is a raised pill with a pressed active indicator and raised FAB.
+  - **Buttons**: all filled buttons (accent, destructive, status colours, gradient CTAs) are raised and press in on `:active`; outline and secondary buttons are raised pills without the border. Login screen is excluded so its dark-glass look stays intact.
+  - **Form controls**: every input/textarea/select/combobox (including the tag multi-combobox that was missing `role="combobox"`) gets the inset field pair; the command-palette search and login fields are excluded.
+  - **Wells**: chips, tiles, bordered sub-boxes inside cards/dialogs, meter tracks, switches, checkboxes and the "option tile" font picker all use the pressed/raised pairs consistently.
+  - **Toasts**: sonner now follows the app's `resolvedTheme` (dark mode fix for all themes), uses the app font and gets the soft-UI surface in Neumorph.
+  - **Bottom-sheet "more" menu** got proper page padding (`p-4` + safe area) — its heading and first tile were flush/clipped at the screen edge.
+- **Dark-mode token fix**: `--color-gray-900` now maps to the secondary surface (`#2a3044`) instead of the card colour, so `dark:bg-gray-900` chips/table heads match `bg-ios-bg-secondary`; `--color-gray-700` matches the meter track.
+- **Clay**: cards, dialogs/popovers and the card typography now inherit the shared `.ios-card` / `.ios-float` surfaces (full Clay skin pass is next).
+
+---
+
 ## [2.8.3] - 2026-12-29
 
 ### Fixed

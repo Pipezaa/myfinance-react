@@ -7,6 +7,24 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.4',
+    date: '29 ธ.ค. 2026',
+    items: [
+      'Neumorph: ปรับทุกพื้นผิวให้เป็นชุดเดียวกัน — การ์ด, dialog, popover, dropdown, tooltip, แท็บ, ปุ่ม, ช่องกรอก, สวิตช์, checkbox',
+      'Sidebar/Header/BottomNav โปร่งใสไร้เส้นขอบ ใช้ร่องเงาและ pill กด/นูนตามธีม',
+      'การ์ดใน Settings/Map/Yearly ใช้การ์ดชุดเดียวกับหน้าอื่น + แก้สี chip โหมดมืด (gray-900)',
+      'Toast ตามโหมดมืด/สว่างของแอปทุกธีม + เมนู “เพิ่มเติม” บนมือถือมีระยะขอบแล้ว',
+    ],
+  },
+  {
+    version: '2.8.3',
+    date: '29 ธ.ค. 2026',
+    items: [
+      'ปุ่มเลือกแบบอักษรตอบสนองทันที + toast ยืนยัน',
+      'ประวัติอัปเดตแสดงเลขเวอร์ชันถูกต้องตามแอป',
+    ],
+  },
+  {
     version: '2.8.2',
     date: '29 ธ.ค. 2026',
     items: [

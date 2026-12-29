@@ -50,6 +50,7 @@ function RouteFallback() {
 
 /** Toasts sit above the header on desktop and above the tab bar on phones. */
 function ResponsiveToaster() {
+  const { resolvedTheme } = useTheme()
   const [mobile, setMobile] = useState(() =>
     typeof window === 'undefined' ? false : window.matchMedia('(max-width: 639px)').matches
   )
@@ -63,6 +64,7 @@ function ResponsiveToaster() {
 
   return (
     <Toaster
+      theme={resolvedTheme}
       position={mobile ? 'bottom-center' : 'top-right'}
       mobileOffset={{ bottom: 88 }}
       richColors

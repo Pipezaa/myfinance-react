@@ -319,6 +319,24 @@
     -webkit-backdrop-filter: blur(var(--card-blur, 18px)) saturate(var(--card-saturate, 1.04));
   }
 
+  /* Floating surfaces: dialogs, popovers, menus, select lists, tooltips.
+     One definition so every overlay follows the active theme's surface,
+     radius and shadow tokens instead of hardcoded gray/blur values. */
+  .ios-float {
+    background-color: var(--color-ios-card);
+    color: var(--color-ios-label-primary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-ios-lg);
+    box-shadow: var(--shadow-ios-lg);
+    backdrop-filter: blur(var(--card-blur, 18px)) saturate(var(--card-saturate, 1.04));
+    -webkit-backdrop-filter: blur(var(--card-blur, 18px)) saturate(var(--card-saturate, 1.04));
+  }
+
+  .ios-float-sm {
+    border-radius: var(--radius-ios);
+    box-shadow: var(--shadow-ios);
+  }
+
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
@@ -1342,6 +1360,19 @@ body {
   --radius-ios-xl: 24px;
   --shadow-ios: 8px 8px 16px rgba(163, 177, 198, 0.55), -8px -8px 16px rgba(255, 255, 255, 0.9);
   --shadow-ios-lg: 12px 12px 28px rgba(163, 177, 198, 0.6), -10px -10px 24px rgba(255, 255, 255, 0.92);
+  /* Soft-UI depth scale — every raised/pressed surface uses these pairs. */
+  --neu-raise-xs: 2px 2px 5px rgba(163, 177, 198, 0.55), -2px -2px 5px rgba(255, 255, 255, 0.85);
+  --neu-raise-sm: 4px 4px 10px rgba(163, 177, 198, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.85);
+  --neu-raise: var(--shadow-ios);
+  --neu-raise-lg: var(--shadow-ios-lg);
+  --neu-raise-hover: 14px 14px 30px rgba(163, 177, 198, 0.62), -10px -10px 24px rgba(255, 255, 255, 0.95);
+  --neu-press-xxs: inset 2px 2px 4px rgba(163, 177, 198, 0.5), inset -2px -2px 4px rgba(255, 255, 255, 0.7);
+  --neu-press: inset 4px 4px 8px rgba(163, 177, 198, 0.55), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
+  --neu-press-sm: inset 3px 3px 6px rgba(163, 177, 198, 0.45), inset -3px -3px 6px rgba(255, 255, 255, 0.75);
+  --neu-btn: 4px 4px 10px rgba(163, 177, 198, 0.7), -3px -3px 8px rgba(255, 255, 255, 0.65);
+  --neu-btn-pressed: inset 3px 3px 7px rgba(60, 70, 100, 0.35), inset -2px -2px 6px rgba(255, 255, 255, 0.22);
+  --neu-groove: 0 8px 20px -12px rgba(163, 177, 198, 0.75);
+  --neu-sidebar: 8px 0 22px -14px rgba(163, 177, 198, 0.8);
   --theme-bg-image: none;
   --card-blur: 0px;
   --card-saturate: 1;
@@ -1350,6 +1381,7 @@ body {
   --color-ios-green: #23855c;
   --color-ios-red: #c9433d;
   --color-ios-orange: #b86e12;
+  --color-destructive: var(--color-ios-red);
 }
 :root[data-theme="neumorph"].dark {
   --color-ios-bg-primary: #232838;
@@ -1368,13 +1400,26 @@ body {
   --shadow-ios-lg: 14px 14px 30px rgba(8, 10, 20, 0.62), -10px -10px 24px rgba(255, 255, 255, 0.055);
   --text-shadow-soft: none;
   --text-shadow-hero: none;
+  --neu-raise-xs: 2px 2px 5px rgba(8, 10, 20, 0.5), -2px -2px 5px rgba(255, 255, 255, 0.04);
+  --neu-raise-sm: 4px 4px 10px rgba(8, 10, 20, 0.5), -4px -4px 10px rgba(255, 255, 255, 0.045);
+  --neu-raise-hover: 14px 14px 30px rgba(8, 10, 20, 0.62), -10px -10px 24px rgba(255, 255, 255, 0.055);
+  --neu-press-xxs: inset 2px 2px 4px rgba(0, 0, 0, 0.55), inset -2px -2px 4px rgba(255, 255, 255, 0.05);
+  --neu-press: inset 4px 4px 8px rgba(8, 10, 20, 0.55), inset -4px -4px 8px rgba(255, 255, 255, 0.045);
+  --neu-press-sm: inset 3px 3px 6px rgba(8, 10, 20, 0.55), inset -3px -3px 6px rgba(255, 255, 255, 0.05);
+  --neu-btn: 4px 4px 10px rgba(0, 0, 0, 0.55), -3px -3px 8px rgba(255, 255, 255, 0.05);
+  --neu-btn-pressed: inset 3px 3px 7px rgba(0, 0, 0, 0.5), inset -2px -2px 6px rgba(255, 255, 255, 0.06);
+  --neu-groove: 0 10px 24px -12px rgba(0, 0, 0, 0.9);
+  --neu-sidebar: 8px 0 22px -14px rgba(0, 0, 0, 0.9);
+  /* `dark:bg-gray-900`/`gray-700` are the dark counterparts of the secondary
+     surface / meter track — keep them equal to the neumorph tokens. */
   --color-gray-950: #191d2b;
-  --color-gray-900: #232838;
+  --color-gray-900: #2a3044;
   --color-gray-800: #333a50;
-  --color-gray-700: #3f4763;
+  --color-gray-700: #333a50;
   --color-ios-green: #5fd39b;
   --color-ios-red: #ff7f77;
   --color-ios-orange: #ffb84d;
+  --color-destructive: var(--color-ios-red);
 }
 
 /* ============================================================
@@ -1453,27 +1498,17 @@ body {
    Neumorph: pressed-in inset pair (opposite of the raised card).
    Clay: shallow inset + soft border so it reads as a hole in the clay.
    ============================================================ */
-:root[data-theme="neumorph"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+:root[data-theme="neumorph"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([class~="bg-transparent"]),
 :root[data-theme="neumorph"] textarea,
 :root[data-theme="neumorph"] select,
 :root[data-theme="neumorph"] [role="combobox"],
 :root[data-theme="neumorph"] .note-editor {
   background-color: var(--color-ios-bg-primary);
   border-color: transparent;
-  box-shadow: inset 4px 4px 8px rgba(163, 177, 198, 0.55), inset -4px -4px 8px rgba(255, 255, 255, 0.85);
+  box-shadow: var(--neu-press);
 }
 
-:root[data-theme="neumorph"].dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
-:root[data-theme="neumorph"].dark textarea,
-:root[data-theme="neumorph"].dark select,
-:root[data-theme="neumorph"].dark [role="combobox"],
-:root[data-theme="neumorph"].dark .note-editor {
-  background-color: var(--color-ios-bg-primary);
-  border-color: transparent;
-  box-shadow: inset 4px 4px 8px rgba(8, 10, 20, 0.55), inset -4px -4px 8px rgba(255, 255, 255, 0.045);
-}
-
-:root[data-theme="clay"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+:root[data-theme="clay"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([class~="bg-transparent"]),
 :root[data-theme="clay"] textarea,
 :root[data-theme="clay"] select,
 :root[data-theme="clay"] [role="combobox"],
@@ -1483,7 +1518,7 @@ body {
   box-shadow: inset 3px 3px 6px rgba(154, 163, 214, 0.35), inset -3px -3px 6px rgba(255, 255, 255, 0.9);
 }
 
-:root[data-theme="clay"].dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]),
+:root[data-theme="clay"].dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([class~="bg-transparent"]),
 :root[data-theme="clay"].dark textarea,
 :root[data-theme="clay"].dark select,
 :root[data-theme="clay"].dark [role="combobox"],
@@ -1504,12 +1539,13 @@ body {
    Theme skins — the layer above the colour tokens.
 
    Neumorph: every surface is the same colour; depth comes only from a
-   light source at the top-left. Raised = card/button, pressed = fields/chips.
+   light source at the top-left. Raised = card/button/active pill,
+   pressed = fields/chips/tracks/selected nav.
    Clay: puffy cards with a candy sheen; small tiles inside a card are
    raised, fields are pressed.
    ============================================================ */
 
-/* ---------- shared: selection + themed scrollbar ---------- */
+/* ---------- shared: selection + themed scrollbar + toasts ---------- */
 ::selection {
   background: color-mix(in srgb, var(--color-ios-blue) 26%, transparent);
   color: var(--color-ios-label-primary);
@@ -1519,19 +1555,205 @@ body {
   background-color: color-mix(in srgb, var(--color-ios-blue) 28%, var(--color-border));
 }
 
+[data-sonner-toaster] {
+  font-family: var(--font-sans);
+}
+
+/* ---------- shared: chrome follows the theme accent ----------
+   Declared before the theme skins so Neumorph/Clay can replace the
+   hairline with their own groove/shadow treatment. */
+:root[data-theme] header.sticky {
+  border-bottom-color: color-mix(in srgb, var(--color-ios-blue) 18%, var(--color-border));
+}
+
+:root[data-theme] aside.fixed {
+  border-right-color: color-mix(in srgb, var(--color-ios-blue) 14%, var(--color-border));
+}
+
+:root[data-theme] .ios-bottom-bar {
+  border-color: color-mix(in srgb, var(--color-ios-blue) 16%, var(--color-border));
+}
+
 /* ============================================================
    NEUMORPH
    ============================================================ */
 
-/* Cards: no visible border, softer radius already set by tokens. */
+/* Cards: no visible border; depth via the shared raised pair. */
 :root[data-theme="neumorph"] .ios-card {
   border-color: transparent;
 }
 
-/* Sticky header: a soft groove instead of a hard hairline. */
+/* Sticky header: a soft groove instead of a hairline, opaque surface. */
 :root[data-theme="neumorph"] header.sticky {
   border-bottom-color: transparent;
-  box-shadow: 0 8px 20px -12px rgba(163, 177, 198, 0.75);
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-groove);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Sidebar: one flat surface, no gradient/glow blobs, groove on the edge. */
+:root[data-theme="neumorph"] aside.fixed {
+  border-right-color: transparent;
+  background-color: var(--color-ios-bg-primary);
+  background-image: none;
+  box-shadow: var(--neu-sidebar);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="neumorph"] aside.fixed > .absolute.blur-3xl {
+  display: none;
+}
+
+/* Active nav item = a pressed pill; hover = a raised pill (pointer only). */
+:root[data-theme="neumorph"] aside.fixed nav a[aria-current="page"] {
+  background-image: none;
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-press-sm);
+}
+
+:root[data-theme="neumorph"] aside.fixed nav a[aria-current="page"]::before {
+  display: none;
+}
+
+/* Sidebar hairlines become invisible; the footer profile button is a raised pill. */
+:root[data-theme="neumorph"] aside.fixed [class~="border-b"][class~="border-ios-gray-5/70"],
+:root[data-theme="neumorph"] aside.fixed [class~="border-t"][class~="border-ios-gray-5"] {
+  border-color: transparent;
+}
+
+:root[data-theme="neumorph"] aside.fixed span[class~="bg-ios-gray-5/70"] {
+  background-color: transparent;
+}
+
+:root[data-theme="neumorph"] aside.fixed button[class~="shadow-ios"] {
+  border-color: transparent;
+  background-image: none;
+  background-color: var(--color-ios-bg-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="neumorph"] aside.fixed nav a:hover:not([aria-current="page"]) {
+    box-shadow: var(--neu-raise-sm);
+  }
+}
+
+/* Mobile tab bar: raised opaque pill + pressed active indicator. */
+:root[data-theme="neumorph"] .ios-bottom-bar {
+  border-color: transparent;
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-raise);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="neumorph"] .ios-bottom-indicator {
+  background-color: color-mix(in srgb, var(--color-ios-blue) 10%, var(--color-ios-bg-primary));
+  box-shadow: var(--neu-press-sm);
+}
+
+:root[data-theme="neumorph"] .ios-fab {
+  box-shadow: var(--neu-raise);
+}
+
+:root[data-theme="neumorph"] .ios-fab:active {
+  box-shadow: var(--neu-btn-pressed);
+}
+
+/* Floating panels (dialog / popover / menu / select / tooltip). */
+:root[data-theme="neumorph"] .ios-float,
+:root[data-theme="neumorph"] [role="dialog"] {
+  border-color: transparent;
+  background-color: var(--color-ios-card);
+  box-shadow: var(--shadow-ios-lg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="neumorph"] .ios-float.ios-float-sm {
+  border-radius: var(--radius-ios);
+  box-shadow: var(--shadow-ios);
+}
+
+/* Chips, tiles, chips-with-opacity, segment tracks, table heads, wells:
+   anything permanently filled with the secondary surface is pressed in. */
+:root[data-theme="neumorph"] [class~="bg-ios-bg-secondary"]:not(input):not(textarea):not(select):not([role="combobox"]):not(.ios-card):not(.ios-float),
+:root[data-theme="neumorph"] [class~="bg-ios-bg-secondary/90"]:not(input):not(textarea):not(select):not([role="combobox"]),
+:root[data-theme="neumorph"] [class~="bg-ios-bg-secondary/80"]:not(input):not(textarea):not(select):not([role="combobox"]),
+:root[data-theme="neumorph"] [class~="bg-ios-bg-secondary/70"]:not(input):not(textarea):not(select):not([role="combobox"]),
+:root[data-theme="neumorph"] [class~="bg-ios-bg-secondary/60"]:not(input):not(textarea):not(select):not([role="combobox"]),
+:root[data-theme="neumorph"] [class~="bg-ios-bg-secondary/50"]:not(input):not(textarea):not(select):not([role="combobox"]),
+:root[data-theme="neumorph"] [class~="bg-ios-bg-secondary/40"]:not(input):not(textarea):not(select):not([role="combobox"]) {
+  border-color: transparent;
+  box-shadow: var(--neu-press-sm);
+}
+
+/* Bordered sub-boxes inside cards/floating panels become recessed wells. */
+:root[data-theme="neumorph"] :is(.ios-card, .ios-float, [role="dialog"]) [class~="border"][class~="border-ios-gray-5"]:not(input):not(textarea):not(select):not(.ios-card):not([class~="border-dashed"]):not([class~="bg-cover"]),
+:root[data-theme="neumorph"] :is(.ios-card, .ios-float, [role="dialog"]) [class~="border"][class~="border-ios-gray-5/70"]:not(input):not(textarea):not(select):not(.ios-card):not([class~="border-dashed"]):not([class~="bg-cover"]) {
+  border-color: transparent;
+  box-shadow: var(--neu-press-sm);
+}
+
+/* Progress / meter tracks feel milled into the surface. */
+:root[data-theme="neumorph"] [class~="bg-ios-gray-5"]:not(input):not(button):not([class~="h-px"]):not([class~="w-px"]),
+:root[data-theme="neumorph"] [class~="bg-ios-gray-5/40"]:not(input):not(button) {
+  box-shadow: var(--neu-press-xxs);
+}
+
+/* Filled buttons (accent, destructive, status, gradient CTAs) are raised;
+   pressing pushes them in. The shadow is cast onto the page, so it uses the
+   neutral soft-UI pair for every button colour. */
+:root[data-theme="neumorph"] button[class~="bg-ios-blue"],
+:root[data-theme="neumorph"] button[class~="bg-primary"],
+:root[data-theme="neumorph"] button[class~="bg-destructive"],
+:root[data-theme="neumorph"] button[class~="bg-ios-red"],
+:root[data-theme="neumorph"] button[class~="bg-ios-green"],
+:root[data-theme="neumorph"] button[class~="bg-ios-orange"],
+:root[data-theme="neumorph"] button[class~="bg-ios-purple"],
+:root[data-theme="neumorph"] button[class~="bg-ios-indigo"],
+:root[data-theme="neumorph"] button[class~="from-ios-blue"],
+:root[data-theme="neumorph"] button[class~="from-ios-purple"],
+:root[data-theme="neumorph"] a[class~="bg-ios-blue"],
+:root[data-theme="neumorph"] a[class~="bg-primary"] {
+  box-shadow: var(--neu-btn);
+}
+
+:root[data-theme="neumorph"] button[class~="bg-ios-blue"]:active,
+:root[data-theme="neumorph"] button[class~="bg-primary"]:active,
+:root[data-theme="neumorph"] button[class~="bg-destructive"]:active,
+:root[data-theme="neumorph"] button[class~="bg-ios-red"]:active,
+:root[data-theme="neumorph"] button[class~="bg-ios-green"]:active,
+:root[data-theme="neumorph"] button[class~="bg-ios-orange"]:active,
+:root[data-theme="neumorph"] button[class~="bg-ios-purple"]:active,
+:root[data-theme="neumorph"] button[class~="bg-ios-indigo"]:active,
+:root[data-theme="neumorph"] button[class~="from-ios-blue"]:active,
+:root[data-theme="neumorph"] button[class~="from-ios-purple"]:active {
+  box-shadow: var(--neu-btn-pressed);
+}
+
+/* Outline / secondary buttons read as raised surface pills (no hairline). */
+:root[data-theme="neumorph"] button[class~="border-input"][class~="bg-background"]:not([role="combobox"]),
+:root[data-theme="neumorph"] button[class~="bg-secondary"]:not([role="combobox"]) {
+  border-color: transparent;
+  box-shadow: var(--neu-btn);
+}
+
+:root[data-theme="neumorph"] button[class~="border-input"][class~="bg-background"]:not([role="combobox"]):active,
+:root[data-theme="neumorph"] button[class~="bg-secondary"]:not([role="combobox"]):active {
+  box-shadow: var(--neu-btn-pressed);
+}
+
+/* Login screen keeps its dark-glass look. */
+:root[data-theme="neumorph"] [data-login] input {
+  background-color: rgb(255 255 255 / 0.1) !important;
+  border-color: rgb(255 255 255 / 0.15) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="neumorph"] [data-login] button[class~="bg-ios-blue"] {
+  box-shadow: 0 10px 15px -3px rgb(30 58 138 / 0.4) !important;
 }
 
 /* Hero / gradient cards: embossed edge from the same light source. */
@@ -1542,35 +1764,103 @@ body {
     inset 0 -1px 0 rgba(0, 0, 0, 0.12);
 }
 
-/* Chips, tiles, list rows inside cards → pressed in. */
-:root[data-theme="neumorph"] .ios-card [class*="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
-:root[data-theme="neumorph"] .ios-card [class*="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
+:root[data-theme="neumorph"].dark .hero-surface {
+  box-shadow:
+    var(--shadow-ios-lg),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Tabs: pressed track + raised active pill (default track variant). */
+:root[data-theme="neumorph"] [role="tablist"][class~="bg-muted"] {
+  background-color: var(--color-ios-bg-secondary);
+  box-shadow: var(--neu-press-sm);
+}
+
+:root[data-theme="neumorph"] [role="tablist"][class~="bg-muted"] > span[aria-hidden] {
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-raise-sm);
+}
+
+/* Accent-filled pill tabs (Master data): raised blue pill + raised chips. */
+:root[data-theme="neumorph"] [role="tablist"] > span[aria-hidden][class~="bg-ios-blue"] {
+  box-shadow: var(--neu-btn);
+}
+
+:root[data-theme="neumorph"] [role="tablist"] [role="tab"][class~="border"]:not([data-state="active"]) {
   border-color: transparent;
-  box-shadow: inset 3px 3px 6px rgba(163, 177, 198, 0.45), inset -3px -3px 6px rgba(255, 255, 255, 0.75);
+  box-shadow: var(--neu-raise-sm);
 }
 
-/* Progress / meter tracks feel milled into the surface. */
-:root[data-theme="neumorph"] [class*="bg-ios-gray-5"]:not(input):not(button) {
-  box-shadow: inset 2px 2px 4px rgba(163, 177, 198, 0.5), inset -2px -2px 4px rgba(255, 255, 255, 0.7);
+/* Segmented controls: active pill is raised and sits on the same surface. */
+:root[data-theme="neumorph"] [class~="bg-ios-bg-primary"][class~="shadow-sm"] {
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-raise-sm);
 }
 
-/* Filled buttons are raised; pressing pushes them in. */
-:root[data-theme="neumorph"] button[class~="bg-ios-blue"],
-:root[data-theme="neumorph"] button[class~="bg-primary"],
-:root[data-theme="neumorph"] a[class~="bg-ios-blue"] {
-  box-shadow:
-    4px 4px 10px rgba(90, 80, 230, 0.32),
-    -3px -3px 8px rgba(255, 255, 255, 0.55);
+/* Switch: off = pressed track, on = raised accent track, thumb raised. */
+:root[data-theme="neumorph"] [role="switch"][data-state="unchecked"] {
+  background-color: var(--color-ios-gray-5);
+  box-shadow: var(--neu-press-xxs);
 }
 
-:root[data-theme="neumorph"] button[class~="bg-ios-blue"]:active,
-:root[data-theme="neumorph"] button[class~="bg-primary"]:active {
-  box-shadow:
-    inset 3px 3px 7px rgba(30, 24, 90, 0.35),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.18);
+:root[data-theme="neumorph"] [role="switch"][data-state="checked"] {
+  background-color: var(--color-ios-blue);
+  box-shadow: var(--neu-btn);
 }
 
-/* Pointer-only hover lift (touch keeps the flat state). */
+:root[data-theme="neumorph"] [role="switch"] > span {
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-raise-xs);
+}
+
+/* Checkbox: pressed well when empty, raised accent tile when checked. */
+:root[data-theme="neumorph"] [role="checkbox"] {
+  border-color: transparent;
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-press-xxs);
+}
+
+:root[data-theme="neumorph"] [role="checkbox"][data-state="checked"] {
+  background-color: var(--color-ios-blue);
+  box-shadow: var(--neu-raise-xs);
+}
+
+/* Option tiles with a thick outline (e.g. font picker) are pressed wells;
+   the selected one keeps its accent border. */
+:root[data-theme="neumorph"] button[class~="border-2"][class~="border-ios-gray-5"]:not([class~="border-dashed"]) {
+  border-color: transparent;
+  box-shadow: var(--neu-press-sm);
+}
+
+/* Bottom-sheet "more" tiles. */
+:root[data-theme="neumorph"] .ios-tile {
+  border-color: transparent;
+  box-shadow: var(--neu-press-sm);
+}
+
+:root[data-theme="neumorph"] .ios-tile-active {
+  border-color: transparent;
+  background-color: var(--color-ios-bg-primary);
+  box-shadow: var(--neu-raise-sm);
+}
+
+/* Dialog footers: same raised surface, no hairline or lighter strip. */
+:root[data-theme="neumorph"] [role="dialog"] [class~="border-t"][class~="border-ios-gray-5"] {
+  border-color: transparent;
+  background-color: var(--color-ios-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Toasts follow the soft-UI surface. */
+:root[data-theme="neumorph"] [data-sonner-toast][data-styled="true"] {
+  border-color: transparent !important;
+  border-radius: var(--radius-ios) !important;
+  box-shadow: var(--neu-raise-sm) !important;
+}
+
+/* Pointer-only hover lift on cards (touch keeps the flat state). */
 @media (hover: hover) and (pointer: fine) {
   :root[data-theme="neumorph"] .ios-card {
     transition:
@@ -1580,32 +1870,8 @@ body {
 
   :root[data-theme="neumorph"] .ios-card:hover {
     transform: translateY(-1px);
-    box-shadow:
-      14px 14px 30px rgba(163, 177, 198, 0.62),
-      -10px -10px 24px rgba(255, 255, 255, 0.95);
+    box-shadow: var(--neu-raise-hover);
   }
-}
-
-/* Dark neumorph: same rules with light that barely shows. */
-:root[data-theme="neumorph"].dark header.sticky {
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.9);
-}
-
-:root[data-theme="neumorph"].dark .ios-card [class*="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
-:root[data-theme="neumorph"].dark .ios-card [class*="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
-  border-color: transparent;
-  box-shadow: inset 3px 3px 6px rgba(8, 10, 20, 0.55), inset -3px -3px 6px rgba(255, 255, 255, 0.05);
-}
-
-:root[data-theme="neumorph"].dark [class*="bg-ios-gray-5"]:not(input):not(button) {
-  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.55), inset -2px -2px 4px rgba(255, 255, 255, 0.05);
-}
-
-:root[data-theme="neumorph"].dark button[class~="bg-ios-blue"],
-:root[data-theme="neumorph"].dark button[class~="bg-primary"] {
-  box-shadow:
-    4px 4px 10px rgba(0, 0, 0, 0.55),
-    -3px -3px 8px rgba(255, 255, 255, 0.05);
 }
 
 /* ============================================================
@@ -1614,6 +1880,12 @@ body {
 
 /* Cards: candy sheen on top of the opaque fill. */
 :root[data-theme="clay"] .ios-card {
+  border-color: rgba(255, 255, 255, 0.7);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 249, 255, 0.35));
+}
+
+/* Floating panels share the puffy clay treatment. */
+:root[data-theme="clay"] .ios-float {
   border-color: rgba(255, 255, 255, 0.7);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 249, 255, 0.35));
 }
@@ -1632,8 +1904,8 @@ body {
 }
 
 /* Tiles inside cards are mini clay beads: raised, not pressed. */
-:root[data-theme="clay"] .ios-card [class*="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
-:root[data-theme="clay"] .ios-card [class*="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
+:root[data-theme="clay"] .ios-card [class~="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
+:root[data-theme="clay"] .ios-card [class~="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
   border-color: rgba(255, 255, 255, 0.75);
   box-shadow:
     0 4px 10px rgba(98, 106, 170, 0.14),
@@ -1642,7 +1914,7 @@ body {
 }
 
 /* Meters: shallow groove. */
-:root[data-theme="clay"] [class*="bg-ios-gray-5"]:not(input):not(button) {
+:root[data-theme="clay"] [class~="bg-ios-gray-5"]:not(input):not(button):not([class~="h-px"]):not([class~="w-px"]) {
   box-shadow: inset 2px 2px 4px rgba(154, 163, 214, 0.45), inset -2px -2px 4px rgba(255, 255, 255, 0.85);
 }
 
@@ -1685,12 +1957,17 @@ body {
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(35, 38, 61, 0));
 }
 
+:root[data-theme="clay"].dark .ios-float {
+  border-color: rgba(255, 255, 255, 0.08);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(35, 38, 61, 0));
+}
+
 :root[data-theme="clay"].dark header.sticky {
   box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9);
 }
 
-:root[data-theme="clay"].dark .ios-card [class*="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
-:root[data-theme="clay"].dark .ios-card [class*="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
+:root[data-theme="clay"].dark .ios-card [class~="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
+:root[data-theme="clay"].dark .ios-card [class~="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
   border-color: rgba(255, 255, 255, 0.06);
   box-shadow:
     0 4px 10px rgba(0, 0, 0, 0.4),
@@ -1698,7 +1975,7 @@ body {
     inset 3px 3px 6px rgba(255, 255, 255, 0.06);
 }
 
-:root[data-theme="clay"].dark [class*="bg-ios-gray-5"]:not(input):not(button) {
+:root[data-theme="clay"].dark [class~="bg-ios-gray-5"]:not(input):not(button):not([class~="h-px"]):not([class~="w-px"]) {
   box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.45), inset -2px -2px 4px rgba(255, 255, 255, 0.05);
 }
 
@@ -1708,6 +1985,28 @@ body {
     0 8px 18px rgba(0, 0, 0, 0.5),
     inset 0 2px 0 rgba(255, 255, 255, 0.14),
     inset 0 -3px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Fix: card hover glowed white in dark mode (light inset highlights
+   were reused). Dark uses black insets instead. */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="clay"].dark .ios-card:hover {
+    box-shadow:
+      0 20px 40px rgba(4, 5, 14, 0.55),
+      inset -8px -8px 16px rgba(0, 0, 0, 0.34),
+      inset 8px 8px 16px rgba(255, 255, 255, 0.07);
+  }
+}
+
+/* Login screen stays dark glass in Clay too. */
+:root[data-theme="clay"] [data-login] input {
+  background-color: rgb(255 255 255 / 0.1) !important;
+  border-color: rgb(255 255 255 / 0.15) !important;
+  box-shadow: none !important;
+}
+
+:root[data-theme="clay"] [data-login] button[class~="bg-ios-blue"] {
+  box-shadow: 0 10px 15px -3px rgb(30 58 138 / 0.4) !important;
 }
 
 /* Respect reduced motion: no hover lift. */
@@ -1720,39 +2019,5 @@ body {
   :root[data-theme="neumorph"] .ios-card:hover,
   :root[data-theme="clay"] .ios-card:hover {
     transform: none;
-  }
-}
-
-/* ============================================================
-   Chrome follows the theme accent (header / sidebar / tab bar)
-   ============================================================ */
-:root[data-theme] header.sticky {
-  border-bottom-color: color-mix(in srgb, var(--color-ios-blue) 18%, var(--color-border));
-}
-
-:root[data-theme] aside.fixed {
-  border-right-color: color-mix(in srgb, var(--color-ios-blue) 14%, var(--color-border));
-}
-
-:root[data-theme] nav[aria-label="เมนูหลัก"] > div > div {
-  border-color: color-mix(in srgb, var(--color-ios-blue) 16%, var(--color-border));
-}
-
-/* ============================================================
-   Fix: card hover glowed white in dark mode (light inset highlights
-   were reused from the light theme). Dark uses black insets instead.
-   ============================================================ */
-@media (hover: hover) and (pointer: fine) {
-  :root[data-theme="neumorph"].dark .ios-card:hover {
-    box-shadow:
-      14px 14px 30px rgba(8, 10, 20, 0.62),
-      -10px -10px 24px rgba(255, 255, 255, 0.055);
-  }
-
-  :root[data-theme="clay"].dark .ios-card:hover {
-    box-shadow:
-      0 20px 40px rgba(4, 5, 14, 0.55),
-      inset -8px -8px 16px rgba(0, 0, 0, 0.34),
-      inset 8px 8px 16px rgba(255, 255, 255, 0.07);
   }
 }

@@ -57,12 +57,12 @@ export function BottomNav() {
           className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] h-6 bg-gradient-to-t from-ios-bg-primary to-transparent"
         />
         <div className="absolute inset-x-0 bottom-0 px-3 pb-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.75rem))]">
-          <div className="pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-ios-gray-5/70 bg-ios-bg-primary/80 p-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
+          <div className="ios-bottom-bar pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-ios-gray-5/70 bg-ios-bg-primary/80 p-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
             <div className="relative grid grid-cols-5 items-center">
               {/* Sliding highlight — never lands on the centre action. */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 rounded-[20px] bg-ios-blue/[0.16] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none"
+                className="ios-bottom-indicator pointer-events-none absolute inset-y-0 left-0 rounded-[20px] bg-ios-blue/[0.16] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none"
                 style={{
                   width: `calc(100% / ${SLOT_COUNT})`,
                   transform: `translateX(${activeSlot * 100}%)`,
@@ -78,7 +78,7 @@ export function BottomNav() {
                 type="button"
                 onClick={() => openAdd('expense')}
                 aria-label="เพิ่มรายการใหม่"
-                className="-mt-6 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_8px_20px_-6px_var(--color-ios-blue)] ring-[3px] ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
+                className="ios-fab -mt-6 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_8px_20px_-6px_var(--color-ios-blue)] ring-[3px] ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
               >
                 <Plus className="h-6 w-6" strokeWidth={2.6} />
               </button>
@@ -111,7 +111,7 @@ export function BottomNav() {
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetContent
           side="bottom"
-          className="inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl border-0"
+          className="inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl border-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
           <SheetHeader>
             <SheetTitle>เมนูทั้งหมด</SheetTitle>
@@ -156,8 +156,8 @@ export function BottomNav() {
                   className={cn(
                     'flex flex-col items-center gap-2 rounded-ios border p-4 text-center transition-[transform,background-color,border-color] duration-150 active:scale-[0.98]',
                     isActive
-                      ? 'border-ios-blue/40 bg-ios-blue/[0.08]'
-                      : 'border-ios-gray-5 bg-ios-bg-secondary dark:border-gray-800 dark:bg-gray-900'
+                      ? 'ios-tile-active border-ios-blue/40 bg-ios-blue/[0.08]'
+                      : 'ios-tile border-ios-gray-5 bg-ios-bg-secondary dark:border-gray-800 dark:bg-gray-900'
                   )}
                 >
                   <span
