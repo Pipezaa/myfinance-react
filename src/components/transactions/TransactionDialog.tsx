@@ -139,6 +139,8 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   const [placeName, setPlaceName] = useState('')
   /** True once the user (or the saved row) picked a name — stops auto-fill from overwriting it. */
   const [placeTouched, setPlaceTouched] = useState(false)
+  /** True while the user is typing a custom place name in the free-text field. */
+  const [customPlace, setCustomPlace] = useState(false)
   const [locating, setLocating] = useState(false)
   const [locationError, setLocationError] = useState('')
   const geocodedRef = useRef('')
@@ -201,7 +203,13 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     }
   }, [open, latitude, longitude])
 
-  /** Nearby venues first, then history/favourites/defaults, then the current value. */
+  /**
+   * Nearby venues first, then history/favourites/defaults. The current value is
+   * only offered as an option when it came from somewhere else (geocode, edit,
+   * auto-fill) — while the user is typing in “อื่น ๆ” it must NOT become an
+   * option, otherwise the select switches to it and the text field unmounts
+   * after the first character.
+   */
   const mergedSuggestions = useMemo(() => {
     const seen = new Set<string>()
     const merged: PlaceSuggestion[] = []
@@ -211,7 +219,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       seen.add(key)
       merged.push(item)
     }
-    if (placeName.trim() && !seen.has(placeName.trim().toLowerCase())) {
+    if (!customPlace && placeName.trim() && !seen.has(placeName.trim().toLowerCase())) {
       merged.unshift({
         id: 'current',
         name: placeName.trim(),
@@ -219,10 +227,14 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       })
     }
     return merged.slice(0, 24)
-  }, [nearbyPlaces, placeSuggestions, placeName])
+  }, [nearbyPlaces, placeSuggestions, placeName, customPlace])
 
   const placeNames = mergedSuggestions.map((item) => item.name)
-  const selectPlaceValue = placeNames.includes(placeName) ? placeName : '__custom'
+  const selectPlaceValue = customPlace
+    ? '__custom'
+    : placeNames.includes(placeName)
+      ? placeName
+      : '__custom'
 
   /** Pick the closest known place (or ask Google) so the field is filled in by default. */
   useEffect(() => {
@@ -353,6 +365,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setLongitude(copyMode ? undefined : initial.longitude)
       setPlaceName(copyMode ? '' : initial.placeName ?? '')
       setPlaceTouched(Boolean(initial.placeName))
+      setCustomPlace(false)
       setLocationError('')
       setInstallment(false)
       setMonths(String(initial.installmentTotal ?? 3))
@@ -376,6 +389,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
       setLongitude(undefined)
       setPlaceName('')
       setPlaceTouched(false)
+      setCustomPlace(false)
       setLocationError('')
       setInstallment(false)
       setMonths('3')
@@ -1206,9 +1220,11 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 onValueChange={(value) => {
                   setPlaceTouched(true)
                   if (value === '__custom') {
+                    setCustomPlace(true)
                     if (placeNames.includes(placeName)) setPlaceName('')
                     return
                   }
+                  setCustomPlace(false)
                   setPlaceName(value)
                 }}
               >
@@ -1259,6 +1275,9 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 value={placeName}
                 onChange={(event) => {
                   setPlaceTouched(true)
+                  // Stay in custom mode: otherwise the typed value becomes an option
+                  // and the select switches to it, unmounting this field.
+                  setCustomPlace(true)
                   setPlaceName(event.target.value)
                 }}
                 placeholder="ชื่อสถานที่ เช่น โลตัส รามอินทรา"

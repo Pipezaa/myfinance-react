@@ -11,6 +11,15 @@
 
 ---
 
+## [2.7.3] - 2026-12-29
+
+### Fixed
+
+- **“อื่น ๆ (พิมพ์เอง)” place field accepted only one character.** The typed value was injected into the select's option list, so the select switched to it and the text field unmounted after the first keystroke. The picker now tracks a `customPlace` flag and keeps the field mounted while typing.
+- **Telegram notification showed ฿0 for budget spent and month totals.** `tx.date` comes from Sheets as a `Date` (or an ISO string from the cache), and `String(date).slice(0,7)` only matched ISO — so no rows reached the month/today sums. All Telegram date checks now go through `tgTxDate()` / `tgDayKey()` (also fixes the day boundary for rows stored in UTC).
+
+---
+
 ## [2.7.2] - 2026-12-28
 
 ### Fixed
