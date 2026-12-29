@@ -11,6 +11,21 @@
 
 ---
 
+## [2.8.5] - 2026-12-29
+
+### Fixed — Clay theme consistency pass
+
+- **Clay now follows one rule everywhere** (puffy card surface + candy sheen; outer drop + top-left highlight + bottom-right shade; raised beads = tiles/chips/buttons, pressed grooves = fields/tracks):
+  - **Chrome**: header is a card-coloured puffy strip with a soft shadow; sidebar is a card-coloured slab (no gradient/blur blobs); active nav item is a raised accent-tinted bead; sidebar search/profile/footer and hairlines are cleaned up. Mobile tab bar is a puffy white pill with a pressed active slot and a clay FAB with rim.
+  - **Buttons**: every filled button (accent, destructive, status colours, gradient CTAs) is a clay pad and presses in; outline/secondary buttons are raised clay pills instead of hairline boxes. Login stays dark glass.
+  - **Tabs / segmented controls**: groove track + raised clay active pill; Master-data pill tabs use raised beads and a clay-indicator. Active segment use a dedicated `--clay-pill` (lighter in dark mode) instead of `dark:bg-gray-800`.
+  - **Chips, tiles, panels, sub-boxes**: every secondary-surface block (chips, table tags, filter tray, settings boxes, bottom-sheet tiles, dialog sub-boxes) is a raised clay bead; segment tracks and progress bars stay pressed grooves.
+  - **Switch / checkbox / option tiles**: groove off-state, clay pad on-state, raised thumb; font-picker tiles are raised beads with a clay selected shadow; dialog footers share the card surface with no hairline.
+  - **Dialogs / sheets / popovers / toasts** share the puffy sheen and clay shadow; `--color-gray-900`/`gray-700` mapped to Clay's dark secondary/track colours so `dark:bg-gray-900` chips match `bg-ios-bg-secondary`.
+  - Added reusable `--clay-*` depth tokens (bead, pad, press, sheen, border, pill, thumb) for light/dark.
+
+---
+
 ## [2.8.4] - 2026-12-29
 
 ### Fixed — Neumorph theme consistency pass

@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.5',
+    date: '29 ธ.ค. 2026',
+    items: [
+      'Clay: ปรับทั้งธีมให้เป็นชุดเดียวกัน — การ์ด/ป๊อปอัปมี sheen ปุย, ชิป/กระเบื้อง/ปุ่มเป็นเม็ดดินนูน, ช่องกรอก/รางแท็บเป็นร่องกด',
+      'Sidebar/Header/BottomNav เป็นพื้นการ์ดปุย ไร้ gradient/เส้นขอบ พร้อม active pill และ FAB แบบ Clay',
+      'ปุ่มทุกสี (รวม outline/secondary) เป็น Clay pad กดยุบ, สวิตช์/checkbox/การ์ดเลือกฟอนต์เข้าชุด',
+      'Toast/Dialog footer ใช้พื้นการ์ดเดียวกัน + แก้สี chip โหมดมืด (gray-900) ของ Clay',
+    ],
+  },
+  {
     version: '2.8.4',
     date: '29 ธ.ค. 2026',
     items: [

@@ -1459,6 +1459,22 @@ body {
   --color-ios-green: #1f8a62;
   --color-ios-red: #c8403a;
   --color-ios-orange: #b5670f;
+  --color-destructive: var(--color-ios-red);
+  /* Clay depth scale — puffy drop + top-left highlight + bottom-right shade. */
+  --clay-border: rgba(255, 255, 255, 0.75);
+  --clay-pill: #f4f6ff;
+  --clay-thumb: #ffffff;
+  --clay-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 249, 255, 0.35));
+  --clay-field-border: rgba(154, 163, 214, 0.28);
+  --clay-bead: 0 4px 10px rgba(98, 106, 170, 0.16), inset -3px -3px 6px rgba(154, 163, 214, 0.25), inset 3px 3px 6px rgba(255, 255, 255, 0.9);
+  --clay-bead-sm: 0 3px 8px rgba(98, 106, 170, 0.16), inset -2px -2px 4px rgba(154, 163, 214, 0.22), inset 2px 2px 4px rgba(255, 255, 255, 0.92);
+  --clay-press: inset 3px 3px 6px rgba(154, 163, 214, 0.35), inset -3px -3px 6px rgba(255, 255, 255, 0.9);
+  --clay-press-xs: inset 2px 2px 4px rgba(154, 163, 214, 0.45), inset -2px -2px 4px rgba(255, 255, 255, 0.85);
+  --clay-pad: 0 8px 18px rgba(98, 106, 170, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.35), inset 0 -3px 8px rgba(40, 26, 120, 0.2);
+  --clay-pad-sm: 0 3px 8px rgba(98, 106, 170, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 5px rgba(40, 26, 120, 0.2);
+  --clay-pad-pressed: 0 2px 6px rgba(98, 106, 170, 0.22), inset 0 3px 8px rgba(40, 26, 120, 0.26);
+  --clay-groove: 0 10px 24px -16px rgba(98, 106, 170, 0.55);
+  --clay-sidebar: 10px 0 26px -18px rgba(98, 106, 170, 0.55);
 }
 :root[data-theme="clay"].dark {
   --color-ios-bg-primary: #1d1f33;
@@ -1484,13 +1500,30 @@ body {
   --theme-bg-image: linear-gradient(160deg, #1d1f33 0%, #191b2c 60%, #201b38 100%);
   --text-shadow-soft: none;
   --text-shadow-hero: none;
+  /* `dark:bg-gray-900`/`gray-700` mean the dark secondary surface / meter
+     track — keep them equal to the clay tokens. */
   --color-gray-950: #161726;
-  --color-gray-900: #1d1f33;
+  --color-gray-900: #252842;
   --color-gray-800: #34385a;
-  --color-gray-700: #40456c;
+  --color-gray-700: #34385a;
   --color-ios-green: #5fd39b;
   --color-ios-red: #ff7f77;
   --color-ios-orange: #ffb84d;
+  --color-destructive: var(--color-ios-red);
+  --clay-border: rgba(255, 255, 255, 0.08);
+  --clay-pill: #34385a;
+  --clay-thumb: #eef0ff;
+  --clay-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(35, 38, 61, 0));
+  --clay-field-border: rgba(255, 255, 255, 0.07);
+  --clay-bead: 0 4px 10px rgba(0, 0, 0, 0.4), inset -3px -3px 6px rgba(0, 0, 0, 0.3), inset 3px 3px 6px rgba(255, 255, 255, 0.06);
+  --clay-bead-sm: 0 3px 8px rgba(0, 0, 0, 0.38), inset -2px -2px 4px rgba(0, 0, 0, 0.28), inset 2px 2px 4px rgba(255, 255, 255, 0.07);
+  --clay-press: inset 3px 3px 6px rgba(0, 0, 0, 0.35), inset -3px -3px 6px rgba(255, 255, 255, 0.05);
+  --clay-press-xs: inset 2px 2px 4px rgba(0, 0, 0, 0.45), inset -2px -2px 4px rgba(255, 255, 255, 0.05);
+  --clay-pad: 0 8px 18px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.14), inset 0 -3px 8px rgba(0, 0, 0, 0.35);
+  --clay-pad-sm: 0 3px 8px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+  --clay-pad-pressed: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 3px 8px rgba(0, 0, 0, 0.45);
+  --clay-groove: 0 10px 24px -14px rgba(0, 0, 0, 0.9);
+  --clay-sidebar: 10px 0 26px -18px rgba(0, 0, 0, 0.9);
 }
 
 /* ============================================================
@@ -1878,24 +1911,196 @@ body {
    CLAY
    ============================================================ */
 
-/* Cards: candy sheen on top of the opaque fill. */
-:root[data-theme="clay"] .ios-card {
-  border-color: rgba(255, 255, 255, 0.7);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 249, 255, 0.35));
-}
-
-/* Floating panels share the puffy clay treatment. */
+/* Cards and floating panels: puffy surface + candy sheen. */
+:root[data-theme="clay"] .ios-card,
 :root[data-theme="clay"] .ios-float {
-  border-color: rgba(255, 255, 255, 0.7);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(248, 249, 255, 0.35));
+  border-color: var(--clay-border);
+  background-image: var(--clay-sheen);
 }
 
+/* Dialogs, sheets and floating panels share the same puffy card treatment. */
+:root[data-theme="clay"] [role="dialog"] {
+  border-color: var(--clay-border);
+  background-color: var(--color-ios-card);
+  background-image: var(--clay-sheen);
+  box-shadow: var(--shadow-ios-lg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Header: card-coloured puffy strip, no hairline/blur. */
 :root[data-theme="clay"] header.sticky {
   border-bottom-color: transparent;
-  box-shadow: 0 10px 24px -16px rgba(98, 106, 170, 0.55);
+  background-color: var(--color-ios-card);
+  box-shadow: var(--clay-groove);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
-/* Hero cards keep their gradient; add a glossy top edge + soft inner shade. */
+/* Sidebar: card-coloured clay slab with a soft edge instead of gradient blobs. */
+:root[data-theme="clay"] aside.fixed {
+  border-right-color: var(--clay-border);
+  background-color: var(--color-ios-card);
+  background-image: none;
+  box-shadow: var(--clay-sidebar);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="clay"] aside.fixed > .absolute.blur-3xl {
+  display: none;
+}
+
+/* Active nav item: raised accent-tinted clay bead; hover: raised bead. */
+:root[data-theme="clay"] aside.fixed nav a[aria-current="page"] {
+  background-image: none;
+  background-color: color-mix(in srgb, var(--color-ios-blue) 12%, var(--color-ios-card));
+  box-shadow: var(--clay-bead-sm);
+}
+
+:root[data-theme="clay"] aside.fixed nav a[aria-current="page"]::before {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="clay"] aside.fixed nav a:hover:not([aria-current="page"]) {
+    background-color: var(--color-ios-card);
+    box-shadow: var(--clay-bead-sm);
+  }
+}
+
+:root[data-theme="clay"] aside.fixed [class~="border-b"][class~="border-ios-gray-5/70"],
+:root[data-theme="clay"] aside.fixed [class~="border-t"][class~="border-ios-gray-5"] {
+  border-color: transparent;
+}
+
+:root[data-theme="clay"] aside.fixed span[class~="bg-ios-gray-5/70"] {
+  background-color: transparent;
+}
+
+:root[data-theme="clay"] aside.fixed button[class~="shadow-ios"] {
+  border-color: var(--clay-border);
+  background-image: none;
+  background-color: var(--color-ios-card);
+  box-shadow: var(--clay-bead-sm);
+}
+
+/* Mobile tab bar: puffy card pill, pressed active slot, clay FAB with rim. */
+:root[data-theme="clay"] .ios-bottom-bar {
+  border-color: var(--clay-border);
+  background-color: var(--color-ios-card);
+  background-image: var(--clay-sheen);
+  box-shadow: var(--shadow-ios-lg);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+:root[data-theme="clay"] .ios-bottom-indicator {
+  background-color: color-mix(in srgb, var(--color-ios-blue) 12%, var(--color-ios-bg-secondary));
+  box-shadow: var(--clay-press);
+}
+
+:root[data-theme="clay"] .ios-fab {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-ios-bg-primary) 70%, transparent),
+    var(--clay-pad);
+}
+
+:root[data-theme="clay"] .ios-fab:active {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-ios-bg-primary) 70%, transparent),
+    var(--clay-pad-pressed);
+}
+
+/* Small tiles, chips, papers and panels filled with the secondary surface
+   are tiny clay beads. Segment tracks (p-0.5 / p-1 pills) are grooves. */
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary"]:not(input):not(textarea):not(select):not([role="combobox"]):not(.ios-card):not(.ios-float):not(thead):not(tr):not(th):not(td):not([class~="p-0.5"]):not([class~="p-1"]),
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary/90"]:not(input):not(textarea):not(select):not([role="combobox"]):not([class~="p-0.5"]):not([class~="p-1"]),
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary/80"]:not(input):not(textarea):not(select):not([role="combobox"]):not([class~="p-0.5"]):not([class~="p-1"]),
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary/70"]:not(input):not(textarea):not(select):not([role="combobox"]):not([class~="p-0.5"]):not([class~="p-1"]),
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary/60"]:not(input):not(textarea):not(select):not([role="combobox"]):not([class~="p-0.5"]):not([class~="p-1"]),
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary/50"]:not(input):not(textarea):not(select):not([role="combobox"]):not([class~="p-0.5"]):not([class~="p-1"]),
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary/40"]:not(input):not(textarea):not(select):not([role="combobox"]):not([class~="p-0.5"]):not([class~="p-1"]) {
+  border-color: var(--clay-border);
+  box-shadow: var(--clay-bead);
+}
+
+:root[data-theme="clay"] .ios-card [class~="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
+  border-color: var(--clay-border);
+  box-shadow: var(--clay-bead);
+}
+
+:root[data-theme="clay"] [class~="rounded-full"][class~="bg-ios-bg-secondary"]:is([class~="p-0.5"], [class~="p-1"]):not(input):not(textarea):not(select):not([role="combobox"]) {
+  border-color: var(--clay-field-border);
+  box-shadow: var(--clay-press);
+}
+
+/* Progress tracks that use the secondary fill are grooves, not beads. */
+:root[data-theme="clay"] [class~="bg-ios-bg-secondary"][class~="overflow-hidden"]:is([class~="h-1.5"], [class~="h-2"], [class~="h-2.5"], [class~="h-3"]):not(input):not(textarea):not(select) {
+  border-color: transparent;
+  box-shadow: var(--clay-press-xs);
+}
+
+/* Bordered sub-boxes inside cards/floating panels become puffy beads too. */
+:root[data-theme="clay"] :is(.ios-card, .ios-float, [role="dialog"]) [class~="border"][class~="border-ios-gray-5"]:not(input):not(textarea):not(select):not(.ios-card):not([class~="border-dashed"]):not([class~="bg-cover"]):not(thead):not(tr):not(th):not(td),
+:root[data-theme="clay"] :is(.ios-card, .ios-float, [role="dialog"]) [class~="border"][class~="border-ios-gray-5/70"]:not(input):not(textarea):not(select):not(.ios-card):not([class~="border-dashed"]):not([class~="bg-cover"]):not(thead):not(tr):not(th):not(td) {
+  border-color: var(--clay-border);
+  box-shadow: var(--clay-bead-sm);
+}
+
+/* Meters: shallow groove. */
+:root[data-theme="clay"] [class~="bg-ios-gray-5"]:not(input):not(button):not([class~="h-px"]):not([class~="w-px"]),
+:root[data-theme="clay"] [class~="bg-ios-gray-5/40"]:not(input):not(button) {
+  box-shadow: var(--clay-press-xs);
+}
+
+/* Kitchen-sink filled buttons are pressable clay pads (any accent/status colour). */
+:root[data-theme="clay"] button[class~="bg-ios-blue"],
+:root[data-theme="clay"] button[class~="bg-primary"],
+:root[data-theme="clay"] button[class~="bg-destructive"],
+:root[data-theme="clay"] button[class~="bg-ios-red"],
+:root[data-theme="clay"] button[class~="bg-ios-green"],
+:root[data-theme="clay"] button[class~="bg-ios-orange"],
+:root[data-theme="clay"] button[class~="bg-ios-purple"],
+:root[data-theme="clay"] button[class~="bg-ios-indigo"],
+:root[data-theme="clay"] button[class~="from-ios-blue"],
+:root[data-theme="clay"] button[class~="from-ios-purple"],
+:root[data-theme="clay"] a[class~="bg-ios-blue"],
+:root[data-theme="clay"] a[class~="bg-primary"] {
+  box-shadow: var(--clay-pad);
+}
+
+:root[data-theme="clay"] button[class~="bg-ios-blue"]:active,
+:root[data-theme="clay"] button[class~="bg-primary"]:active,
+:root[data-theme="clay"] button[class~="bg-destructive"]:active,
+:root[data-theme="clay"] button[class~="bg-ios-red"]:active,
+:root[data-theme="clay"] button[class~="bg-ios-green"]:active,
+:root[data-theme="clay"] button[class~="bg-ios-orange"]:active,
+:root[data-theme="clay"] button[class~="bg-ios-purple"]:active,
+:root[data-theme="clay"] button[class~="bg-ios-indigo"]:active,
+:root[data-theme="clay"] button[class~="from-ios-blue"]:active,
+:root[data-theme="clay"] button[class~="from-ios-purple"]:active {
+  box-shadow: var(--clay-pad-pressed);
+}
+
+/* Outline / secondary buttons: raised clay pills instead of hairline boxes. */
+:root[data-theme="clay"] button[class~="border-input"][class~="bg-background"]:not([role="combobox"]) {
+  border-color: var(--clay-border);
+  background-color: var(--color-ios-card);
+  box-shadow: var(--clay-bead-sm);
+}
+
+:root[data-theme="clay"] button[class~="bg-secondary"]:not([role="combobox"]) {
+  border-color: var(--clay-border);
+  box-shadow: var(--clay-bead-sm);
+}
+
+:root[data-theme="clay"] button[class~="border-input"][class~="bg-background"]:not([role="combobox"]):active,
+:root[data-theme="clay"] button[class~="bg-secondary"]:not([role="combobox"]):active {
+  box-shadow: var(--clay-press);
+}
+
+/* Hero / gradient cards: glossy top edge + soft inner shade. */
 :root[data-theme="clay"] .hero-surface {
   box-shadow:
     var(--shadow-ios-lg),
@@ -1903,38 +2108,102 @@ body {
     inset 0 -12px 26px rgba(20, 16, 60, 0.14);
 }
 
-/* Tiles inside cards are mini clay beads: raised, not pressed. */
-:root[data-theme="clay"] .ios-card [class~="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
-:root[data-theme="clay"] .ios-card [class~="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
-  border-color: rgba(255, 255, 255, 0.75);
-  box-shadow:
-    0 4px 10px rgba(98, 106, 170, 0.14),
-    inset -3px -3px 6px rgba(154, 163, 214, 0.25),
-    inset 3px 3px 6px rgba(255, 255, 255, 0.9);
+/* Tabs: groove track + raised active pill. */
+:root[data-theme="clay"] [role="tablist"][class~="bg-muted"] {
+  background-color: var(--color-ios-bg-secondary);
+  border-color: var(--clay-field-border);
+  box-shadow: var(--clay-press);
 }
 
-/* Meters: shallow groove. */
-:root[data-theme="clay"] [class~="bg-ios-gray-5"]:not(input):not(button):not([class~="h-px"]):not([class~="w-px"]) {
-  box-shadow: inset 2px 2px 4px rgba(154, 163, 214, 0.45), inset -2px -2px 4px rgba(255, 255, 255, 0.85);
+:root[data-theme="clay"] [role="tablist"][class~="bg-muted"] > span[aria-hidden] {
+  background-color: var(--clay-pill);
+  box-shadow: var(--clay-bead-sm);
 }
 
-/* Filled buttons look like pressable clay pads. */
-:root[data-theme="clay"] button[class~="bg-ios-blue"],
-:root[data-theme="clay"] button[class~="bg-primary"],
-:root[data-theme="clay"] a[class~="bg-ios-blue"] {
-  box-shadow:
-    0 8px 18px rgba(106, 90, 224, 0.32),
-    inset 0 2px 0 rgba(255, 255, 255, 0.35),
-    inset 0 -3px 8px rgba(40, 26, 120, 0.22);
+:root[data-theme="clay"] [role="tablist"] > span[aria-hidden][class~="bg-ios-blue"] {
+  box-shadow: var(--clay-pad-sm);
 }
 
-:root[data-theme="clay"] button[class~="bg-ios-blue"]:active,
-:root[data-theme="clay"] button[class~="bg-primary"]:active {
-  box-shadow:
-    0 2px 6px rgba(106, 90, 224, 0.25),
-    inset 0 3px 8px rgba(40, 26, 120, 0.3);
+:root[data-theme="clay"] [role="tablist"] [role="tab"][class~="border"]:not([data-state="active"]) {
+  border-color: var(--clay-border);
+  background-color: var(--color-ios-card);
+  box-shadow: var(--clay-bead-sm);
 }
 
+/* Segmented controls: active pill is a raised clay bead. */
+:root[data-theme="clay"] [class~="bg-ios-bg-primary"][class~="shadow-sm"] {
+  background-color: var(--clay-pill);
+  box-shadow: var(--clay-bead-sm);
+}
+
+/* Switch: groove off-track, clay pad on-track, raised thumb. */
+:root[data-theme="clay"] [role="switch"][data-state="unchecked"] {
+  background-color: var(--color-ios-bg-secondary);
+  border-color: transparent;
+  box-shadow: var(--clay-press-xs);
+}
+
+:root[data-theme="clay"] [role="switch"][data-state="checked"] {
+  box-shadow: var(--clay-pad-sm);
+}
+
+:root[data-theme="clay"] [role="switch"] > span {
+  background-color: var(--clay-thumb);
+  box-shadow: var(--clay-bead-sm);
+}
+
+/* Checkbox: groove when empty, clay pad when checked. */
+:root[data-theme="clay"] [role="checkbox"] {
+  border-color: var(--clay-field-border);
+  background-color: var(--color-ios-bg-secondary);
+  box-shadow: var(--clay-press-xs);
+}
+
+:root[data-theme="clay"] [role="checkbox"][data-state="checked"] {
+  border-color: transparent;
+  background-color: var(--color-ios-blue);
+  box-shadow: var(--clay-pad-sm);
+}
+
+/* Option tiles with a thick outline (font picker) are raised beads. */
+:root[data-theme="clay"] button[class~="border-2"][class~="border-ios-gray-5"]:not([class~="border-dashed"]) {
+  border-color: var(--clay-border);
+  background-color: var(--color-ios-card);
+  box-shadow: var(--clay-bead-sm);
+}
+
+:root[data-theme="clay"] button[class~="border-2"][class~="border-ios-blue"][class~="bg-ios-blue/5"] {
+  box-shadow: var(--clay-bead-sm);
+}
+
+/* Bottom-sheet "more" tiles. */
+:root[data-theme="clay"] .ios-tile {
+  border-color: var(--clay-border);
+  box-shadow: var(--clay-bead);
+}
+
+:root[data-theme="clay"] .ios-tile-active {
+  border-color: var(--clay-border);
+  background-color: color-mix(in srgb, var(--color-ios-blue) 12%, var(--color-ios-card));
+  box-shadow: var(--clay-bead);
+}
+
+/* Dialog footers: same puffy surface, no hairline or lighter strip. */
+:root[data-theme="clay"] [role="dialog"] [class~="border-t"][class~="border-ios-gray-5"] {
+  border-color: transparent;
+  background-color: var(--color-ios-card);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Toasts follow the clay surface. */
+:root[data-theme="clay"] [data-sonner-toast][data-styled="true"] {
+  border-color: var(--clay-border) !important;
+  border-radius: var(--radius-ios) !important;
+  box-shadow: var(--shadow-ios) !important;
+}
+
+/* Pointer-only hover lift on cards. */
 @media (hover: hover) and (pointer: fine) {
   :root[data-theme="clay"] .ios-card {
     transition:
@@ -1951,51 +2220,12 @@ body {
   }
 }
 
-/* Dark clay */
-:root[data-theme="clay"].dark .ios-card {
-  border-color: rgba(255, 255, 255, 0.08);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(35, 38, 61, 0));
-}
-
-:root[data-theme="clay"].dark .ios-float {
-  border-color: rgba(255, 255, 255, 0.08);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(35, 38, 61, 0));
-}
-
-:root[data-theme="clay"].dark header.sticky {
-  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.9);
-}
-
-:root[data-theme="clay"].dark .ios-card [class~="bg-ios-bg-secondary"]:not(input):not(textarea):not(select),
-:root[data-theme="clay"].dark .ios-card [class~="bg-ios-gray-6"]:not(input):not(textarea):not(select) {
-  border-color: rgba(255, 255, 255, 0.06);
+/* Dark clay: lower highlights, black shades. */
+:root[data-theme="clay"].dark .ios-card:hover {
   box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.4),
-    inset -3px -3px 6px rgba(0, 0, 0, 0.3),
-    inset 3px 3px 6px rgba(255, 255, 255, 0.06);
-}
-
-:root[data-theme="clay"].dark [class~="bg-ios-gray-5"]:not(input):not(button):not([class~="h-px"]):not([class~="w-px"]) {
-  box-shadow: inset 2px 2px 4px rgba(0, 0, 0, 0.45), inset -2px -2px 4px rgba(255, 255, 255, 0.05);
-}
-
-:root[data-theme="clay"].dark button[class~="bg-ios-blue"],
-:root[data-theme="clay"].dark button[class~="bg-primary"] {
-  box-shadow:
-    0 8px 18px rgba(0, 0, 0, 0.5),
-    inset 0 2px 0 rgba(255, 255, 255, 0.14),
-    inset 0 -3px 8px rgba(0, 0, 0, 0.35);
-}
-
-/* Fix: card hover glowed white in dark mode (light inset highlights
-   were reused). Dark uses black insets instead. */
-@media (hover: hover) and (pointer: fine) {
-  :root[data-theme="clay"].dark .ios-card:hover {
-    box-shadow:
-      0 20px 40px rgba(4, 5, 14, 0.55),
-      inset -8px -8px 16px rgba(0, 0, 0, 0.34),
-      inset 8px 8px 16px rgba(255, 255, 255, 0.07);
-  }
+    0 20px 40px rgba(4, 5, 14, 0.55),
+    inset -8px -8px 16px rgba(0, 0, 0, 0.34),
+    inset 8px 8px 16px rgba(255, 255, 255, 0.07);
 }
 
 /* Login screen stays dark glass in Clay too. */
