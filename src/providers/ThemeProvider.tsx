@@ -210,6 +210,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     } catch {
       /* ignore */
     }
+    // Apply immediately (don't wait for the effect): the button always produces a
+    // visible change even if a later render is pending.
+    const choice = fontChoice(safe)
+    const root = document.documentElement
+    if (safe !== 'theme' && choice?.stack) {
+      ensureFont(safe)
+      root.style.setProperty('--font-sans', choice.stack)
+    } else {
+      root.style.removeProperty('--font-sans')
+    }
   }
 
   return (

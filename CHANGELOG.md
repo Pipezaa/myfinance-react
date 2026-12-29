@@ -11,6 +11,15 @@
 
 ---
 
+## [2.8.3] - 2026-12-29
+
+### Fixed
+
+- **Font picker felt unresponsive**: the selected font is now applied to `<html>` synchronously inside the click handler (not only from an effect) and each tap shows a confirmation toast, so the change is visible even if a render is pending. Buttons also got `cursor-pointer` + press scale.
+- **In-app changelog was stale** (`2.6.1`): all release notes since 2.6.1 had been appended to that one entry. The list now carries proper entries for 2.8.2 / 2.8.0 / 2.7.4 / 2.7.3 / 2.7.0, so Settings → ประวัติการอัปเดต matches `APP_VERSION`.
+
+---
+
 ## [2.8.2] - 2026-12-29
 
 ### Added

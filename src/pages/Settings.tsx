@@ -509,9 +509,15 @@ export function Settings() {
                         key={font.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setFontFamily(font.id)}
+                        title={`ใช้แบบอักษร ${font.label}`}
+                        onClick={() => {
+                          setFontFamily(font.id)
+                          toast.success(
+                            font.id === 'theme' ? 'แบบอักษร: ตามธีม' : `แบบอักษร: ${font.label}`
+                          )
+                        }}
                         className={cn(
-                          'rounded-ios border-2 px-3 py-2 text-left transition-[border-color,background-color] duration-150',
+                          'cursor-pointer rounded-ios border-2 px-3 py-2 text-left transition-[border-color,background-color,transform] duration-150 active:scale-[0.99]',
                           active
                             ? 'border-ios-blue bg-ios-blue/5'
                             : 'border-ios-gray-5 hover:border-ios-gray-4 dark:border-gray-800'
