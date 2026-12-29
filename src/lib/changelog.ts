@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.6',
+    date: '29 ธ.ค. 2026',
+    items: [
+      'แก้ “Failed to fetch dynamically imported module” หลังอัปเดต: โหลดหน้าใหม่ให้อัตโนมัติ 1 ครั้งเมื่อเจอ chunk เก่า',
+      'Service Worker ลองโหลดไฟล์ asset ซ้ำอีกครั้ง (กัน 404 ชั่วคราวตอน deploy)',
+      'หน้าแจ้งข้อผิดพลาดของ chunk เป็น “มีเวอร์ชันใหม่ของแอป” + ปุ่มโหลดเวอร์ชันใหม่ และล้าง SW/cache ได้ครบ',
+    ],
+  },
+  {
     version: '2.8.5',
     date: '29 ธ.ค. 2026',
     items: [

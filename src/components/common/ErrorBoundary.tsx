@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { AlertTriangle, RefreshCw, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { isChunkLoadError } from '@/lib/chunkLoad'
 
 interface ErrorBoundaryProps {
   children: ReactNode
@@ -40,7 +41,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   private reload = () => window.location.reload()
 
-  private clearCacheAndReload = () => {
+  private clearCacheAndReload = async () => {
     try {
       indexedDB.deleteDatabase('myfin-react')
     } catch {
@@ -52,11 +53,25 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     } catch {
       /* ignore */
     }
+    try {
+      if ('serviceWorker' in navigator) {
+        const registrations = await navigator.serviceWorker.getRegistrations()
+        await Promise.all(registrations.map((registration) => registration.unregister()))
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys()
+        await Promise.all(keys.map((key) => caches.delete(key)))
+      }
+    } catch {
+      /* ignore */
+    }
     window.location.reload()
   }
 
   render() {
     if (!this.state.error) return this.props.children
+
+    const chunkError = isChunkLoadError(this.state.error)
 
     return (
       <div className="flex min-h-[70vh] items-center justify-center px-4 py-10">
@@ -64,10 +79,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-ios-red/10 text-ios-red">
             <AlertTriangle className="h-6 w-6" />
           </span>
-          <h2 className="mt-3 text-base font-bold text-ios-label-primary">เกิดข้อผิดพลาดในหน้านี้</h2>
+          <h2 className="mt-3 text-base font-bold text-ios-label-primary">
+            {chunkError ? 'มีเวอร์ชันใหม่ของแอป' : 'เกิดข้อผิดพลาดในหน้านี้'}
+          </h2>
           <p className="mt-1 text-sm text-ios-label-secondary">
-            {this.props.label ? `${this.props.label} · ` : ''}ข้อมูลของคุณยังปลอดภัย
-            แต่หน้าจอส่วนนี้อาจแสดงผลไม่สมบูรณ์
+            {chunkError
+              ? 'โค้ดบางส่วนถูกอัปเดตไปแล้ว — กด “โหลดเวอร์ชันใหม่” เพื่อใช้งานเวอร์ชันล่าสุด ข้อมูลของคุณยังปลอดภัย'
+              : `${this.props.label ? `${this.props.label} · ` : ''}ข้อมูลของคุณยังปลอดภัย แต่หน้าจอส่วนนี้อาจแสดงผลไม่สมบูรณ์`}
           </p>
           <p className="mt-2 break-words rounded-ios bg-ios-bg-secondary px-3 py-2 text-left text-[11px] text-ios-label-tertiary dark:bg-gray-900">
             {this.state.error.message || 'Unknown error'}
@@ -75,13 +93,15 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           </p>
 
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <Button variant="outline" className="flex-1 gap-2" onClick={this.reset}>
-              <RefreshCw className="h-4 w-4" />
-              ลองอีกครั้ง
-            </Button>
+            {!chunkError && (
+              <Button variant="outline" className="flex-1 gap-2" onClick={this.reset}>
+                <RefreshCw className="h-4 w-4" />
+                ลองอีกครั้ง
+              </Button>
+            )}
             <Button className="flex-1 gap-2" onClick={this.reload}>
               <RefreshCw className="h-4 w-4" />
-              โหลดหน้าใหม่
+              {chunkError ? 'โหลดเวอร์ชันใหม่' : 'โหลดหน้าใหม่'}
             </Button>
           </div>
 

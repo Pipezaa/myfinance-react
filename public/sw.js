@@ -115,10 +115,34 @@ async function networkFirst(request, fallbackUrl) {
   )
 }
 
+async function fetchAsset(request) {
+  let first
+  try {
+    first = await fetch(request)
+    if (first && first.ok) return first
+  } catch {
+    /* network error — try one recovery request below */
+  }
+  // A deploy can briefly leave an edge node without the new hashed asset.
+  // Retry once with no-store + a cache-busting query to skip cached 404s.
+  await new Promise((resolve) => setTimeout(resolve, 400))
+  try {
+    const retryUrl = new URL(request.url)
+    retryUrl.searchParams.set('_r', Date.now().toString(36))
+    const retry = await fetch(new Request(retryUrl.toString(), { method: 'GET', cache: 'no-store' }))
+    if (retry && retry.ok) return retry
+    if (retry && !first) first = retry
+  } catch {
+    /* keep the original outcome */
+  }
+  if (first) return first
+  throw new TypeError('Failed to fetch asset')
+}
+
 async function cacheFirst(request) {
   const cached = await findAnyCached(request.url)
   if (cached) return cached
-  const response = await fetch(request)
+  const response = await fetchAsset(request)
   if (response && response.ok) {
     const cache = await caches.open(ASSET_CACHE)
     await cacheResponse(cache, request, response)
@@ -132,6 +156,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.origin !== self.location.origin) return
+  // Internal cache-busting retries bypass the SW (network-only).
+  if (url.searchParams.has('_r')) return
 
   // Never intercept the service worker script itself.
   if (url.pathname === '/sw.js') return

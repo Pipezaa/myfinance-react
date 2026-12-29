@@ -11,6 +11,17 @@
 
 ---
 
+## [2.8.6] - 2026-12-29
+
+### Fixed — "Failed to fetch dynamically imported module" after a deploy
+
+- **Auto-recover once from stale hashed chunks**: `main.tsx` now listens for Vite's `vite:preloadError` event and reloads the page once (15-second guard in `sessionStorage`) so a tab or service-worker shell from the previous build picks up the new deployment instead of failing on a removed `assets/*.js` file.
+- **Service worker asset recovery**: `sw.js` retries a failed asset fetch once after 400 ms with `cache: 'no-store'` + a `_r` cache-busting query (bypassing a transient edge-node 404 or cached not-found during deploy propagation), and then caches the recovered response under the original asset URL.
+- **Friendlier chunk-error fallback**: `ErrorBoundary` detects chunk load failures and shows "มีเวอร์ชันใหม่ของแอป" with a single "โหลดเวอร์ชันใหม่" action (no pointless "ลองอีกครั้ง", which cannot re-run a rejected lazy import). The "ล้างแคชในเครื่องแล้วโหลดใหม่" action now also unregisters service workers and clears Cache Storage, not only IndexedDB.
+- Verified a fresh browser on `myfinance-react.pages.dev` opens the credit-card detail dialog (chunk `CreditCardDetailDialog-mzJESQwW.js` returns 200); simulated blocked chunks confirm the auto-reload then the friendly fallback.
+
+---
+
 ## [2.8.5] - 2026-12-29
 
 ### Fixed — Clay theme consistency pass
