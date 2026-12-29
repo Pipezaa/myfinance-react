@@ -87,6 +87,18 @@ export const VISUAL_THEMES: VisualTheme[] = [
   },
   { id: 'pastel', name: 'Pastel', thumb: 'linear-gradient(135deg,#ffeaf4 0%,#f3ecff 40%,#e6f7ff 100%)' },
   { id: 'midnight', name: 'Midnight', thumb: 'linear-gradient(135deg,#10163a 0%,#2a2260 45%,#543d8f 100%)', dark: true },
+  // Soft-UI pair: dual (light/dark) shadows — no glass blur, same surface colour as the page.
+  {
+    id: 'neumorph',
+    name: 'Neumorph',
+    thumb: 'linear-gradient(135deg,#eef1fa 0%,#dfe4f2 55%,#5a50e6 100%)',
+  },
+  // Puffy 3D cards: outer drop shadow + inset highlight + inset shade, rounded corners.
+  {
+    id: 'clay',
+    name: 'Clay',
+    thumb: 'linear-gradient(135deg,#f4f5ff 0%,#c9b8ff 45%,#ffb199 100%)',
+  },
 ]
 
 export const VISUAL_THEME_IDS = VISUAL_THEMES.map((theme) => theme.id)

@@ -11,6 +11,16 @@
 
 ---
 
+## [2.8.0] - 2026-12-29
+
+### Added — two new visual themes (18 total)
+
+- **Neumorph (Soft UI)** — page and card share one surface colour (`#e9ecf5`), no glass blur, and a single light source from the top-left: `8px 8px 16px rgba(163,177,198,.55)` + `-8px -8px 16px rgba(255,255,255,.9)` (and a larger variant for big cards). Rounded 20px cards. Purple-violet accent `#5a50e6` with AA contrast, Prompt font; full dark variant (light + dark dual shadows).
+- **Clay (3D puffy)** — three-shadow recipe on opaque cards: outer drop shadow + inset top-left highlight + inset bottom-right shade, 22px radii, Mali font, violet `#6a5ae0` primary, soft periwinkle gradient page; full dark variant.
+- Both themes set their own semantic colours (green/red/orange) and keep text contrast ≥ 4.5:1 on the surface.
+
+---
+
 ## [2.7.4] - 2026-12-29
 
 ### Changed (mobile density)
