@@ -11,6 +11,18 @@
 
 ---
 
+## [2.7.4] - 2026-12-29
+
+### Changed (mobile density)
+
+- `main` gutter/rhythm: `px-3 pt-3` on phones (`sm:px-4 md:px-6 md:pt-5` on larger screens) — 12px matches the floating bottom bar's own `px-3`, gaining 8px of usable width per side vs 16px without hugging the screen edges.
+- `Card` header/content/footer padding: `p-6` → `p-4 sm:p-6` (affects Map report, Settings, Yearly comparison on phones).
+- Dashboard: card stack gap `space-y-3 sm:space-y-4`; hero card `p-4 sm:p-5`.
+- Settings: section gap `space-y-4 sm:space-y-5`.
+- Balance-sheet empty state and ErrorBoundary card: `p-4 sm:p-6`.
+
+---
+
 ## [2.7.3] - 2026-12-29
 
 ### Fixed

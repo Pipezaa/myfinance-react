@@ -94,7 +94,7 @@ function AppShell() {
       >
         <Header onMenuClick={() => setMobileOpen(true)} />
 
-        <main className="mx-auto w-full max-w-7xl px-4 pb-36 pt-4 md:px-6 md:pt-5 lg:pb-10">
+        <main className="mx-auto w-full max-w-7xl px-3 pb-36 pt-3 sm:px-4 md:px-6 md:pt-5 lg:pb-10">
           <SyncBanner />
           <ErrorBoundary key={location.pathname} label="หน้านี้">
             <Suspense fallback={<RouteFallback />}>

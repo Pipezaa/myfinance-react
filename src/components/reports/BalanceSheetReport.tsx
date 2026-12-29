@@ -203,7 +203,7 @@ export function BalanceSheetReport() {
       </div>
 
       {/* Equity */}
-      <div className="ios-card flex flex-col items-center gap-1 p-6 text-center">
+      <div className="ios-card flex flex-col items-center gap-1 p-4 text-center sm:p-6">
         <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ios-label-tertiary">
           <Scale className="h-4 w-4 text-ios-blue" />
           ส่วนของผู้ถือหุ้น (Equity)

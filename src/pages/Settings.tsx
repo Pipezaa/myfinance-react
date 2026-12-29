@@ -230,7 +230,7 @@ export function Settings() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
+    <div className="mx-auto max-w-4xl space-y-4 sm:space-y-5">
       <Tabs defaultValue="general" className="w-full">
         <TabsList className="grid grid-cols-4">
           <TabsTrigger value="general">ทั่วไป</TabsTrigger>
