@@ -11,6 +11,20 @@
 
 ---
 
+## [2.8.2] - 2026-12-29
+
+### Added
+
+- **Font is now a separate setting from the theme** (Settings → รูปลักษณ์ → แบบอักษร): choose *ตามธีม* (default) or Sarabun / Prompt / Mali / Sriracha / Source Code Pro. The picker previews each family with Thai text and the amount `฿1,234.56`; decorative families are fetched on demand and the choice is stored per browser (`myfin_font_family`), like the visual theme.
+- Applies app-wide by setting an inline `--font-sans` on `<html>`, which wins over the theme token; choosing *ตามธีม* removes it so the theme's typography returns.
+
+### Fixed
+
+- **Card hover glowed white in dark mode** with the Neumorph/Clay themes: the hover shadow reused the light-mode inset highlight. Dark now uses black insets (`neumorph` + `clay`).
+- **Header, sidebar and the mobile tab bar now follow the active theme** instead of hardcoded `gray-950`/`gray-800`: surfaces use `ios-bg-primary`/`ios-gray-*` tokens and the borders are tinted with the theme accent (`color-mix(… 14–18%)`), so the new themes visibly recolour the chrome too.
+
+---
+
 ## [2.8.1] - 2026-12-29
 
 ### Changed — full skin for the two soft-surface themes

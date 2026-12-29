@@ -50,19 +50,19 @@ export function BottomNav() {
             devices without an inset. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(env(safe-area-inset-bottom)+1.5rem)] bg-ios-bg-primary dark:bg-gray-950"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[calc(env(safe-area-inset-bottom)+1.5rem)] bg-ios-bg-primary"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] h-6 bg-gradient-to-t from-ios-bg-primary to-transparent dark:from-gray-950"
+          className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] h-6 bg-gradient-to-t from-ios-bg-primary to-transparent"
         />
         <div className="absolute inset-x-0 bottom-0 px-3 pb-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.75rem))]">
-          <div className="pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-black/[0.06] bg-ios-bg-primary/75 p-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-gray-950/75">
+          <div className="pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-ios-gray-5/70 bg-ios-bg-primary/80 p-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
             <div className="relative grid grid-cols-5 items-center">
               {/* Sliding highlight — never lands on the centre action. */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute inset-y-0 left-0 rounded-[20px] bg-ios-blue/[0.13] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none dark:bg-white/10"
+                className="pointer-events-none absolute inset-y-0 left-0 rounded-[20px] bg-ios-blue/[0.16] transition-transform duration-300 [transition-timing-function:var(--ease-drawer)] motion-reduce:transition-none"
                 style={{
                   width: `calc(100% / ${SLOT_COUNT})`,
                   transform: `translateX(${activeSlot * 100}%)`,

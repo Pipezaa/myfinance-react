@@ -31,7 +31,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 pt-[env(safe-area-inset-top)] shadow-2xl backdrop-blur-xl transition-[width,translate] duration-300 [transition-timing-function:var(--ease-drawer)] dark:border-gray-800',
+          'fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 pt-[env(safe-area-inset-top)] shadow-2xl backdrop-blur-xl transition-[width,translate] duration-300 [transition-timing-function:var(--ease-drawer)]',
           'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
           'lg:translate-x-0',
@@ -42,7 +42,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
         <div className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-ios-purple/10 blur-3xl" />
 
         {/* Brand */}
-        <div className="relative flex h-16 items-center justify-between gap-2 border-b border-ios-gray-5/70 px-4 dark:border-gray-800/70">
+        <div className="relative flex h-16 items-center justify-between gap-2 border-b border-ios-gray-5/70 px-4">
           <div className={cn('flex items-center gap-2.5 overflow-hidden', collapsed && 'lg:hidden')}>
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-ios-blue to-ios-purple text-white shadow-ios-lg ring-1 ring-white/20">
               <Wallet className="h-5 w-5" />
@@ -58,7 +58,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
           <button
             type="button"
             onClick={onMobileClose}
-            className="rounded-lg p-2 text-ios-label-secondary hover:bg-ios-gray-6 lg:hidden dark:hover:bg-gray-800"
+            className="rounded-lg p-2 text-ios-label-secondary hover:bg-ios-gray-6 lg:hidden"
             aria-label="ปิดเมนู"
           >
             <X className="h-5 w-5" />
@@ -68,7 +68,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
             type="button"
             onClick={onToggleCollapse}
             className={cn(
-              'hidden rounded-lg p-2 text-ios-label-secondary transition-colors hover:bg-ios-gray-6 lg:block dark:hover:bg-gray-800',
+              'hidden rounded-lg p-2 text-ios-label-secondary transition-colors hover:bg-ios-gray-6 lg:block',
               collapsed && 'mx-auto'
             )}
             aria-label={collapsed ? 'ขยายเมนู' : 'ย่อเมนู'}
@@ -104,7 +104,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
               onMobileClose()
             }}
             className={cn(
-              'flex w-full items-center gap-2.5 rounded-ios border border-ios-gray-5/70 bg-ios-bg-secondary/50 px-3 py-2 text-sm text-ios-label-secondary transition-colors hover:border-ios-blue/40 hover:bg-ios-bg-secondary hover:text-ios-label-primary dark:border-gray-800/70 dark:bg-gray-900/50',
+              'flex w-full items-center gap-2.5 rounded-ios border border-ios-gray-5/70 bg-ios-bg-secondary/50 px-3 py-2 text-sm text-ios-label-secondary transition-colors hover:border-ios-blue/40 hover:bg-ios-bg-secondary hover:text-ios-label-primary',
               collapsed && 'lg:justify-center lg:px-0'
             )}
             title="ค้นหาทั้งแอป (Ctrl/⌘ K)"
@@ -153,7 +153,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
                           collapsed && 'lg:justify-center lg:px-0',
                           isActive
                             ? 'bg-gradient-to-r from-ios-blue/15 to-transparent font-semibold text-ios-blue before:absolute before:left-0 before:top-1/2 before:h-5 before:w-1 before:-translate-y-1/2 before:rounded-r-full before:bg-ios-blue'
-                            : 'text-ios-label-secondary hover:bg-ios-gray-6 hover:text-ios-label-primary dark:hover:bg-gray-800'
+                            : 'text-ios-label-secondary hover:bg-ios-gray-6 hover:text-ios-label-primary'
                         )
                       }
                       title={item.label}

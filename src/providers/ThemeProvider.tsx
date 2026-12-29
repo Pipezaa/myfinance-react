@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { VISUAL_THEMES, VISUAL_THEME_IDS } from '@/lib/themes'
-import { ensureThemeFonts } from '@/lib/fonts'
+import { ensureFont, ensureThemeFonts, fontChoice, isFontId } from '@/lib/fonts'
 import { withViewTransition } from '@/lib/viewTransition'
 
 type ThemeMode = 'light' | 'dark' | 'system'
@@ -18,6 +18,9 @@ interface ThemeContextType {
   resolvedTheme: 'light' | 'dark'
   visualTheme: string
   setVisualTheme: (theme: string) => void
+  /** Font chosen independently from the theme (`theme` = follow it). */
+  fontId: string
+  setFontFamily: (font: string) => void
   /** User-uploaded background image (data URL); overrides theme artwork */
   customBackground: string | null
   setCustomBackground: (background: string | null) => void
@@ -28,6 +31,7 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 const MODE_KEY = 'theme'
 const VISUAL_KEY = 'myfin_visual_theme'
+const FONT_KEY = 'myfin_font_family'
 const CUSTOM_BG_KEY = 'myfin_custom_background'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -44,6 +48,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (stored && VISUAL_THEME_IDS.includes(stored)) return stored
     }
     return 'ios'
+  })
+
+  const [fontId, setFontIdState] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem(FONT_KEY)
+      if (stored && isFontId(stored)) return stored
+    }
+    return 'theme'
   })
 
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
@@ -109,6 +121,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       root.style.removeProperty('--theme-bg-image')
     }
   }
+
+  // Font is independent from the theme: an inline `--font-sans` wins over the
+  // theme's `:root[data-theme]` token; `theme` removes it so the theme applies.
+  useEffect(() => {
+    const root = document.documentElement
+    const choice = fontChoice(fontId)
+    if (fontId !== 'theme' && choice?.stack) {
+      ensureFont(fontId)
+      root.style.setProperty('--font-sans', choice.stack)
+    } else {
+      root.style.removeProperty('--font-sans')
+    }
+  }, [fontId])
 
   useEffect(() => {
     const root = document.documentElement
@@ -177,6 +202,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const clearCustomBackground = () => setCustomBackground(null)
 
+  const setFontFamily = (next: string) => {
+    const safe = isFontId(next) ? next : 'theme'
+    setFontIdState(safe)
+    try {
+      localStorage.setItem(FONT_KEY, safe)
+    } catch {
+      /* ignore */
+    }
+  }
+
   return (
     <ThemeContext.Provider
       value={{
@@ -185,6 +220,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         resolvedTheme,
         visualTheme,
         setVisualTheme,
+        fontId,
+        setFontFamily,
         customBackground,
         setCustomBackground,
         clearCustomBackground,

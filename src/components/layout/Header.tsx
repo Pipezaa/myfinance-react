@@ -251,7 +251,7 @@ export function Header({ onMenuClick }: HeaderProps) {
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ios-gray-5 bg-ios-bg-primary/85 backdrop-blur-xl dark:border-gray-800 dark:bg-gray-950/85">
+    <header className="sticky top-0 z-30 border-b border-ios-gray-5 bg-ios-bg-primary/85 backdrop-blur-xl">
       <div className="flex h-16 items-center gap-3 px-4 md:px-6">
         <button
           type="button"

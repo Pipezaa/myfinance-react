@@ -5,6 +5,7 @@ import { useData } from '@/lib/store'
 import { accountBalance } from '@/lib/analytics'
 import { backend } from '@/lib/backend'
 import { useTheme } from '@/providers/ThemeProvider'
+import { FONT_CHOICES } from '@/lib/fonts'
 import {
   VISUAL_THEMES,
   VISUAL_THEME_GROUPS,
@@ -121,7 +122,7 @@ async function fileToAvatarDataUrl(file: File): Promise<string> {
 export function Settings() {
   const data = useData()
   const { preferences, transactions, accounts, updatePreferences, toggleNotification, resetData, isLive } = data
-  const { theme, setTheme, visualTheme, setVisualTheme, customBackground, setCustomBackground, clearCustomBackground } = useTheme()
+  const { theme, setTheme, visualTheme, setVisualTheme, fontId, setFontFamily, customBackground, setCustomBackground, clearCustomBackground } = useTheme()
 
   const [displayName, setDisplayName] = useState(preferences.displayName)
   const [email, setEmail] = useState(preferences.email)
@@ -407,7 +408,7 @@ export function Settings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Palette className="h-5 w-5 text-ios-purple" />
-                ธีมและสีสัน
+                ธีม · สี · แบบอักษร
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -441,7 +442,7 @@ export function Settings() {
                 <div className="flex items-center justify-between">
                   <Label>ธีมสีสำเร็จรูป</Label>
                   <span className="text-xs text-ios-label-tertiary">
-                    เปลี่ยนสี เงา และฟอนต์ทั้งแอป
+                    เปลี่ยนสีและเงาทั้งแอป
                   </span>
                 </div>
                 <div className="mt-2 space-y-3">
@@ -491,6 +492,51 @@ export function Settings() {
                     )
                   })}
                 </div>
+              </div>
+
+              <Separator />
+
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <Label>แบบอักษร</Label>
+                  <span className="text-xs text-ios-label-tertiary">แยกจากธีม เลือกเองได้</span>
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {FONT_CHOICES.map((font) => {
+                    const active = fontId === font.id
+                    return (
+                      <button
+                        key={font.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setFontFamily(font.id)}
+                        className={cn(
+                          'rounded-ios border-2 px-3 py-2 text-left transition-[border-color,background-color] duration-150',
+                          active
+                            ? 'border-ios-blue bg-ios-blue/5'
+                            : 'border-ios-gray-5 hover:border-ios-gray-4 dark:border-gray-800'
+                        )}
+                      >
+                        <span
+                          className="block truncate text-sm font-semibold text-ios-label-primary"
+                          style={font.stack ? { fontFamily: font.stack } : undefined}
+                        >
+                          {font.label}
+                        </span>
+                        <span
+                          className="mt-0.5 block truncate text-[11px] text-ios-label-tertiary"
+                          style={font.stack ? { fontFamily: font.stack } : undefined}
+                        >
+                          ก้ากินก่าย ฿1,234.56
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+                <p className="mt-1.5 text-[11px] leading-snug text-ios-label-tertiary">
+                  “ตามธีม” ใช้ฟอนต์ของธีมที่เลือก — เลือกฟอนต์อื่นเพื่อใช้แทนทั้งแอป
+                  (เก็บไว้ในเบราว์เซอร์นี้)
+                </p>
               </div>
 
               <div className="rounded-ios border border-ios-gray-5 bg-ios-bg-secondary p-3 dark:border-gray-800 dark:bg-gray-900">

@@ -1722,3 +1722,37 @@ body {
     transform: none;
   }
 }
+
+/* ============================================================
+   Chrome follows the theme accent (header / sidebar / tab bar)
+   ============================================================ */
+:root[data-theme] header.sticky {
+  border-bottom-color: color-mix(in srgb, var(--color-ios-blue) 18%, var(--color-border));
+}
+
+:root[data-theme] aside.fixed {
+  border-right-color: color-mix(in srgb, var(--color-ios-blue) 14%, var(--color-border));
+}
+
+:root[data-theme] nav[aria-label="เมนูหลัก"] > div > div {
+  border-color: color-mix(in srgb, var(--color-ios-blue) 16%, var(--color-border));
+}
+
+/* ============================================================
+   Fix: card hover glowed white in dark mode (light inset highlights
+   were reused from the light theme). Dark uses black insets instead.
+   ============================================================ */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme="neumorph"].dark .ios-card:hover {
+    box-shadow:
+      14px 14px 30px rgba(8, 10, 20, 0.62),
+      -10px -10px 24px rgba(255, 255, 255, 0.055);
+  }
+
+  :root[data-theme="clay"].dark .ios-card:hover {
+    box-shadow:
+      0 20px 40px rgba(4, 5, 14, 0.55),
+      inset -8px -8px 16px rgba(0, 0, 0, 0.34),
+      inset 8px 8px 16px rgba(255, 255, 255, 0.07);
+  }
+}
