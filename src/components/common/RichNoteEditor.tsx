@@ -121,7 +121,7 @@ export function RichNoteEditor({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-ios border border-ios-gray-5 bg-background focus-within:border-ios-blue dark:border-gray-800',
+        'note-editor overflow-hidden rounded-ios border border-ios-gray-5 bg-background focus-within:border-ios-blue dark:border-gray-800',
         className
       )}
     >

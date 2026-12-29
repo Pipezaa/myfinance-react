@@ -11,6 +11,18 @@
 
 ---
 
+## [2.8.1] - 2026-12-29
+
+### Changed — full skin for the two soft-surface themes
+
+- **Neumorph**: header groove shadow, embossed hero edge, chips/tiles inside cards pressed in (`inset 3px/6px` pair), progress tracks milled, filled buttons raised (and pushed in on `:active`), pointer-only hover lift, dark variant with the same light logic.
+- **Clay**: candy sheen gradient on cards, glossy top edge + inner shade on hero cards, mini-clay tiles inside cards, grooved meters, puffy primary buttons that compress on press, hover lift, dark variant.
+- **Fields everywhere** (inputs, textareas, selects, combobox triggers, note editor) get the pressed-in pair per theme; placeholders bumped to the tertiary label colour so they stay legible on the inset surface.
+- Both themes disable display text shadows (`--text-shadow-soft/hero: none`), so headings and numbers inside cards render crisp instead of fuzzy.
+- Hover lift is gated behind `(hover: hover) and (pointer: fine)` and disabled under `prefers-reduced-motion`.
+
+---
+
 ## [2.8.0] - 2026-12-29
 
 ### Added — two new visual themes (18 total)
