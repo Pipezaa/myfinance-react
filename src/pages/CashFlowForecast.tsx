@@ -141,7 +141,7 @@ export function CashFlowForecast() {
             </span>
           </div>
         </div>
-        <div style={{ height: 300 }}>
+        <div className="ios-chart" style={{ height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />

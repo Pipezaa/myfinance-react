@@ -52,7 +52,7 @@ export function TrendChart({
   const containerKey = `${data.length}-${data[0]?.key ?? ''}-${data[data.length - 1]?.key ?? ''}`
 
   return (
-    <div className="w-full" style={{ height }}>
+    <div className="ios-chart w-full" style={{ height }}>
       <ResponsiveContainer key={containerKey} width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} barGap={2}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />

@@ -2447,3 +2447,158 @@ body {
     transform: none;
   }
 }
+
+/* ============================================================
+   Chart depth — per-theme shadows for marks INSIDE charts
+   (donut arcs, bar/line/area/pie shapes, HTML waterfall bars).
+   ============================================================ */
+:root {
+  --chart-shadow: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.18));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.dark {
+  --chart-shadow: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.5));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="ocean"] {
+  --chart-shadow: drop-shadow(0 3px 5px rgba(10, 74, 88, 0.26));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(10, 74, 88, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme="ocean"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(10, 186, 181, 0.3));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="vintage"] {
+  --chart-shadow: drop-shadow(0 3px 5px rgba(120, 72, 20, 0.3));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(120, 72, 20, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme="vintage"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 7px rgba(224, 160, 80, 0.25));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="minimal"] {
+  --chart-shadow: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.18));
+  --chart-bar-shadow: 0 3px 8px -2px rgba(15, 23, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+:root[data-theme="minimal"].dark {
+  --chart-shadow: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.55));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="sakura"] {
+  --chart-shadow: drop-shadow(0 3px 6px rgba(240, 98, 146, 0.28));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(240, 98, 146, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme="sakura"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(240, 98, 146, 0.32));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="sky"] {
+  --chart-shadow: drop-shadow(0 3px 6px rgba(15, 120, 190, 0.26));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(15, 120, 190, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme="sky"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(15, 188, 249, 0.32));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="forest"] {
+  --chart-shadow: drop-shadow(0 3px 5px rgba(32, 80, 50, 0.26));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(32, 80, 50, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme="forest"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(74, 124, 89, 0.32));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="luxury"] {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 9px rgba(212, 175, 55, 0.28));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 235, 180, 0.12);
+}
+
+:root[data-theme="wood"] {
+  --chart-shadow: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme="matrix"] {
+  --chart-shadow: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 5px rgba(0, 255, 0, 0.55));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(0, 255, 0, 0.12);
+}
+
+:root[data-theme="cosmic"] {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(124, 108, 255, 0.4));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+:root[data-theme="cosmic"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(124, 108, 255, 0.4));
+}
+
+:root[data-theme="aurora"] {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(34, 211, 238, 0.35));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="sand"] {
+  --chart-shadow: drop-shadow(0 3px 5px rgba(120, 86, 48, 0.28));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(120, 86, 48, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme="sand"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(176, 137, 104, 0.3));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="neon"] {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 10px rgba(217, 70, 239, 0.45));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="pastel"] {
+  --chart-shadow: drop-shadow(0 3px 6px rgba(180, 140, 220, 0.32));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(180, 140, 220, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+:root[data-theme="pastel"].dark {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 8px rgba(179, 136, 255, 0.35));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="midnight"] {
+  --chart-shadow: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 10px rgba(139, 125, 255, 0.4));
+  --chart-bar-shadow: 0 4px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="neumorph"] {
+  --chart-shadow: drop-shadow(2px 3px 3px rgba(163, 177, 198, 0.6)) drop-shadow(-2px -2px 4px rgba(255, 255, 255, 0.9));
+  --chart-bar-shadow: 2px 3px 6px rgba(163, 177, 198, 0.55), -2px -2px 5px rgba(255, 255, 255, 0.85);
+}
+:root[data-theme="neumorph"].dark {
+  --chart-shadow: drop-shadow(2px 4px 4px rgba(8, 10, 20, 0.7)) drop-shadow(-2px -2px 3px rgba(255, 255, 255, 0.07));
+  --chart-bar-shadow: 2px 4px 6px rgba(8, 10, 20, 0.65), -2px -2px 5px rgba(255, 255, 255, 0.06);
+}
+
+:root[data-theme="clay"] {
+  --chart-shadow: drop-shadow(0 5px 6px rgba(98, 106, 170, 0.35));
+  --chart-bar-shadow: 0 5px 10px -2px rgba(98, 106, 170, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -2px 4px rgba(10, 12, 30, 0.2);
+}
+:root[data-theme="clay"].dark {
+  --chart-shadow: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
+  --chart-bar-shadow: 0 5px 10px -2px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+}
+
+:root[data-theme] .ios-donut-arcs,
+:root[data-theme] .ios-chart .recharts-bar,
+:root[data-theme] .ios-chart .recharts-line,
+:root[data-theme] .ios-chart .recharts-area,
+:root[data-theme] .ios-chart .recharts-pie-sector,
+:root[data-theme] .ios-chart .recharts-radial-bar-sector {
+  filter: var(--chart-shadow);
+}
+
+:root[data-theme] .waterfall-bar {
+  box-shadow: var(--chart-bar-shadow);
+}

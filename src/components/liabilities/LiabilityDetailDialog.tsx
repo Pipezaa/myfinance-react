@@ -281,7 +281,7 @@ export function LiabilityDetailDialog({
             </div>
           ) : (
             <div className="ios-card min-w-0 p-3">
-              <div className="w-full" style={{ height: 250 }}>
+              <div className="ios-chart w-full" style={{ height: 250 }}>
               <ResponsiveContainer
                 key={`${chartData.length}-${chartData[0]?.label ?? ''}-${chartData[chartData.length - 1]?.label ?? ''}`}
                 width="100%"
@@ -336,12 +336,12 @@ export function LiabilityDetailDialog({
                     }}
                     wrapperStyle={{ fontSize: 11 }}
                   />
-                  <Bar dataKey="principal" fill="#34c759" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={chartData.length <= 80} animationDuration={700} animationEasing="ease-out" />
-                  <Bar dataKey="interest" fill="#ff9f0a" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={chartData.length <= 80} animationDuration={700} animationEasing="ease-out" />
+                  <Bar dataKey="principal" fill="var(--color-ios-green)" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={chartData.length <= 80} animationDuration={700} animationEasing="ease-out" />
+                  <Bar dataKey="interest" fill="var(--color-ios-orange)" radius={[6, 6, 0, 0]} maxBarSize={36} isAnimationActive={chartData.length <= 80} animationDuration={700} animationEasing="ease-out" />
                   <Line
                     type="monotone"
                     dataKey="remaining"
-                    stroke="#007aff"
+                    stroke="var(--color-ios-blue)"
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                     connectNulls
@@ -352,7 +352,7 @@ export function LiabilityDetailDialog({
                   <Line
                     type="monotone"
                     dataKey="trend"
-                    stroke="#af52de"
+                    stroke="var(--color-ios-purple)"
                     strokeWidth={2}
                     strokeDasharray="5 4"
                     dot={false}

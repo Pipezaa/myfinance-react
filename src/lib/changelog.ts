@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.10',
+    date: '30 ธ.ค. 2026',
+    items: [
+      'เงาภายในกราฟตามธีม: โดนัท/แท่ง/เส้น/area/waterfall มี drop-shadow หรือ glow เฉพาะธีม (Neumorph นูนคู่, Clay ปุย, Matrix/Neon เรืองแสง ฯลฯ)',
+      'สีกราฟที่ hardcode เป็นสี iOS เปลี่ยนมาใช้ตัวแปรธีมทั้งหมด',
+    ],
+  },
+  {
     version: '2.8.9',
     date: '30 ธ.ค. 2026',
     items: [

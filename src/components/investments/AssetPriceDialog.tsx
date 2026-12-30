@@ -319,7 +319,7 @@ export function AssetPriceDialog({ asset, onClose, onOpenTransaction }: AssetPri
           </div>
         ) : (
           <div className="ios-card p-3">
-            <div className="h-64 w-full">
+            <div className="ios-chart h-64 w-full">
               <ResponsiveContainer
                 key={`${history.length}-${history[0]?.date ?? ''}-${history[history.length - 1]?.date ?? ''}`}
                 width="100%"
@@ -375,7 +375,7 @@ export function AssetPriceDialog({ asset, onClose, onOpenTransaction }: AssetPri
                     yAxisId="left"
                     type="monotone"
                     dataKey="price"
-                    stroke="#34c759"
+                    stroke="var(--color-ios-green)"
                     strokeWidth={2.5}
                     dot={{ r: 3 }}
                     activeDot={{ r: 5 }}
@@ -387,7 +387,7 @@ export function AssetPriceDialog({ asset, onClose, onOpenTransaction }: AssetPri
                     yAxisId="right"
                     type="monotone"
                     dataKey="marketValue"
-                    stroke="#007aff"
+                    stroke="var(--color-ios-blue)"
                     strokeWidth={2}
                     strokeDasharray="4 3"
                     dot={false}

@@ -144,7 +144,7 @@ export function DonutChart({
             )}
           </defs>
 
-          <g transform={`rotate(-90 100 100)`}>
+          <g className="ios-donut-arcs" transform={`rotate(-90 100 100)`}>
             {arcs.map((arc) => (
               <circle
                 key={`arc-${arc.item.id}-${arc.index}`}

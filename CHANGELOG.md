@@ -11,6 +11,20 @@
 
 ---
 
+## [2.8.10] - 2026-12-30
+
+### Added — themed depth inside charts
+
+- New per-theme chart shadow tokens **`--chart-shadow`** (SVG `drop-shadow`) and **`--chart-bar-shadow`** (HTML bar `box-shadow`) applied to marks inside charts:
+  - Donut rings (`.ios-donut-arcs`), Recharts bars/lines/areas/pie sectors (`.ios-chart` wrappers on Trend / Forecast / Payoff / Asset price / Liability detail charts), and the waterfall chart's bars (`.waterfall-bar`).
+  - **Neumorph**: dual soft-UI pair (dark bottom-right + white top-left) so rings and bars look embossed like the cards.
+  - **Clay**: puffy indigo-tinted drop (`drop-shadow(0 5px 6px rgba(98,106,170,.35))`) and a clay bar of inset highlight/shade — chart marks look like clay pieces.
+  - **Luxury / Matrix / Neon / Cosmic / Aurora / Midnight / Pastel / Sand / Ocean / Sakura / Sky / Forest / Vintage** (light + dark): hue-tinted drop shadows; dark variants add a soft accent glow (matrix green, neon magenta, luxury gold, cosmic/ midnight violet, aurora cyan, etc.).
+  - **Minimal**: crisp neutral shadow; **Wood**: deep carved shadow; **iOS**: clean neutral depth.
+- Chart colours that were hardcoded iOS hex values (#34c759, #ff9f0a, #007aff, #af52de in the liability detail chart and asset price chart) now use theme tokens (`var(--color-ios-green/orange/blue/purple)`).
+
+---
+
 ## [2.8.9] - 2026-12-30
 
 ### Fixed — Clay coloured cards (hero/gradient cards)

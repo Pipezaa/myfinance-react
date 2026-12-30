@@ -292,7 +292,7 @@ export function LiabilityPayoff() {
       <div className="ios-card p-4">
         <p className="mb-2 text-sm font-semibold text-ios-label-primary">ยอดหนี้ตามเวลา</p>
         {chartData.length > 0 ? (
-          <div style={{ height: 280 }}>
+          <div className="ios-chart" style={{ height: 280 }}>
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
