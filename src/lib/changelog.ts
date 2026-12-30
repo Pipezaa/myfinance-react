@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.7',
+    date: '30 ธ.ค. 2026',
+    items: [
+      'ไล่เก็บทุกธีมที่เหลือ: เงาการ์ดแบบ layered + เส้นไฮไลต์ขอบบน, text-shadow แยก hero/หัวข้อ, สี accent purple/indigo ตามธีม',
+      'Minimal เปลี่ยนการ์ดจากเงาจมเป็นเรียบคมชัด, Timber เพิ่มเงาลอยนอกเหนือลายแกะสลัก, Luxury/Matrix/Neon/Cosmic เก็บรายละเอียดเงาตามโทน',
+      'โหมดมืด: แก้สี accent ที่มืดเกินไป (Minimal/Forest/Sand/Sakura/Sky/iOS), ปุ่มสีสดใช้ตัวอักษรเข้ม, แท็บ active สว่างกว่าราง',
+      'UI กลาง: Sidebar/BottomNav ใช้เงาตามธีม, ฉากหลัง dialog เป็น frost เบาลง',
+    ],
+  },
+  {
     version: '2.8.6',
     date: '29 ธ.ค. 2026',
     items: [

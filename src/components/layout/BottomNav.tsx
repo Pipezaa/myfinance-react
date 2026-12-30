@@ -57,7 +57,7 @@ export function BottomNav() {
           className="pointer-events-none absolute inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] h-6 bg-gradient-to-t from-ios-bg-primary to-transparent"
         />
         <div className="absolute inset-x-0 bottom-0 px-3 pb-[max(0.5rem,calc(env(safe-area-inset-bottom)-0.75rem))]">
-          <div className="ios-bottom-bar pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-ios-gray-5/70 bg-ios-bg-primary/80 p-1.5 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.35)] backdrop-blur-2xl">
+          <div className="ios-bottom-bar pointer-events-auto relative mx-auto max-w-md rounded-[26px] border border-ios-gray-5/70 bg-ios-bg-primary/80 p-1.5 shadow-ios-lg backdrop-blur-2xl">
             <div className="relative grid grid-cols-5 items-center">
               {/* Sliding highlight — never lands on the centre action. */}
               <span

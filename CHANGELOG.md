@@ -11,6 +11,30 @@
 
 ---
 
+## [2.8.7] - 2026-12-30
+
+### Polish — all remaining themes (text shadows, card shadows, per-theme accents)
+
+Audited every non-skin theme (iOS, Ocean, Vintage, Minimal, Sakura, Sky, Forest, Luxury, Timber/Wood, Matrix, Cosmic, Aurora, Sand, Neon, Pastel, Midnight) in light and dark with dashboard/settings/dialog/mobile screenshots.
+
+- **Layered, modern card shadows for every theme** (`--shadow-ios` / `--shadow-ios-lg`):
+  - All glass themes now use a key shadow + soft ambient drop + a 1px inset top highlight (`inset 0 1px 0`) so dark glass cards get a crisp glass edge and light cards get subtle depth instead of a flat blur.
+  - **Minimal** lost its inset/sunken card shadows → clean crisp cards with soft outer lift (light) and elevated dark cards with a rim highlight (dark).
+  - **Timber/Wood** keeps its carved wood identity but adds an outer drop shadow to the carved inset pair, so panels lift off the page.
+  - **Luxury** gets a gold hairline ring + layered black drop + gold glow; **Matrix** keeps its neon ring but gains black depth + inner glow; **Cosmic / Midnight / Aurora / Neon / Pastel / Sand / Vintage / Ocean / Sakura / Sky / Forest** each got layered shadows tuned to their hue with an inset sheen.
+- **Text shadows tuned per spot**:
+  - New `--text-shadow-hero-soft` for hero labels/subtitles/chips/buttons (crisp 1px shadow + soft halo) while `.hero-amount` keeps the stronger `--text-shadow-hero`; hero copy is now legible on every gradient without blurring card headings.
+  - Soft heading shadows on light themes dialed down (crisper typography); dark themes use a consistent two-layer dark shadow; Matrix/Neon keep their neon glow but slightly tighter, with a matching hero-label glow.
+- **Per-theme accent harmony** (`--color-ios-purple` + `--color-ios-indigo`):
+  - Every theme now defines its own secondary accent so the "ลงทุน" quick action, brand mark, FAB, investment badges and tags match the palette instead of the default iOS purple (e.g. Sand → mauve/terracotta, Timber → plum/walnut, Luxury → antique gold, Matrix → neon cyan, Ocean → blue-violet, Minimal → graphite monochrome).
+- **Dark-mode legibility fixes**:
+  - `--color-ios-blue` now has proper dark values for Minimal (`#a1a1aa`), Forest (`#5fb37f`), Sand (`#cfa67c`), Sakura (`#ff8fab`), Sky (`#2bb8f0`), and iOS (`#0a84ff`) — links/accents were too dark on dark backgrounds.
+  - Filled accent buttons (`bg-ios-green/red/blue/orange/purple/indigo`) switch to dark ink in dark mode, fixing low-contrast white labels on bright dark-theme accents.
+  - Tabs in dark themes: active pill is now lighter than its track (`--color-ios-gray-5`) with an inset highlight instead of sinking to the page colour.
+- **Chrome / overlays**: Sidebar and mobile tab bar now use the themed `shadow-ios-lg` (no hardcoded `shadow-2xl` / black shadow); dialog overlay is a lighter frosted scrim (`bg-black/55 backdrop-blur-sm`) instead of 80% black.
+
+---
+
 ## [2.8.6] - 2026-12-29
 
 ### Fixed — "Failed to fetch dynamically imported module" after a deploy

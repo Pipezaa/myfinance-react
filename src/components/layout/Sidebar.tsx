@@ -31,7 +31,7 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
 
       <aside
         className={cn(
-          'fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 pt-[env(safe-area-inset-top)] shadow-2xl backdrop-blur-xl transition-[width,translate] duration-300 [transition-timing-function:var(--ease-drawer)]',
+          'fixed left-0 top-0 z-50 flex h-dvh flex-col overflow-hidden border-r border-ios-gray-5 bg-gradient-to-b from-ios-bg-primary via-ios-bg-primary to-ios-bg-secondary/60 pt-[env(safe-area-inset-top)] shadow-ios-lg backdrop-blur-xl transition-[width,translate] duration-300 [transition-timing-function:var(--ease-drawer)]',
           'w-64',
           mobileOpen ? 'translate-x-0' : '-translate-x-full',
           'lg:translate-x-0',
