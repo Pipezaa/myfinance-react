@@ -7,6 +7,13 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.8',
+    date: '30 ธ.ค. 2026',
+    items: [
+      'Neumorph light mode: เงา dialog/popover เป็นเงามืดคมชัดแบบ layered แทนเงาคู่ฟุ้ง ๆ (โหมดมืดคงเดิม)',
+    ],
+  },
+  {
     version: '2.8.7',
     date: '30 ธ.ค. 2026',
     items: [

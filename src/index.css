@@ -1874,6 +1874,17 @@ body {
   -webkit-backdrop-filter: none;
 }
 
+/* Light floating panels: a tight neutral drop shadow instead of the soft
+   dual neumorph highlight — over the dimmed page the old pair looked hazy. */
+:root[data-theme="neumorph"]:not(.dark) .ios-float,
+:root[data-theme="neumorph"]:not(.dark) [role="dialog"] {
+  box-shadow:
+    0 1px 2px rgba(20, 24, 40, 0.14),
+    0 10px 22px -8px rgba(20, 24, 40, 0.26),
+    0 22px 40px -18px rgba(20, 24, 40, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
 :root[data-theme="neumorph"] .ios-float.ios-float-sm {
   border-radius: var(--radius-ios);
   box-shadow: var(--shadow-ios);

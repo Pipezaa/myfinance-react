@@ -11,6 +11,15 @@
 
 ---
 
+## [2.8.8] - 2026-12-30
+
+### Fixed — Neumorph light-mode floating shadows
+
+- Dialogs, sheets, popovers, menus and select panels in **Neumorph light mode** now use a crisp, layered **neutral-dark drop shadow** (1px contact + tight mid + deep ambient + subtle 1px inner top highlight) instead of the soft blue-grey/white dual neumorph pair, which looked hazy over the dimmed backdrop.
+- Dark mode keeps the original soft raised pair; cards (`.ios-card`) and tooltips are unchanged.
+
+---
+
 ## [2.8.7] - 2026-12-30
 
 ### Polish — all remaining themes (text shadows, card shadows, per-theme accents)
