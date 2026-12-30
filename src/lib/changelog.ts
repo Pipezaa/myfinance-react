@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.9',
+    date: '30 ธ.ค. 2026',
+    items: [
+      'Clay: card สี/hero ใช้ color-mix ทำขอบไฮไลต์ เงาใน และเงาลอยจากสี accent แทนวงขาวฟุ้ง (โหมดสว่าง/มืด)',
+      'Clay: ปุ่ม/กระเบื้องสีสดใช้เงาในโทนดำกลาง ไม่ปนม่วง',
+    ],
+  },
+  {
     version: '2.8.8',
     date: '30 ธ.ค. 2026',
     items: [

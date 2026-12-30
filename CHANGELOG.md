@@ -11,6 +11,16 @@
 
 ---
 
+## [2.8.9] - 2026-12-30
+
+### Fixed — Clay coloured cards (hero/gradient cards)
+
+- **Hero / gradient cards no longer get the white clay highlight ring**: in Clay, `.hero-surface` (dashboard hero, credit-card cards, liability cards, login glass card) used `--shadow-ios-lg`, whose large white inset highlight is only right for white cards — on coloured gradients it produced a hazy white frame.
+  - The card rim, inner bottom shade and outer drop are now derived from the theme accent with `color-mix()`: crisp tinted 1px top rim, deep tinted inner shade, layered tinted drop — so coloured cards read as solid glossy clay instead of washed-out white haze (light + dark variants).
+- **Clay pads** (`--clay-pad` / `--clay-pad-sm`) switched their inner bottom shade from purple-tinted to neutral dark ink so green/red/amber/blue buttons and tiles shade naturally.
+
+---
+
 ## [2.8.8] - 2026-12-30
 
 ### Fixed — Neumorph light-mode floating shadows
