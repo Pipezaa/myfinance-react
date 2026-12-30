@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.8.11',
+    date: '30 ธ.ค. 2026',
+    items: [
+      'การ์ดหลัก (hero) มีรายละเอียดตามธีมทุกจุด: ชิปเงินสด/ลงทุน/บัตร, ช่องรายรับ-รายจ่าย-ออม, ปุ่มเพิ่มรายการ/ดูรายการ, badge กระเป๋า และวงกลมตกแต่ง',
+      'Neumorph นูน/บุ๋ม, Clay เป็นเม็ดดินปุย, Matrix/Luxury/Neon มีขอบเรืองแสง, Minimal แบนคมชัด, ธีมอื่น tints ตามสีธีม',
+    ],
+  },
+  {
     version: '2.8.10',
     date: '30 ธ.ค. 2026',
     items: [

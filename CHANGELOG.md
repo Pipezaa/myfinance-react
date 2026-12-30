@@ -11,6 +11,24 @@
 
 ---
 
+## [2.8.11] - 2026-12-30
+
+### Added — hero card details per theme
+
+- The dashboard hero card now carries semantic classes for everything inside it: `hero-orb-1/2` (decorative blobs), `hero-change` (flow delta pill), `hero-chip` (เงินสด / ลงทุน / บัตร), `hero-icon` (wallet badge), `hero-stat` (รายรับ / รายจ่าย / ออม), `hero-action-primary` (เพิ่มรายการ) and `hero-action-secondary` (ดูรายการ).
+- New hero token set (`--hero-tile-*`, `--hero-action-*`, `--hero-change-border`, `--hero-orb-*`) with defaults and per-theme overrides for all 18 visual themes:
+  - **Neumorph**: inset soft-UI tiles/chips, no border/blur, white raised primary + pressed secondary.
+  - **Clay**: puffy translucent clay beads (white rim + inner shade + drop), rounded 18px tiles, clay-pad buttons.
+  - **Matrix**: dark terminal panels with green hairline + glow, neon green primary with dark ink, green ghost secondary, green orbs.
+  - **Luxury**: dark glass tiles with gold hairline, gold primary button + gold glow, gold orbs.
+  - **Neon**: dark magenta-bordered panels with glow, fuchsia primary and neon secondary.
+  - **Cosmic / Midnight / Aurora**: violet/cyan hairline glass tiles, tinted primary buttons and glow, themed orbs.
+  - **Minimal**: flat dark outline tiles, no blur/shadow, square-ish 10px radius, pure white/ink primary, transparent outlined secondary, orbs removed.
+  - **Ocean / Sakura / Sky / Forest / Sand / Vintage / Pastel / Wood / iOS**: tinted glass tiles with per-theme border/ring/shadow, themed primary text/button colour, matching orbs (Timber gets warm carved shadows and a cream button).
+- Hover/active states for chips and actions are driven by the same tokens, so they stay consistent per theme.
+
+---
+
 ## [2.8.10] - 2026-12-30
 
 ### Added — themed depth inside charts

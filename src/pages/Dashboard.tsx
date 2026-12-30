@@ -549,8 +549,8 @@ export function Dashboard() {
       }}
       className="hero-surface relative overflow-hidden rounded-ios-xl p-4 text-white shadow-ios-lg sm:p-5"
     >
-      <div className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-white/10" />
-      <div className="pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full bg-white/5" />
+      <div className="hero-orb hero-orb-1 pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full" />
+      <div className="hero-orb hero-orb-2 pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full" />
 
       <div className="relative flex items-start justify-between gap-4">
         <div className="min-w-0">
@@ -564,7 +564,7 @@ export function Dashboard() {
               <>
                 <span
                   className={cn(
-                    'rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white',
+                    'hero-change rounded-full px-1.5 py-0.5 text-[10px] font-semibold text-white',
                     flowChange >= 0 ? 'bg-ios-green/25' : 'bg-ios-red/30'
                   )}
                   title={`ช่วงก่อน ${formatMoney(previousFlow ?? 0, preferences, { sign: true })}`}
@@ -580,7 +580,7 @@ export function Dashboard() {
               type="button"
               onClick={openCashSummary}
               title="ดูสรุปเงินสดและบัญชี"
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
+              className="hero-chip inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
             >
               เงินสด {formatMoney(cash, preferences)}
               <ChevronRight className="h-3 w-3" />
@@ -589,7 +589,7 @@ export function Dashboard() {
               type="button"
               onClick={openInvestmentSummary}
               title="ดูสรุปการลงทุน"
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
+              className="hero-chip inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
             >
               ลงทุน {formatMoney(investmentValue, preferences)}
               <ChevronRight className="h-3 w-3" />
@@ -598,32 +598,32 @@ export function Dashboard() {
               type="button"
               onClick={openCardDebtSummary}
               title="ดูสรุปยอดค้างบัตร"
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/25"
+              className="hero-chip inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[11px] font-medium text-white"
             >
               บัตร {formatMoney(cardDebt, preferences)}
               <ChevronRight className="h-3 w-3" />
             </button>
           </div>
         </div>
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+        <span className="hero-icon flex h-11 w-11 shrink-0 items-center justify-center">
           <Wallet className="h-5 w-5" />
         </span>
       </div>
 
       <div className="relative mt-4 grid grid-cols-3 gap-2 text-center">
-        <div className="rounded-xl bg-white/10 px-2 py-2">
+        <div className="hero-stat px-2 py-2">
           <p className="text-[10px] text-white/70">รายรับ</p>
           <p className="truncate text-sm font-semibold">
             <CountUp value={income} format={(next) => formatMoney(next, preferences)} />
           </p>
         </div>
-        <div className="rounded-xl bg-white/10 px-2 py-2">
+        <div className="hero-stat px-2 py-2">
           <p className="text-[10px] text-white/70">รายจ่าย</p>
           <p className="truncate text-sm font-semibold">
             <CountUp value={expense} format={(next) => formatMoney(next, preferences)} />
           </p>
         </div>
-        <div className="rounded-xl bg-white/10 px-2 py-2">
+        <div className="hero-stat px-2 py-2">
           <p className="text-[10px] text-white/70">ออม</p>
           <p className="truncate text-sm font-semibold">
             <CountUp value={savingsRate} format={(next) => `${Math.round(next)}%`} />
@@ -635,7 +635,7 @@ export function Dashboard() {
         <Button
           size="sm"
           onClick={() => openAdd('expense')}
-          className="flex-1 bg-white text-ios-blue hover:bg-white/90"
+          className="hero-action-primary flex-1"
         >
           เพิ่มรายการ
         </Button>
@@ -643,7 +643,7 @@ export function Dashboard() {
           size="sm"
           variant="ghost"
           onClick={() => navigate('/transactions')}
-          className="flex-1 bg-white/10 text-white hover:bg-white/20"
+          className="hero-action-secondary flex-1"
         >
           ดูรายการ
         </Button>

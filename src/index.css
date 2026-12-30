@@ -357,6 +357,29 @@
   /* Display text over gradients/photos: stronger than plain UI text. */
   .hero-surface {
     text-shadow: var(--text-shadow-hero-soft);
+    --hero-tile-bg: rgba(255, 255, 255, 0.1);
+    --hero-tile-bg-strong: rgba(255, 255, 255, 0.15);
+    --hero-tile-bg-hover: rgba(255, 255, 255, 0.24);
+    --hero-tile-border: rgba(255, 255, 255, 0.14);
+    --hero-tile-border-hover: rgba(255, 255, 255, 0.28);
+    --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    --hero-tile-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    --hero-tile-blur: 12px;
+    --hero-tile-radius: 12px;
+    --hero-icon-radius: 16px;
+    --hero-action-primary-bg: #ffffff;
+    --hero-action-primary-bg-hover: rgba(255, 255, 255, 0.92);
+    --hero-action-primary-fg: var(--color-ios-blue);
+    --hero-action-primary-border: transparent;
+    --hero-action-primary-shadow: 0 2px 8px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    --hero-action-secondary-bg: rgba(255, 255, 255, 0.1);
+    --hero-action-secondary-bg-hover: rgba(255, 255, 255, 0.2);
+    --hero-action-secondary-fg: #ffffff;
+    --hero-action-secondary-border: rgba(255, 255, 255, 0.16);
+    --hero-action-secondary-shadow: 0 2px 8px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    --hero-change-border: rgba(255, 255, 255, 0.18);
+    --hero-orb-1: rgba(255, 255, 255, 0.1);
+    --hero-orb-2: rgba(255, 255, 255, 0.05);
   }
   .hero-amount {
     text-shadow: var(--text-shadow-hero);
@@ -2601,4 +2624,462 @@ body {
 
 :root[data-theme] .waterfall-bar {
   box-shadow: var(--chart-bar-shadow);
+}
+
+/* ============================================================
+   Hero card details — chips, stat tiles, wallet badge and the two
+   actions get per-theme surfaces (glass, clay, soft-UI, neon, gold…).
+   ============================================================ */
+:root[data-theme] .hero-surface .hero-chip,
+:root[data-theme] .hero-surface .hero-stat,
+:root[data-theme] .hero-surface .hero-icon {
+  background-color: var(--hero-tile-bg);
+  border: 1px solid var(--hero-tile-border);
+  box-shadow: var(--hero-tile-ring), var(--hero-tile-shadow);
+  backdrop-filter: blur(var(--hero-tile-blur)) saturate(1.08);
+  -webkit-backdrop-filter: blur(var(--hero-tile-blur)) saturate(1.08);
+  transition:
+    background-color 180ms var(--ease-out),
+    border-color 180ms var(--ease-out),
+    box-shadow 180ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+:root[data-theme] .hero-surface .hero-chip,
+:root[data-theme] .hero-surface .hero-icon {
+  background-color: var(--hero-tile-bg-strong);
+}
+
+:root[data-theme] .hero-surface .hero-stat {
+  border-radius: var(--hero-tile-radius);
+}
+
+:root[data-theme] .hero-surface .hero-icon {
+  border-radius: var(--hero-icon-radius);
+}
+
+:root[data-theme] .hero-surface .hero-chip:hover {
+  background-color: var(--hero-tile-bg-hover);
+  border-color: var(--hero-tile-border-hover);
+}
+
+:root[data-theme] .hero-surface .hero-chip:active {
+  transform: scale(0.97);
+}
+
+:root[data-theme] .hero-surface .hero-change {
+  border: 1px solid var(--hero-change-border);
+}
+
+:root[data-theme] .hero-surface .hero-action-primary,
+:root[data-theme] .hero-surface .hero-action-secondary {
+  border: 1px solid transparent;
+  transition:
+    background-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+:root[data-theme] .hero-surface .hero-action-primary {
+  background-color: var(--hero-action-primary-bg);
+  color: var(--hero-action-primary-fg);
+  border-color: var(--hero-action-primary-border);
+  box-shadow: var(--hero-action-primary-shadow);
+  font-weight: 600;
+}
+
+:root[data-theme] .hero-surface .hero-action-primary:hover {
+  background-color: var(--hero-action-primary-bg-hover);
+}
+
+:root[data-theme] .hero-surface .hero-action-secondary {
+  background-color: var(--hero-action-secondary-bg);
+  color: var(--hero-action-secondary-fg);
+  border-color: var(--hero-action-secondary-border);
+  box-shadow: var(--hero-action-secondary-shadow);
+  backdrop-filter: blur(var(--hero-tile-blur));
+  -webkit-backdrop-filter: blur(var(--hero-tile-blur));
+}
+
+:root[data-theme] .hero-surface .hero-action-secondary:hover {
+  background-color: var(--hero-action-secondary-bg-hover);
+}
+
+:root[data-theme] .hero-surface .hero-action-primary:active,
+:root[data-theme] .hero-surface .hero-action-secondary:active {
+  transform: scale(0.98);
+}
+
+:root[data-theme] .hero-surface .hero-orb-1 {
+  background-color: var(--hero-orb-1);
+}
+
+:root[data-theme] .hero-surface .hero-orb-2 {
+  background-color: var(--hero-orb-2);
+}
+
+/* ---------- iOS ---------- */
+:root[data-theme="ios"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.12);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.18);
+  --hero-tile-border: rgba(255, 255, 255, 0.2);
+  --hero-tile-border-hover: rgba(255, 255, 255, 0.34);
+  --hero-tile-blur: 16px;
+  --hero-action-primary-bg-hover: rgba(255, 255, 255, 0.94);
+}
+
+/* ---------- Ocean ---------- */
+:root[data-theme="ocean"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.12);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.18);
+  --hero-tile-border: rgba(190, 245, 248, 0.24);
+  --hero-tile-border-hover: rgba(210, 252, 255, 0.42);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --hero-tile-shadow: 0 3px 10px rgba(3, 40, 48, 0.22);
+  --hero-action-primary-bg: #f2fdff;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #0b5c66;
+  --hero-action-primary-shadow: 0 4px 12px rgba(3, 40, 48, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --hero-action-secondary-border: rgba(190, 245, 248, 0.28);
+  --hero-change-border: rgba(255, 255, 255, 0.24);
+  --hero-orb-1: rgba(94, 234, 212, 0.2);
+  --hero-orb-2: rgba(255, 255, 255, 0.06);
+}
+
+/* ---------- Vintage ---------- */
+:root[data-theme="vintage"] .hero-surface {
+  --hero-tile-bg: rgba(255, 244, 220, 0.14);
+  --hero-tile-bg-strong: rgba(255, 244, 220, 0.2);
+  --hero-tile-border: rgba(255, 230, 180, 0.28);
+  --hero-tile-border-hover: rgba(255, 240, 200, 0.46);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 250, 235, 0.35);
+  --hero-tile-shadow: 0 3px 10px rgba(50, 25, 5, 0.25);
+  --hero-action-primary-bg: #fbefd5;
+  --hero-action-primary-bg-hover: #fff6e4;
+  --hero-action-primary-fg: #6b451f;
+  --hero-action-primary-shadow: 0 4px 12px rgba(50, 25, 5, 0.3), inset 0 1px 0 rgba(255, 250, 235, 0.8);
+  --hero-action-secondary-border: rgba(255, 230, 180, 0.3);
+  --hero-change-border: rgba(255, 230, 180, 0.3);
+  --hero-orb-1: rgba(255, 224, 170, 0.18);
+  --hero-orb-2: rgba(255, 240, 210, 0.06);
+}
+
+/* ---------- Minimal ---------- */
+:root[data-theme="minimal"] .hero-surface {
+  --hero-tile-bg: rgba(0, 0, 0, 0.26);
+  --hero-tile-bg-strong: rgba(0, 0, 0, 0.32);
+  --hero-tile-bg-hover: rgba(255, 255, 255, 0.14);
+  --hero-tile-border: rgba(255, 255, 255, 0.34);
+  --hero-tile-border-hover: rgba(255, 255, 255, 0.64);
+  --hero-tile-ring: none;
+  --hero-tile-shadow: none;
+  --hero-tile-blur: 0px;
+  --hero-tile-radius: 10px;
+  --hero-icon-radius: 12px;
+  --hero-action-primary-bg: #ffffff;
+  --hero-action-primary-bg-hover: #f4f4f5;
+  --hero-action-primary-fg: #1c1c1e;
+  --hero-action-primary-shadow: none;
+  --hero-action-secondary-bg: transparent;
+  --hero-action-secondary-bg-hover: rgba(255, 255, 255, 0.12);
+  --hero-action-secondary-border: rgba(255, 255, 255, 0.5);
+  --hero-action-secondary-shadow: none;
+  --hero-change-border: rgba(255, 255, 255, 0.4);
+  --hero-orb-1: transparent;
+  --hero-orb-2: transparent;
+}
+
+/* ---------- Sakura ---------- */
+:root[data-theme="sakura"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.16);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.22);
+  --hero-tile-border: rgba(255, 225, 238, 0.3);
+  --hero-tile-border-hover: rgba(255, 238, 246, 0.46);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --hero-tile-shadow: 0 3px 10px rgba(120, 30, 60, 0.2);
+  --hero-action-primary-bg: #fff5fa;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #c2477a;
+  --hero-action-primary-shadow: 0 4px 12px rgba(120, 30, 60, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --hero-action-secondary-border: rgba(255, 225, 238, 0.32);
+  --hero-change-border: rgba(255, 255, 255, 0.28);
+  --hero-orb-1: rgba(255, 190, 215, 0.22);
+  --hero-orb-2: rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Sky ---------- */
+:root[data-theme="sky"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.16);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.22);
+  --hero-tile-border: rgba(220, 242, 255, 0.3);
+  --hero-tile-border-hover: rgba(236, 248, 255, 0.48);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  --hero-tile-shadow: 0 3px 10px rgba(5, 45, 90, 0.2);
+  --hero-action-primary-bg: #f4fbff;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #0b6fa8;
+  --hero-action-primary-shadow: 0 4px 12px rgba(5, 45, 90, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --hero-action-secondary-border: rgba(220, 242, 255, 0.32);
+  --hero-orb-1: rgba(186, 230, 253, 0.22);
+  --hero-orb-2: rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Forest ---------- */
+:root[data-theme="forest"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.1);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.16);
+  --hero-tile-border: rgba(210, 235, 220, 0.22);
+  --hero-tile-border-hover: rgba(226, 245, 234, 0.38);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --hero-tile-shadow: 0 3px 10px rgba(5, 25, 12, 0.25);
+  --hero-action-primary-bg: #f3faf5;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #2f5a45;
+  --hero-action-primary-shadow: 0 4px 12px rgba(5, 25, 12, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --hero-action-secondary-border: rgba(210, 235, 220, 0.26);
+  --hero-orb-1: rgba(167, 210, 180, 0.16);
+  --hero-orb-2: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- Sand ---------- */
+:root[data-theme="sand"] .hero-surface {
+  --hero-tile-bg: rgba(255, 250, 240, 0.13);
+  --hero-tile-bg-strong: rgba(255, 250, 240, 0.19);
+  --hero-tile-border: rgba(255, 240, 220, 0.26);
+  --hero-tile-border-hover: rgba(255, 246, 232, 0.42);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 252, 244, 0.32);
+  --hero-tile-shadow: 0 3px 10px rgba(60, 35, 10, 0.22);
+  --hero-action-primary-bg: #fffaf2;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #7a5732;
+  --hero-action-primary-shadow: 0 4px 12px rgba(60, 35, 10, 0.26), inset 0 1px 0 rgba(255, 252, 244, 0.85);
+  --hero-action-secondary-border: rgba(255, 240, 220, 0.3);
+  --hero-orb-1: rgba(255, 225, 180, 0.18);
+  --hero-orb-2: rgba(255, 250, 240, 0.06);
+}
+
+/* ---------- Pastel ---------- */
+:root[data-theme="pastel"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.17);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.23);
+  --hero-tile-border: rgba(255, 235, 255, 0.3);
+  --hero-tile-border-hover: rgba(255, 245, 255, 0.48);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+  --hero-tile-shadow: 0 3px 10px rgba(70, 40, 100, 0.2);
+  --hero-action-primary-bg: #ffffff;
+  --hero-action-primary-bg-hover: #faf5ff;
+  --hero-action-primary-fg: #7c5cc4;
+  --hero-action-primary-shadow: 0 4px 12px rgba(70, 40, 100, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --hero-action-secondary-border: rgba(255, 235, 255, 0.32);
+  --hero-orb-1: rgba(255, 200, 240, 0.2);
+  --hero-orb-2: rgba(200, 220, 255, 0.12);
+}
+
+/* ---------- Cosmic ---------- */
+:root[data-theme="cosmic"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.1);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.16);
+  --hero-tile-border: rgba(190, 180, 255, 0.26);
+  --hero-tile-border-hover: rgba(210, 200, 255, 0.44);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --hero-tile-shadow: 0 3px 12px rgba(40, 20, 140, 0.4);
+  --hero-tile-blur: 14px;
+  --hero-action-primary-bg: #ede9ff;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #3b2a99;
+  --hero-action-primary-shadow: 0 4px 14px rgba(124, 108, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --hero-action-secondary-bg: rgba(255, 255, 255, 0.07);
+  --hero-action-secondary-border: rgba(190, 180, 255, 0.28);
+  --hero-change-border: rgba(190, 180, 255, 0.3);
+  --hero-orb-1: rgba(167, 139, 250, 0.25);
+  --hero-orb-2: rgba(124, 108, 255, 0.12);
+}
+
+/* ---------- Midnight ---------- */
+:root[data-theme="midnight"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.09);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.15);
+  --hero-tile-border: rgba(190, 170, 255, 0.28);
+  --hero-tile-border-hover: rgba(210, 195, 255, 0.46);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  --hero-tile-shadow: 0 3px 12px rgba(10, 8, 50, 0.5);
+  --hero-tile-blur: 14px;
+  --hero-action-primary-bg: #e4ddff;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #2c2470;
+  --hero-action-primary-shadow: 0 4px 14px rgba(139, 125, 255, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --hero-action-secondary-bg: rgba(255, 255, 255, 0.07);
+  --hero-action-secondary-border: rgba(190, 170, 255, 0.3);
+  --hero-change-border: rgba(190, 170, 255, 0.32);
+  --hero-orb-1: rgba(167, 139, 250, 0.22);
+  --hero-orb-2: rgba(139, 125, 255, 0.12);
+}
+
+/* ---------- Aurora ---------- */
+:root[data-theme="aurora"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.1);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.16);
+  --hero-tile-border: rgba(120, 240, 230, 0.28);
+  --hero-tile-border-hover: rgba(160, 248, 240, 0.46);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  --hero-tile-shadow: 0 3px 12px rgba(4, 50, 50, 0.35);
+  --hero-tile-blur: 14px;
+  --hero-action-primary-bg: #eafffb;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #0b6b66;
+  --hero-action-primary-shadow: 0 4px 14px rgba(34, 211, 238, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  --hero-action-secondary-bg: rgba(255, 255, 255, 0.08);
+  --hero-action-secondary-border: rgba(120, 240, 230, 0.3);
+  --hero-change-border: rgba(120, 240, 230, 0.3);
+  --hero-orb-1: rgba(94, 234, 212, 0.2);
+  --hero-orb-2: rgba(167, 139, 250, 0.14);
+}
+
+/* ---------- Luxury ---------- */
+:root[data-theme="luxury"] .hero-surface {
+  --hero-tile-bg: rgba(18, 14, 6, 0.4);
+  --hero-tile-bg-strong: rgba(18, 14, 6, 0.5);
+  --hero-tile-bg-hover: rgba(32, 25, 10, 0.62);
+  --hero-tile-border: rgba(212, 175, 55, 0.32);
+  --hero-tile-border-hover: rgba(230, 195, 90, 0.58);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 235, 180, 0.18);
+  --hero-tile-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+  --hero-tile-blur: 10px;
+  --hero-action-primary-bg: #d4af37;
+  --hero-action-primary-bg-hover: #e6c555;
+  --hero-action-primary-fg: #1a1c23;
+  --hero-action-primary-border: rgba(255, 235, 180, 0.5);
+  --hero-action-primary-shadow: 0 4px 14px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 240, 190, 0.55);
+  --hero-action-secondary-bg: rgba(18, 14, 6, 0.45);
+  --hero-action-secondary-bg-hover: rgba(32, 25, 10, 0.6);
+  --hero-action-secondary-border: rgba(212, 175, 55, 0.35);
+  --hero-action-secondary-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 235, 180, 0.12);
+  --hero-change-border: rgba(212, 175, 55, 0.35);
+  --hero-orb-1: rgba(212, 175, 55, 0.24);
+  --hero-orb-2: rgba(212, 175, 55, 0.08);
+}
+
+/* ---------- Timber / Wood ---------- */
+:root[data-theme="wood"] .hero-surface {
+  --hero-tile-bg: rgba(25, 14, 8, 0.42);
+  --hero-tile-bg-strong: rgba(25, 14, 8, 0.5);
+  --hero-tile-bg-hover: rgba(40, 24, 14, 0.6);
+  --hero-tile-border: rgba(255, 225, 190, 0.16);
+  --hero-tile-border-hover: rgba(255, 232, 205, 0.3);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 230, 200, 0.12), inset 0 -2px 5px rgba(0, 0, 0, 0.3);
+  --hero-tile-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+  --hero-tile-blur: 0px;
+  --hero-action-primary-bg: #f3e6d6;
+  --hero-action-primary-bg-hover: #fff4e6;
+  --hero-action-primary-fg: #4a3425;
+  --hero-action-primary-shadow: 0 4px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 245, 235, 0.7);
+  --hero-action-secondary-bg: rgba(25, 14, 8, 0.42);
+  --hero-action-secondary-bg-hover: rgba(40, 24, 14, 0.58);
+  --hero-action-secondary-border: rgba(255, 225, 190, 0.2);
+  --hero-action-secondary-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 230, 200, 0.1);
+  --hero-change-border: rgba(255, 225, 190, 0.2);
+  --hero-orb-1: rgba(255, 220, 180, 0.08);
+  --hero-orb-2: rgba(255, 220, 180, 0.04);
+}
+
+/* ---------- Matrix ---------- */
+:root[data-theme="matrix"] .hero-surface {
+  --hero-tile-bg: rgba(0, 18, 8, 0.42);
+  --hero-tile-bg-strong: rgba(0, 24, 10, 0.55);
+  --hero-tile-bg-hover: rgba(0, 40, 16, 0.62);
+  --hero-tile-border: rgba(0, 255, 0, 0.32);
+  --hero-tile-border-hover: rgba(0, 255, 0, 0.58);
+  --hero-tile-ring: inset 0 1px 0 rgba(0, 255, 0, 0.18);
+  --hero-tile-shadow: 0 0 12px rgba(0, 255, 0, 0.15);
+  --hero-tile-blur: 0px;
+  --hero-tile-radius: 10px;
+  --hero-icon-radius: 12px;
+  --hero-action-primary-bg: #00e000;
+  --hero-action-primary-bg-hover: #33ff33;
+  --hero-action-primary-fg: #001a00;
+  --hero-action-primary-border: rgba(0, 255, 0, 0.6);
+  --hero-action-primary-shadow: 0 0 16px rgba(0, 255, 0, 0.45), inset 0 1px 0 rgba(200, 255, 200, 0.5);
+  --hero-action-secondary-bg: rgba(0, 20, 8, 0.45);
+  --hero-action-secondary-bg-hover: rgba(0, 40, 16, 0.6);
+  --hero-action-secondary-fg: #b9ffb9;
+  --hero-action-secondary-border: rgba(0, 255, 0, 0.42);
+  --hero-action-secondary-shadow: 0 0 12px rgba(0, 255, 0, 0.16), inset 0 1px 0 rgba(0, 255, 0, 0.12);
+  --hero-change-border: rgba(0, 255, 0, 0.4);
+  --hero-orb-1: rgba(0, 255, 0, 0.16);
+  --hero-orb-2: rgba(0, 255, 0, 0.06);
+}
+
+/* ---------- Neon ---------- */
+:root[data-theme="neon"] .hero-surface {
+  --hero-tile-bg: rgba(24, 6, 40, 0.38);
+  --hero-tile-bg-strong: rgba(28, 6, 48, 0.5);
+  --hero-tile-bg-hover: rgba(60, 10, 90, 0.55);
+  --hero-tile-border: rgba(217, 70, 239, 0.32);
+  --hero-tile-border-hover: rgba(240, 120, 255, 0.58);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 210, 255, 0.2);
+  --hero-tile-shadow: 0 3px 12px rgba(0, 0, 0, 0.4);
+  --hero-tile-blur: 10px;
+  --hero-action-primary-bg: #d946ef;
+  --hero-action-primary-bg-hover: #e879f9;
+  --hero-action-primary-fg: #17051f;
+  --hero-action-primary-border: rgba(255, 190, 255, 0.4);
+  --hero-action-primary-shadow: 0 4px 16px rgba(217, 70, 239, 0.5), inset 0 1px 0 rgba(255, 220, 255, 0.5);
+  --hero-action-secondary-bg: rgba(24, 6, 40, 0.45);
+  --hero-action-secondary-bg-hover: rgba(60, 10, 90, 0.55);
+  --hero-action-secondary-border: rgba(217, 70, 239, 0.42);
+  --hero-action-secondary-shadow: 0 3px 14px rgba(217, 70, 239, 0.25), inset 0 1px 0 rgba(255, 210, 255, 0.14);
+  --hero-change-border: rgba(217, 70, 239, 0.36);
+  --hero-orb-1: rgba(217, 70, 239, 0.26);
+  --hero-orb-2: rgba(34, 211, 238, 0.12);
+}
+
+/* ---------- Neumorph ---------- */
+:root[data-theme="neumorph"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.1);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.15);
+  --hero-tile-bg-hover: rgba(255, 255, 255, 0.24);
+  --hero-tile-border: transparent;
+  --hero-tile-border-hover: rgba(255, 255, 255, 0.22);
+  --hero-tile-ring: inset 2px 2px 5px rgba(15, 18, 40, 0.3), inset -2px -2px 6px rgba(255, 255, 255, 0.22);
+  --hero-tile-shadow: none;
+  --hero-tile-blur: 0px;
+  --hero-tile-radius: 16px;
+  --hero-icon-radius: 18px;
+  --hero-action-primary-bg: #ffffff;
+  --hero-action-primary-bg-hover: #f4f6ff;
+  --hero-action-primary-fg: #5a50e6;
+  --hero-action-primary-shadow: 4px 4px 12px rgba(15, 18, 40, 0.32), -2px -2px 8px rgba(255, 255, 255, 0.32);
+  --hero-action-secondary-bg: rgba(255, 255, 255, 0.13);
+  --hero-action-secondary-bg-hover: rgba(255, 255, 255, 0.2);
+  --hero-action-secondary-border: transparent;
+  --hero-action-secondary-shadow: inset 2px 2px 5px rgba(15, 18, 40, 0.28), inset -2px -2px 6px rgba(255, 255, 255, 0.18);
+  --hero-change-border: rgba(255, 255, 255, 0.2);
+  --hero-orb-1: rgba(255, 255, 255, 0.08);
+  --hero-orb-2: rgba(255, 255, 255, 0.04);
+}
+
+/* ---------- Clay ---------- */
+:root[data-theme="clay"] .hero-surface {
+  --hero-tile-bg: rgba(255, 255, 255, 0.14);
+  --hero-tile-bg-strong: rgba(255, 255, 255, 0.2);
+  --hero-tile-bg-hover: rgba(255, 255, 255, 0.28);
+  --hero-tile-border: rgba(255, 255, 255, 0.24);
+  --hero-tile-border-hover: rgba(255, 255, 255, 0.42);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -3px 6px rgba(10, 12, 30, 0.22);
+  --hero-tile-shadow: 0 4px 8px rgba(10, 12, 30, 0.2);
+  --hero-tile-blur: 0px;
+  --hero-tile-radius: 18px;
+  --hero-icon-radius: 18px;
+  --hero-action-primary-bg: #ffffff;
+  --hero-action-primary-bg-hover: #f4f6ff;
+  --hero-action-primary-fg: #5b4bdb;
+  --hero-action-primary-border: rgba(255, 255, 255, 0.5);
+  --hero-action-primary-shadow: 0 6px 12px rgba(10, 12, 30, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.8), inset 0 -4px 8px rgba(154, 163, 214, 0.3);
+  --hero-action-secondary-bg: rgba(255, 255, 255, 0.16);
+  --hero-action-secondary-bg-hover: rgba(255, 255, 255, 0.26);
+  --hero-action-secondary-border: rgba(255, 255, 255, 0.24);
+  --hero-action-secondary-shadow: 0 4px 8px rgba(10, 12, 30, 0.2), inset 0 2px 0 rgba(255, 255, 255, 0.3), inset 0 -3px 6px rgba(10, 12, 30, 0.22);
+  --hero-change-border: rgba(255, 255, 255, 0.28);
+  --hero-orb-1: rgba(255, 255, 255, 0.13);
+  --hero-orb-2: rgba(255, 255, 255, 0.06);
 }
