@@ -2,6 +2,7 @@ import { CalendarClock, ChevronRight, CreditCard } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatMoney } from '@/lib/format'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
+import { CountUp } from '@/components/common/CountUp'
 import type { Preferences } from '@/lib/types'
 
 export interface CreditDueRow {
@@ -52,11 +53,28 @@ export function CreditDueCard({ rows, total, preferences, onOpen }: CreditDueCar
         <p className="text-sm text-ios-label-tertiary">ไม่มีบัตรที่มียอดค้างชำระ</p>
       ) : (
         <>
-          <div className="rounded-ios bg-ios-bg-secondary px-3 py-2.5 dark:bg-gray-900">
-            <p className="text-[11px] text-ios-label-tertiary">ยอดที่ต้องชำระรอบนี้</p>
-            <p className="text-xl font-bold text-ios-label-primary">
-              {formatMoney(total, preferences)}
-            </p>
+          <div className="flex items-center justify-between gap-3 rounded-ios bg-ios-bg-secondary px-3 py-2.5 dark:bg-gray-900">
+            <div className="min-w-0">
+              <p className="text-[11px] text-ios-label-tertiary">ยอดที่ต้องชำระรอบนี้</p>
+              <p className="text-xl font-bold text-ios-label-primary">
+                <CountUp value={total} format={(next) => formatMoney(next, preferences)} />
+              </p>
+            </div>
+            <div className="mini-card-stack shrink-0" aria-hidden="true">
+              {rows.slice(0, 3).map((row, index) => (
+                <span
+                  key={row.id}
+                  className="mini-card"
+                  style={{
+                    transform: `translate(${index * -5}px, ${index * -4}px) rotate(${index * -4}deg) scale(${1 - index * 0.06})`,
+                    opacity: 1 - index * 0.12,
+                    zIndex: 10 - index,
+                  }}
+                >
+                  <CreditCard className="h-3 w-3" />
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="mt-2 divide-y divide-ios-gray-5 dark:divide-gray-800">

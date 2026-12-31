@@ -13,6 +13,7 @@ import {
 import { ArrowLeft, CalendarClock, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
 import { useData } from '@/lib/store'
 import { formatCompact, formatMoney, formatShortDate } from '@/lib/format'
+import { CountUp } from '@/components/common/CountUp'
 import { buildCashFlowForecast, forecastDueLabel } from '@/lib/forecast'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -98,7 +99,7 @@ export function CashFlowForecast() {
               forecast.endingBalance < 0 ? 'text-ios-red' : 'text-ios-green'
             )}
           >
-            {formatMoney(forecast.endingBalance, preferences)}
+            <CountUp value={forecast.endingBalance} format={(next) => formatMoney(next, preferences)} />
           </p>
           <p className="mt-0.5 text-[10px] text-ios-label-tertiary">
             ช่วง {formatCompact(forecast.lowEnding, preferences)} –{' '}
@@ -108,22 +109,22 @@ export function CashFlowForecast() {
         <div className="ios-card p-3">
           <p className="text-[11px] text-ios-label-tertiary">เงินสดวันนี้</p>
           <p className="mt-0.5 truncate text-lg font-bold text-ios-label-primary">
-            {formatMoney(forecast.startingCash, preferences)}
+            <CountUp value={forecast.startingCash} format={(next) => formatMoney(next, preferences)} />
           </p>
           <p className="mt-0.5 text-[10px] text-ios-label-tertiary">ไม่รวมบัตร/ลงทุน</p>
         </div>
         <div className="ios-card p-3">
           <p className="text-[11px] text-ios-label-tertiary">รายจ่ายที่รู้แน่นอน</p>
           <p className="mt-0.5 truncate text-lg font-bold text-ios-orange">
-            {formatMoney(forecast.committedTotal, preferences)}
+            <CountUp value={forecast.committedTotal} format={(next) => formatMoney(next, preferences)} />
           </p>
           <p className="mt-0.5 text-[10px] text-ios-label-tertiary">บัตร + หนี้ใน {horizon} วัน</p>
         </div>
         <div className="ios-card p-3">
           <p className="text-[11px] text-ios-label-tertiary">รายรับ–รายจ่าย/เดือน</p>
           <p className="mt-0.5 truncate text-sm font-bold text-ios-label-primary">
-            {formatMoney(forecast.monthlyIncome, preferences)} –{' '}
-            {formatMoney(forecast.monthlyExpense, preferences)}
+            <CountUp value={forecast.monthlyIncome} format={(next) => formatMoney(next, preferences)} /> –{' '}
+            <CountUp value={forecast.monthlyExpense} format={(next) => formatMoney(next, preferences)} />
           </p>
           <p className="mt-0.5 text-[10px] text-ios-label-tertiary">ใช้ค่าเฉลี่ย 90 วัน</p>
         </div>

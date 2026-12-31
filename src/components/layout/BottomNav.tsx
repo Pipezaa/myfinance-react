@@ -111,6 +111,7 @@ export function BottomNav() {
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetContent
           side="bottom"
+          onDragDismiss={() => setMoreOpen(false)}
           className="inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto overscroll-contain rounded-t-3xl border-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
           <SheetHeader>

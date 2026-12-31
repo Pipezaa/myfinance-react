@@ -7,6 +7,18 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.9.0',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'Card Stack หน้า บัตรเครดิต (ปัด/ลูกศร/dots + สลับเป็นตาราง) + mini stack ใน widget บัตรครบกำหนด และ shared-element ไป dialog',
+      'ปัดแถวรายการบนมือถือเพื่อ แก้ไข/ลบ, ลาก handle ปิด bottom sheet, checkbox/switch/ปุ่ม/ขีดล่างมี tactile motion',
+      'CountUp ยอดสำคัญทุกหน้า, Progress/Ring วาดเมื่อเลื่อนถึง, กราฟมี donut center pop / bar stagger',
+      'แก้เงากราฟไม่แสดงบนมือถือ (ย้าย filter ไปที่ svg root) + เงา/glow ตามธีม',
+      'Investments: KPI card แสดงยอดรวมตามตัวกรองประเภทสินทรัพย์แล้ว',
+      'Validation shake + ข้อความ error เลื่อนเข้า, แถวที่เพิ่งเพิ่ม/แก้ flash, ธีมมี ambient motion (orb ลอย, Luxury shimmer, Matrix/Neon pulse)',
+    ],
+  },
+  {
     version: '2.8.11',
     date: '30 ธ.ค. 2026',
     items: [

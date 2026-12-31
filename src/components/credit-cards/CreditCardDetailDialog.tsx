@@ -298,6 +298,7 @@ export function CreditCardDetailDialog({ card, onClose, onPay }: CreditCardDetai
               'relative overflow-hidden rounded-ios-xl bg-gradient-to-br p-4 text-white',
               card.gradient ?? 'from-sky-600 to-indigo-800'
             )}
+            style={{ viewTransitionName: 'credit-card-active' }}
           >
             <p className="text-xs text-white/70">ยอดที่ต้องชำระรอบบิลนี้</p>
             <p className="mt-1 text-3xl font-bold">

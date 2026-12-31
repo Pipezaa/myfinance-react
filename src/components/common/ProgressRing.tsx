@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { useInView } from '@/lib/useInView'
 
 interface ProgressRingProps {
   value: number
@@ -11,7 +12,7 @@ interface ProgressRingProps {
   children?: ReactNode
 }
 
-/** Circular progress with a smooth draw-in and value transitions. */
+/** Circular progress with a smooth draw-in (when scrolled into view) and value transitions. */
 export function ProgressRing({
   value,
   size = 56,
@@ -23,11 +24,13 @@ export function ProgressRing({
 }: ProgressRingProps) {
   const clamped = Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0))
   const [animated, setAnimated] = useState(0)
+  const [inViewRef, inView] = useInView<HTMLDivElement>()
   const radius = (size - stroke) / 2
   const circumference = 2 * Math.PI * radius
   const offset = circumference * (1 - animated / 100)
 
   useEffect(() => {
+    if (!inView) return
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -37,10 +40,11 @@ export function ProgressRing({
     }
     const frame = requestAnimationFrame(() => setAnimated(clamped))
     return () => cancelAnimationFrame(frame)
-  }, [clamped])
+  }, [clamped, inView])
 
   return (
     <div
+      ref={inViewRef}
       className={cn('relative inline-flex shrink-0 items-center justify-center', className)}
       style={{ width: size, height: size }}
     >
@@ -64,7 +68,7 @@ export function ProgressRing({
           strokeDasharray={circumference}
           strokeDashoffset={offset}
           className={cn(
-            'text-ios-green transition-[stroke-dashoffset] duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)]',
+            'ios-progress-ring text-ios-green transition-[stroke-dashoffset] duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
             indicatorClassName
           )}
         />

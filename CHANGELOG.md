@@ -11,6 +11,28 @@
 
 ---
 
+## [2.9.0] - 2026-12-31
+
+### Added — Motion polish + Investments/Charts fixes
+
+- **Credit card stack**: Credit Cards page now shows a wallet-style **Card Stack** (2 cards peeking behind, swipe left/right, arrow buttons, dots, keyboard-accessible, aria-live label) with a toggle to the old grid ("แสดงทั้งหมด"). Includes a **shared-element View Transition** from the front card → the detail dialog hero.
+- **Mini card stack** in the dashboard "บัตรครบกำหนด" widget (layered card faces + CountUp total).
+- **Swipe actions on mobile transaction rows** (`SwipeRow`): swipe left to reveal Edit / Delete with rubber-band and snap; tapping the open row closes it. Row hover/click unchanged.
+- **Drag-to-dismiss bottom sheets**: real drag handle on bottom sheets, rubber-band drag, velocity threshold, 180ms slide-out; used by the mobile "เพิ่มเติม" menu.
+- **Validation feedback**: Save buttons in the transaction dialog stay tappable and show an inline slide-in error + amount-box shake (Web Animations API) instead of being silently disabled.
+- **Row flash**: transactions that were just created/edited/synced flash a themed highlight for 1.4s.
+- **Tactile controls**: checkbox check-pop, switch thumb squish, button/chevron hover nudges, bottom-nav icon bounce, theme press-scale tokens (Clay squish, Neumorph press, Minimal crisp).
+- **CountUp** extended to Credit Cards summary chips + usage line, credit/liability due totals, safe-to-spend card and CashFlow Forecast KPIs; Investment KPIs now follow the active type filter.
+- **Progress on view**: `Progress` bars and `ProgressRing` animate from zero when scrolled into view (IntersectionObserver), respecting reduced motion.
+- **Charts**: donut center pop on hover, staggered TrendChart bars, line draw defaults; chart shadows moved to the **SVG root** (`.ios-donut-svg` / `.recharts-surface`) so **iOS Safari / mobile now shows the themed chart shadows** (CSS filters on inner SVG groups were ignored on iOS).
+- **Theme ambient motion**: hero orbs float slowly (light + dark), Luxury hero gets a one-shot gold shimmer sweep, Matrix/Neon hero badge pulses softly; all disabled under `prefers-reduced-motion`.
+
+### Fixed
+
+- **Investments filtered KPI**: when filtering by asset type (donut slice), the 4 KPI cards now show totals of the filtered holdings (value, cost, unrealized P/L, TTM dividends + yield); donut center shows the filtered total with a "รวม <type>" label. The donut still lists all types so you can switch filters.
+
+---
+
 ## [2.8.11] - 2026-12-30
 
 ### Added — hero card details per theme

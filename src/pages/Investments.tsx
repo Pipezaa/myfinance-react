@@ -72,16 +72,19 @@ export function Investments() {
     [assets, data]
   )
 
-  const totalValue = statsByAsset.reduce((sum, item) => sum + item.stats.value, 0)
-  const totalCost = statsByAsset.reduce((sum, item) => sum + item.stats.invested, 0)
-  const totalUnrealized = totalValue - totalCost
-  const totalUnrealizedPercent = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0
-  const totalTTMDividends = statsByAsset.reduce((sum, item) => sum + item.stats.ttmDividends, 0)
-  const totalDividendYield = totalValue > 0 ? (totalTTMDividends / totalValue) * 100 : 0
+  const allTotalValue = statsByAsset.reduce((sum, item) => sum + item.stats.value, 0)
 
   const filtered = typeFilter
     ? statsByAsset.filter((item) => (item.asset.type || 'อื่นๆ') === typeFilter)
     : statsByAsset
+
+  // KPI cards follow the active filter (holdings table + type chip).
+  const totalValue = filtered.reduce((sum, item) => sum + item.stats.value, 0)
+  const totalCost = filtered.reduce((sum, item) => sum + item.stats.invested, 0)
+  const totalUnrealized = totalValue - totalCost
+  const totalUnrealizedPercent = totalCost > 0 ? (totalUnrealized / totalCost) * 100 : 0
+  const totalTTMDividends = filtered.reduce((sum, item) => sum + item.stats.ttmDividends, 0)
+  const totalDividendYield = totalValue > 0 ? (totalTTMDividends / totalValue) * 100 : 0
 
   const typeSlices = useMemo<DonutSlice[]>(() => {
     const groups = new Map<string, { value: number; count: number }>()
@@ -403,8 +406,8 @@ export function Investments() {
             <DonutChart
               data={typeSlices}
               preferences={preferences}
-              centerLabel="มูลค่ารวม"
-              centerValue={formatMoney(totalValue, preferences)}
+              centerLabel={typeFilter ? `รวม ${typeFilter}` : 'มูลค่ารวม'}
+              centerValue={formatMoney(typeFilter ? totalValue : allTotalValue, preferences)}
               height={200}
               legendColumns={1}
               onSelect={(slice) => setTypeFilter((current) => (current === slice.id ? null : slice.id))}

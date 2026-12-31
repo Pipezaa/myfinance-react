@@ -11,7 +11,7 @@ type DocumentWithViewTransition = Document & {
  * Falls back to an instant update when the API is missing, when the user asked
  * for reduced motion, or if the transition cannot start.
  */
-export function withViewTransition(apply: () => void, scope?: 'theme' | 'widgets'): Promise<void> {
+export function withViewTransition(apply: () => void, scope?: 'theme' | 'widgets' | 'card'): Promise<void> {
   if (typeof document === 'undefined') {
     apply()
     return Promise.resolve()

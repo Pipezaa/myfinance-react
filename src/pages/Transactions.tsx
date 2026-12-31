@@ -18,6 +18,7 @@ import { CustomDateRangeFields } from '@/components/common/CustomDateRangeFields
 import { SortableTh } from '@/components/common/SortableHeader'
 import { useTableSort } from '@/lib/tableSort'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
+import { SwipeRow } from '@/components/common/SwipeRow'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -74,6 +75,26 @@ export function Transactions() {
   const [pendingDelete, setPendingDelete] = useState<Transaction | null>(null)
   const [visibleCount, setVisibleCount] = useState(100)
   const deferredSearch = useDeferredValue(search)
+
+  // Flash rows that were just created or edited (e.g. after sync or save).
+  const prevTxSigRef = useRef<Map<string, string>>(new Map())
+  const [flashIds, setFlashIds] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    const prev = prevTxSigRef.current
+    const next = new Map<string, string>()
+    const changed: string[] = []
+    for (const tx of transactions) {
+      const sig = `${tx.date}|${tx.amount}|${tx.type}|${tx.accountId}|${tx.toAccountId ?? ''}|${tx.note ?? ''}|${tx.isPaid ? 1 : 0}`
+      next.set(tx.id, sig)
+      if (prev.size > 0 && prev.get(tx.id) !== sig) changed.push(tx.id)
+    }
+    const firstLoad = prev.size === 0
+    prevTxSigRef.current = next
+    if (firstLoad || changed.length === 0 || changed.length > 8) return
+    setFlashIds(new Set(changed))
+    const timer = window.setTimeout(() => setFlashIds(new Set()), 1400)
+    return () => window.clearTimeout(timer)
+  }, [transactions])
 
   // Deep link (Telegram "เปิดในแอป", notifications): /transactions?tx=<id>
   const openedTxRef = useRef<string | null>(null)
@@ -447,7 +468,13 @@ export function Transactions() {
                     : []
               const categoryNames = categoryItems.map((entry) => entry.name)
               return (
-                <li key={tx.id} className="stagger-row relative">
+                <SwipeRow
+                  key={tx.id}
+                  className="stagger-row relative"
+                  flash={flashIds.has(tx.id)}
+                  onEdit={() => openEdit(tx)}
+                  onDelete={() => setPendingDelete(tx)}
+                >
                   <button
                     type="button"
                     onClick={() => setDetail(tx)}
@@ -602,7 +629,7 @@ export function Transactions() {
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                </li>
+                </SwipeRow>
               )
             })
           )}
@@ -652,7 +679,10 @@ export function Transactions() {
                   return (
                     <tr
                       key={tx.id}
-                      className="cursor-pointer transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
+                      className={cn(
+                        'cursor-pointer transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900',
+                        flashIds.has(tx.id) && 'row-flash'
+                      )}
                       onClick={() => setDetail(tx)}
                     >
                       <td className="whitespace-nowrap px-2 py-2.5 text-xs text-ios-label-secondary sm:px-3">

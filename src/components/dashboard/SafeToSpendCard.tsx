@@ -1,6 +1,7 @@
 import { ChevronRight, ShieldCheck, ShieldAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatMoney } from '@/lib/format'
+import { CountUp } from '@/components/common/CountUp'
 import type { Preferences } from '@/lib/types'
 
 interface SafeToSpendCardProps {
@@ -47,7 +48,7 @@ export function SafeToSpendCard({
           negative ? 'text-ios-red' : 'text-ios-green'
         )}
       >
-        {formatMoney(value, preferences)}
+        <CountUp value={value} format={(next) => formatMoney(next, preferences)} />
       </p>
       <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
         เงินสดหักยอดที่ต้องจ่ายแล้ว

@@ -124,7 +124,7 @@ export function DonutChart({
           key={validData.map((item) => item.id).join('|')}
           viewBox="0 0 200 200"
           preserveAspectRatio="xMidYMid meet"
-          className="donut-enter h-full w-full overflow-visible"
+          className="donut-enter ios-donut-svg h-full w-full overflow-visible"
           role="img"
           aria-label={centerLabel ?? 'กราฟสัดส่วน'}
         >
@@ -212,7 +212,8 @@ export function DonutChart({
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
           {hoveredArc ? (
             <div
-              className="flex flex-col items-center justify-center gap-0.5 px-1 text-center"
+              key={`hover-${hoveredArc.item.id}`}
+              className="donut-center-pop flex flex-col items-center justify-center gap-0.5 px-1 text-center"
               style={{ maxWidth: Math.min(height * 0.56, 168) }}
             >
               {hoveredArc.image ? (
@@ -235,7 +236,7 @@ export function DonutChart({
               </span>
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center px-1 text-center">
+            <div className="donut-center-pop flex flex-col items-center justify-center px-1 text-center">
               <span className="text-[10px] text-ios-label-tertiary">{centerLabel ?? 'รวม'}</span>
               <span className="text-base font-bold text-ios-label-primary sm:text-lg">
                 {centerValue ?? formatMoney(total, preferences)}

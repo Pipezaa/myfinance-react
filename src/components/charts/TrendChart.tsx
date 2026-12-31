@@ -97,7 +97,8 @@ export function TrendChart({
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
               isAnimationActive={!reduceMotion}
-              animationDuration={reduceMotion ? 0 : 650}
+              animationBegin={0}
+              animationDuration={reduceMotion ? 0 : 600}
               animationEasing="ease-out"
               className={onSelect ? 'cursor-pointer' : undefined}
               onClick={(entry: unknown) => {
@@ -107,6 +108,7 @@ export function TrendChart({
             />
             <Bar
               dataKey="expense"
+              animationBegin={90}
               fill="var(--color-ios-red)"
               radius={[6, 6, 0, 0]}
               maxBarSize={36}

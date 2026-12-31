@@ -1,6 +1,7 @@
 import { CalendarClock, ChevronRight, Landmark } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatMoney } from '@/lib/format'
+import { CountUp } from '@/components/common/CountUp'
 import { Progress } from '@/components/ui/progress'
 import type { Preferences } from '@/lib/types'
 
@@ -54,7 +55,7 @@ export function LiabilityDueCard({ rows, total, preferences, onOpen }: Liability
           <div className="rounded-ios bg-ios-bg-secondary px-3 py-2.5 dark:bg-gray-900">
             <p className="text-[11px] text-ios-label-tertiary">ต้องจ่ายใน 30 วัน</p>
             <p className="text-xl font-bold text-ios-label-primary">
-              {formatMoney(total, preferences)}
+              <CountUp value={total} format={(next) => formatMoney(next, preferences)} />
             </p>
           </div>
 

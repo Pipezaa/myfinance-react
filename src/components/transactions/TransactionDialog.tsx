@@ -288,6 +288,25 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
   const [splitEnabled, setSplitEnabled] = useState(false)
   const [splits, setSplits] = useState<TransactionSplit[]>([])
   const fileRef = useRef<HTMLInputElement>(null)
+  const amountBoxRef = useRef<HTMLDivElement>(null)
+  const [formError, setFormError] = useState('')
+
+  const shakeAmount = () => {
+    const el = amountBoxRef.current
+    if (!el) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    el.animate(
+      [
+        { transform: 'translateX(0)' },
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(5px)' },
+        { transform: 'translateX(-3px)' },
+        { transform: 'translateX(2px)' },
+        { transform: 'translateX(0)' },
+      ],
+      { duration: 360, easing: 'ease-out' }
+    )
+  }
   /** Which open/edit session the current form values belong to. */
   const initKeyRef = useRef('')
 
@@ -513,6 +532,10 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
     return true
   })()
 
+  useEffect(() => {
+    if (valid) setFormError('')
+  }, [valid])
+
   const addCategoryInline = async (name: string): Promise<MasterOption | null> => {
     const created = await quickCreateCategory(name, type === 'income' ? 'income' : 'expense')
     if (!created) return null
@@ -552,9 +575,12 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
 
   const submit = (keepOpen = false) => {
     if (!valid) {
+      setFormError('ตรวจสอบจำนวนเงิน หมวดหมู่ และบัญชี')
+      shakeAmount()
       toast.error('กรอกข้อมูลไม่ครบ', { description: 'ตรวจสอบจำนวนเงิน หมวดหมู่ และบัญชี' })
       return
     }
+    if (formError) setFormError('')
 
     const usingSplit = splitEnabled && type === 'expense'
     const payload = {
@@ -685,7 +711,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
           </div>
 
           {/* Amount + quick amounts (installment lives here, near the amount) */}
-          <div className="rounded-ios border border-ios-gray-5 bg-ios-card px-3 pb-3 pt-2 dark:border-gray-800">
+          <div ref={amountBoxRef} className="rounded-ios border border-ios-gray-5 bg-ios-card px-3 pb-3 pt-2 dark:border-gray-800">
             <p className="text-center text-[10px] font-medium uppercase tracking-wide text-ios-label-tertiary">
               จำนวนเงิน ({currencySymbol(preferences.currency)})
             </p>
@@ -746,6 +772,15 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
               </div>
             )}
           </div>
+
+          {formError && (
+            <p
+              role="alert"
+              className="form-error-slide -mt-2 rounded-ios bg-ios-red/10 px-3 py-2 text-xs font-medium text-ios-red"
+            >
+              {formError}
+            </p>
+          )}
 
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wide text-ios-label-tertiary">
             ข้อมูลหลัก
@@ -1330,12 +1365,11 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                   variant="outline"
                   className="flex-1 sm:flex-none"
                   onClick={() => submit(true)}
-                  disabled={!valid}
                 >
                   บันทึก & เพิ่มใหม่
                 </Button>
               )}
-              <Button className="flex-1 sm:flex-none" onClick={() => submit(false)} disabled={!valid}>
+              <Button className="flex-1 sm:flex-none" onClick={() => submit(false)}>
                 {initial ? 'บันทึกการแก้ไข' : 'บันทึกรายการ'}
               </Button>
             </div>
