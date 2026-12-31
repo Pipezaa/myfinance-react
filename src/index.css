@@ -3173,6 +3173,35 @@ body {
   );
 }
 
+/* Credit card face: ISO 7810 ID-1 proportions + faint master-image watermark */
+.credit-card-stack {
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.card-grid-item {
+  max-width: 480px;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.credit-card-watermark {
+  pointer-events: none;
+  user-select: none;
+  position: absolute;
+  right: -6%;
+  bottom: -12%;
+  height: 118%;
+  width: 64%;
+  max-width: none;
+  object-fit: contain;
+  object-position: right bottom;
+  opacity: 0.18;
+  filter: saturate(1.1);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 45%, #000 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.55) 45%, #000 100%);
+}
+
 /* Photo deck (attachment images inside the transaction detail dialog) */
 .photo-deck-card {
   position: relative;

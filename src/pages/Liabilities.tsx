@@ -237,7 +237,7 @@ export function Liabilities() {
       <div className={cn('hero-surface bg-gradient-to-br p-4 text-white', GRADIENTS[item.type])}>
         <div className="flex items-start justify-between gap-2">
           <div className="flex min-w-0 items-center gap-3">
-            <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl', item.image ? 'bg-transparent' : 'bg-white/20')}>
+            <span className={cn('flex h-10 w-14 shrink-0 items-center justify-center overflow-hidden rounded-[10px]', item.image ? 'bg-white/10 p-0.5' : 'bg-white/20')}>
               {item.image ? (
                 <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
               ) : (

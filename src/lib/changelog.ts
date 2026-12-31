@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.9.3',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'การ์ดเครดิตเป็นสัดส่วนบัตรจริง (1.586:1) + ใช้รูป master เป็นลายน้ำจาง ๆ ผสมกับสีพื้นการ์ด',
+      'ไอคอน master มุมขวาบนเป็นสี่เหลี่ยมผืนผ้าแบบการ์ด (ไม่ใช้วงกลม/สี่เหลี่ยมมุมมนกลม) รวมถึงหนี้สิน',
+    ],
+  },
+  {
     version: '2.9.2',
     date: '31 ธ.ค. 2026',
     items: [

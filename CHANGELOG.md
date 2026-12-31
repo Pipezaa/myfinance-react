@@ -11,6 +11,16 @@
 
 ---
 
+## [2.9.3] - 2026-12-31
+
+### Improved — credit-card proportion face + master-image watermark
+
+- **Credit card face now uses real credit-card proportions** (`aspect-ratio: 1.586 / 1`, ISO/IEC 7810 ID-1) inside the Card Stack and grid, capped to a 480px-wide wallet card; hero content was compacted (balance + due date, usage bar, outstanding/unbilled tiles) so it fits both 460×290 desktop and 364×230 mobile without overflow.
+- **Master image as subtle background watermark**: `card.image` is now rendered as a faint right-aligned watermark (`.credit-card-watermark`, 18% opacity, gradient mask fading left, object-contain) blended over the configured gradient colour.
+- **Master image badge is now a rectangle, not a circle**: the top-right mark uses a small card-shaped `h-8 w-12 sm:h-9 sm:w-14 rounded-[9px]` plate (with `object-contain` + faint glass plate when an image exists) instead of the old 36×36 `rounded-xl` square that visually rounded into a circle. Liabilities hero badge updated to the same rectangular proportions (`h-10 w-14 rounded-[10px]`).
+
+---
+
 ## [2.9.2] - 2026-12-31
 
 ### Improved — single-image attachment preview
