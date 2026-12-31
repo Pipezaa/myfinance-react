@@ -7,6 +7,11 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.11.3',
+    date: '31 ธ.ค. 2026',
+    items: ['แก้สียอดรวม “กระแสเงินสดจ่าย” ในหน้ารายงานให้เป็นสีแดง (เดิมแสดงสีเขียว)'],
+  },
+  {
     version: '2.11.2',
     date: '31 ธ.ค. 2026',
     items: [

@@ -111,9 +111,15 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
     title: string,
     icon: ReactNode,
     section: CashFlowSection,
-    options: { signed?: boolean; clickable?: boolean; emptyText: string }
+    options: {
+      signed?: boolean
+      clickable?: boolean
+      emptyText: string
+      direction?: 'inflow' | 'outflow'
+    }
   ) => {
     const isSigned = options.signed ?? false
+    const sectionIsOutflow = options.direction === 'outflow'
     const sign = (amount: number) => (isSigned ? (amount >= 0 ? '+' : '') : '')
     return (
       <div className="ios-card p-4">
@@ -170,7 +176,9 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
           <span
             className={cn(
               'text-base font-bold',
-              section.total >= 0 ? 'text-ios-green' : 'text-ios-red'
+              (isSigned ? section.total < 0 : sectionIsOutflow)
+                ? 'text-ios-red'
+                : 'text-ios-green'
             )}
           >
             {sign(section.total)}
@@ -301,13 +309,13 @@ export function CashFlowReport({ range, periodLabel }: CashFlowReportProps) {
           'กระแสเงินสดรับ (ดำเนินงาน)',
           <ArrowUpRight className="h-4 w-4 text-ios-green" />,
           flow.operatingInflows,
-          { emptyText: 'ไม่มีรายรับในช่วงนี้', clickable: true }
+          { emptyText: 'ไม่มีรายรับในช่วงนี้', clickable: true, direction: 'inflow' }
         )}
         {renderSection(
           'กระแสเงินสดจ่าย (ดำเนินงาน)',
           <ArrowDownRight className="h-4 w-4 text-ios-red" />,
           flow.operatingOutflows,
-          { emptyText: 'ไม่มีรายจ่ายในช่วงนี้', clickable: true }
+          { emptyText: 'ไม่มีรายจ่ายในช่วงนี้', clickable: true, direction: 'outflow' }
         )}
         {renderSection(
           'กระแสเงินสดจากกิจกรรมลงทุน',

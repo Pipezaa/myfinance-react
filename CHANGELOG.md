@@ -11,6 +11,14 @@
 
 ---
 
+## [2.11.3] - 2026-12-31
+
+### Fixed
+
+- **Reports → Cash Flow outflow total colour**: the "รวม" amount for กระแสเงินสดจ่าย (operating outflows) was coloured green because its total is stored as a positive number. Section totals now use the section direction (`direction: 'outflow'` → red), while signed sections still colour by sign.
+
+---
+
 ## [2.11.2] - 2026-12-31
 
 ### Changed / Fixed
