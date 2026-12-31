@@ -11,6 +11,16 @@
 
 ---
 
+## [2.10.3] - 2026-12-31
+
+### Performance — faster return to Dashboard
+
+- **Below-the-fold dashboard widgets now mount lazily** (`DeferMount` + `IntersectionObserver`, 700px root margin, placeholder heights to avoid layout jumps). The first three visible widgets (hero, quick menu, stats) still render immediately; budget, charts (Recharts), waterfall chart, calendar heatmap, recent list and credit-card cards only mount when scrolled near the viewport. Measured on the demo data: returning to Dashboard on a 4×-throttled phone dropped from **~1.27s / 560ms longest task to ~0.54s / 107ms**, desktop ready time ~88ms with zero long tasks.
+- **Icon-only bottom-nav fan backdrop** now only renders while the fan is open; previously a full-screen `backdrop-blur` layer stayed mounted at opacity 0 on every mobile page.
+- Removed the leftover unused `Sparkline.tsx` file from the earlier sparkline experiment.
+
+---
+
 ## [2.10.2] - 2026-12-31
 
 ### Fixed

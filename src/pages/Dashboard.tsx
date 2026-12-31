@@ -9,6 +9,7 @@ import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
 import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { CountUp } from '@/components/common/CountUp'
+import { DeferMount } from '@/components/common/DeferMount'
 import { ProgressRing } from '@/components/common/ProgressRing'
 import { AnimatedSegmentedControl } from '@/components/common/AnimatedSegmentedControl'
 import { useCelebration } from '@/components/common/CelebrationProvider'
@@ -115,6 +116,18 @@ const WIDGET_LABELS: Record<string, string> = {
   calendar: 'ปฏิทินธุรกรรม',
   cards: 'บัตรเครดิต',
   recent: 'รายการล่าสุด',
+}
+
+/** Placeholder heights used until a below-the-fold widget mounts (avoids layout jumps). */
+const WIDGET_MIN_HEIGHT: Record<string, number> = {
+  budget: 300,
+  charts: 420,
+  waterfall: 380,
+  calendar: 420,
+  recent: 320,
+  cards: 260,
+  safeToSpend: 200,
+  forecast: 200,
 }
 
 /** Current time; wrapped so renders stay pure for the compiler. */
@@ -1207,8 +1220,8 @@ export function Dashboard() {
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
         {data.preferences.widgetOrder
-          .filter((key) => data.preferences.widgets[key] !== false)
-          .map((key) => {
+          .filter((key) => data.preferences.widgets[key] !== false && widgetMap[key])
+          .map((key, index) => {
             const widget = widgetMap[key]
             if (!widget) return null
             return (
@@ -1222,7 +1235,9 @@ export function Dashboard() {
                   WIDGET_LAYOUT[key] ?? 'md:col-span-2 lg:col-span-12'
                 )}
               >
-                {widget}
+                <DeferMount eager={index < 3} minHeight={WIDGET_MIN_HEIGHT[key] ?? 240}>
+                  {widget}
+                </DeferMount>
               </div>
             )
           })}

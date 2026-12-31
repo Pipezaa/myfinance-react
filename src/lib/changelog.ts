@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.10.3',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'กลับมาหน้า Dashboard เร็วขึ้นมาก: วิดเจ็ตด้านล่าง (กราฟ Waterfall ปฏิทิน รายการล่าสุด) จะโหลดเมื่อเลื่อนใกล้ถึงเท่านั้น',
+      'ลดงานพื้นหลังบนมือถือ: ฉากหลังของ fan menu โหลดเฉพาะตอนเปิด',
+    ],
+  },
+  {
     version: '2.10.2',
     date: '31 ธ.ค. 2026',
     items: [

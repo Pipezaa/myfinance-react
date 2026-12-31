@@ -72,14 +72,13 @@ export function BottomNav() {
 
   return (
     <>
-      <div
-        aria-hidden="true"
-        onClick={() => setFanOpen(false)}
-        className={cn(
-          'fixed inset-0 z-20 bg-black/25 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden',
-          fanOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
-        )}
-      />
+      {fanOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setFanOpen(false)}
+          className="fixed inset-0 z-20 bg-black/25 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
       <nav
         aria-label="เมนูหลัก"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 lg:hidden"
