@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Maximize2 } from 'lucide-react'
 import { CardStack } from '@/components/common/CardStack'
 import { imageDisplayUrl } from '@/components/common/AttachmentThumb'
@@ -48,6 +49,17 @@ export function SinglePhotoCard({
   )
 }
 
+/** Deterministic ±2.6° tilt + tiny vertical offset so stacked photos look scattered. */
+function deckTilt(seed: string): { tilt: number; offset: number } {
+  let hash = 7
+  for (let index = 0; index < seed.length; index += 1) {
+    hash = (hash * 31 + seed.charCodeAt(index)) % 100000
+  }
+  const tilt = (((hash % 13) - 6) / 6) * 2.6
+  const offset = ((Math.floor(hash / 13) % 3) - 1) * 3
+  return { tilt, offset }
+}
+
 /** Stacked photo deck for attachment previews; tap the front photo to open the lightbox. */
 export function PhotoDeck({ items, onOpen, className }: PhotoDeckProps) {
   const indexed = items.map((item, index) => ({ ...item, index }))
@@ -57,7 +69,9 @@ export function PhotoDeck({ items, onOpen, className }: PhotoDeckProps) {
       items={indexed}
       getKey={(item) => `${item.index}-${item.url.slice(0, 40)}`}
       getLabel={(item) => `รูปที่ ${item.index + 1} / ${items.length}`}
-      renderItem={(item, _index, active) => (
+      renderItem={(item, _index, active) => {
+        const { tilt, offset } = deckTilt(`${item.index}:${item.url.slice(0, 32)}`)
+        return (
         <button
           type="button"
           tabIndex={active ? 0 : -1}
@@ -71,16 +85,27 @@ export function PhotoDeck({ items, onOpen, className }: PhotoDeckProps) {
             className="photo-deck-img"
             loading="lazy"
             draggable={false}
+            style={
+              {
+                '--photo-tilt': `${tilt.toFixed(2)}deg`,
+                '--photo-offset': `${offset}px`,
+              } as CSSProperties
+            }
           />
-          <span className="photo-deck-badge">
-            {item.index + 1} / {items.length}
-          </span>
-          <span className="photo-deck-zoom">
-            <Maximize2 className="h-3 w-3" />
-            แตะเพื่อดูเต็มจอ
-          </span>
+          {active && (
+            <>
+              <span className="photo-deck-badge">
+                {item.index + 1} / {items.length}
+              </span>
+              <span className="photo-deck-zoom">
+                <Maximize2 className="h-3 w-3" />
+                แตะเพื่อดูเต็มจอ
+              </span>
+            </>
+          )}
         </button>
-      )}
+        )
+      }}
     />
   )
 }

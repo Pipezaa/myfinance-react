@@ -11,6 +11,15 @@
 
 ---
 
+## [2.11.1] - 2026-12-31
+
+### Changed / Fixed
+
+- **Photo deck redesign**: outer frame is now transparent (no background box or border); each photo is a rounded print (`border-radius`, soft drop shadow) with a deterministic slight random tilt (±2.6°) and tiny vertical offset so stacked photos look like scattered overlapping snapshots. The `1 / 2` badge and "แตะเพื่อดูเต็มจอ" hint only render on the front card, so peeks stay clean.
+- **Mobile lightbox swipe fixed**: removed native `pointerdown` / `touchstart` stopPropagation listeners on the lightbox root — they ran before React's portal listeners and swallowed all pointer events, so touch swipe (and pinch/pan) never fired. Swipe left/right, pinch-zoom and pan now work on touch; the underlying transaction dialog stays open behind the lightbox.
+
+---
+
 ## [2.11.0] - 2026-12-31
 
 ### Added — phase 2 polish (groups, charts, insights, skeleton, empty state, accent)

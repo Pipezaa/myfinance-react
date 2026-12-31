@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.11.1',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'Photo deck ดีไซน์ใหม่: กรอบนอกโปร่งใส ไม่มีพื้นหลัง รูปมุมมนมีเงาและเอียงสุ่มเล็กน้อยให้ดูเหมือนรูปซ้อนกัน',
+      'แก้ปัดซ้าย–ขวาใน lightbox บนมือถือไม่ได้ (pointer events ถูกกลืน) — ตอนนี้ปัดเปลี่ยนรูป หยิกซูม และลากได้ปกติ',
+    ],
+  },
+  {
     version: '2.11.0',
     date: '31 ธ.ค. 2026',
     items: [

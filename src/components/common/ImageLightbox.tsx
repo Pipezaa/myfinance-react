@@ -131,22 +131,11 @@ function LightboxView({
   const prevUrl = total > 1 ? state.urls[(state.index - 1 + total) % total] : null
   const nextUrl = total > 1 ? state.urls[(state.index + 1) % total] : null
 
-  // Radix Dialog uses document-level pointer handlers for outside-dismiss.
-  // Stop those events at the lightbox root so clicking the lightbox never closes
-  // the dialog underneath it.
-  useEffect(() => {
-    const element = rootRef.current
-    if (!element) return
-    const stop = (event: Event) => event.stopPropagation()
-    element.addEventListener('pointerdown', stop)
-    element.addEventListener('mousedown', stop)
-    element.addEventListener('touchstart', stop, { passive: true })
-    return () => {
-      element.removeEventListener('pointerdown', stop)
-      element.removeEventListener('mousedown', stop)
-      element.removeEventListener('touchstart', stop)
-    }
-  }, [])
+  // Radix Dialog outside-dismiss is handled by React's synthetic stopPropagation
+  // on the lightbox root (below). Do NOT add native pointerdown/touchstart
+  // listeners that stopPropagation here: React's portal listeners live on the
+  // portal container (body), so stopping native events at this element would
+  // swallow the lightbox's own pointer handlers and break touch swipe / pinch.
 
   useEffect(() => {
     setFailed(false)
