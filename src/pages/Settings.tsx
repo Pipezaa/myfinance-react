@@ -48,6 +48,8 @@ import {
   Palette,
   RotateCcw,
   Save,
+  Sparkles,
+  Star,
   Sun,
   User,
 } from 'lucide-react'
@@ -119,10 +121,164 @@ async function fileToAvatarDataUrl(file: File): Promise<string> {
   })
 }
 
+const FAVORITE_THEMES_KEY = 'myfin_favorite_themes'
+
+function LiveThemePreview() {
+  return (
+    <div className="mt-2 grid gap-3 rounded-ios border border-ios-gray-5 bg-ios-bg-secondary p-3 sm:grid-cols-[1.25fr_1fr] dark:border-gray-800 dark:bg-gray-900">
+      <div
+        className="hero-surface relative overflow-hidden rounded-ios-xl p-3 text-white shadow-ios-lg"
+        style={{
+          backgroundImage:
+            'linear-gradient(135deg, var(--color-ios-blue) 0%, color-mix(in srgb, var(--color-ios-blue) 62%, #111827) 58%, color-mix(in srgb, var(--color-ios-blue) 30%, #111827) 100%)',
+        }}
+      >
+        <p className="text-[10px] text-white/70">ยอดเงินคงเหลือ</p>
+        <p className="hero-amount mt-0.5 text-xl font-bold tracking-tight">฿527,550.94</p>
+        <div className="mt-2 flex items-center gap-1.5">
+          <span className="hero-action-primary rounded-full px-3 py-1 text-[10px] font-semibold">
+            เพิ่มรายการ
+          </span>
+          <span className="hero-action-secondary rounded-full px-3 py-1 text-[10px] font-semibold">
+            ดูรายการ
+          </span>
+        </div>
+        <div className="mt-2 grid grid-cols-3 gap-1.5 text-center">
+          {[
+            ['รายรับ', '฿85,500'],
+            ['รายจ่าย', '฿46,046'],
+            ['ออม', '46%'],
+          ].map(([label, value]) => (
+            <div key={label} className="hero-stat px-1.5 py-1">
+              <p className="text-[8px] text-white/70">{label}</p>
+              <p className="truncate text-[11px] font-semibold">{value}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="ios-card p-2.5">
+          <div className="flex items-center justify-between text-[10px]">
+            <span className="text-ios-label-tertiary">งบประมาณ</span>
+            <span className="font-semibold text-ios-label-primary">46%</span>
+          </div>
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-ios-gray-5">
+            <div className="h-full w-[46%] rounded-full bg-ios-blue" />
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="ios-card flex flex-col items-center justify-center gap-1 p-2.5">
+            <span className="text-[9px] text-ios-label-tertiary">ปุ่มหลัก</span>
+            <span className="w-full rounded-lg bg-ios-blue py-1 text-center text-[10px] font-semibold text-primary-foreground">
+              บันทึก
+            </span>
+          </div>
+          <div className="ios-card flex flex-col items-center justify-center gap-1 p-2.5">
+            <span className="text-[9px] text-ios-label-tertiary">ชิป</span>
+            <span className="flex gap-1">
+              <span className="h-2 w-2 rounded-full bg-ios-green" />
+              <span className="h-2 w-2 rounded-full bg-ios-red" />
+              <span className="h-2 w-2 rounded-full bg-ios-blue" />
+            </span>
+            <span className="rounded-full bg-ios-bg-secondary px-2 py-0.5 text-[9px] text-ios-label-secondary">
+              เงินสด
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Settings() {
   const data = useData()
   const { preferences, transactions, accounts, updatePreferences, toggleNotification, resetData, isLive } = data
-  const { theme, setTheme, visualTheme, setVisualTheme, fontId, setFontFamily, customBackground, setCustomBackground, clearCustomBackground } = useTheme()
+  const {
+    theme,
+    setTheme,
+    visualTheme,
+    setVisualTheme,
+    fontId,
+    setFontFamily,
+    customBackground,
+    setCustomBackground,
+    clearCustomBackground,
+    ambientEffects,
+    setAmbientEffects,
+  } = useTheme()
+
+  const [favoriteThemes, setFavoriteThemes] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return []
+    try {
+      const raw = JSON.parse(localStorage.getItem(FAVORITE_THEMES_KEY) ?? '[]')
+      return Array.isArray(raw)
+        ? raw.filter((id) => VISUAL_THEMES.some((item) => item.id === id))
+        : []
+    } catch {
+      return []
+    }
+  })
+
+  const toggleFavoriteTheme = (id: string) => {
+    setFavoriteThemes((prev) => {
+      const next = prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      try {
+        localStorage.setItem(FAVORITE_THEMES_KEY, JSON.stringify(next))
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
+  }
+
+  const renderThemeCard = (item: (typeof VISUAL_THEMES)[number]) => {
+    const active = visualTheme === item.id
+    const favorite = favoriteThemes.includes(item.id)
+    return (
+      <div key={item.id} className="group relative min-w-0">
+        <button
+          type="button"
+          aria-pressed={active}
+          onClick={() => setVisualTheme(item.id)}
+          className={cn(
+            'relative w-full overflow-hidden rounded-ios border-2 text-left transition-[border-color,box-shadow,transform] duration-200 [transition-timing-function:var(--ease-out)]',
+            active
+              ? 'border-ios-blue shadow-ios-lg'
+              : 'border-transparent hover:border-ios-gray-4'
+          )}
+        >
+          <span
+            className="block h-20 w-full bg-cover bg-center"
+            style={{ backgroundImage: visualThemeBackground(item) }}
+          />
+          <span className="flex items-center justify-between gap-1 bg-ios-card px-2 py-1.5">
+            <span className="truncate text-xs font-medium text-ios-label-primary">{item.name}</span>
+            {item.dark && (
+              <span className="rounded-full bg-ios-label-primary/10 px-1.5 text-[9px] text-ios-label-tertiary">
+                dark
+              </span>
+            )}
+            {active && <span className="h-2 w-2 shrink-0 rounded-full bg-ios-blue" />}
+          </span>
+        </button>
+        <button
+          type="button"
+          aria-label={favorite ? `ยกเลิกธีมโปรด ${item.name}` : `เพิ่ม ${item.name} เป็นธีมโปรด`}
+          aria-pressed={favorite}
+          onClick={(event) => {
+            event.stopPropagation()
+            toggleFavoriteTheme(item.id)
+          }}
+          className={cn(
+            'absolute right-1.5 top-1.5 z-10 flex h-6 w-6 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm transition-[opacity,transform] duration-150 active:scale-90',
+            favorite ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-visible:opacity-100'
+          )}
+        >
+          <Star className={cn('h-3.5 w-3.5', favorite && 'fill-amber-300 text-amber-300')} />
+        </button>
+      </div>
+    )
+  }
 
   const [displayName, setDisplayName] = useState(preferences.displayName)
   const [email, setEmail] = useState(preferences.email)
@@ -439,6 +595,33 @@ export function Settings() {
               <Separator />
 
               <div>
+                <div className="flex items-center justify-between gap-2">
+                  <Label>ตัวอย่างธีมปัจจุบัน</Label>
+                  <span className="text-xs text-ios-label-tertiary">อัปเดตทันทีเมื่อเปลี่ยนธีม</span>
+                </div>
+                <LiveThemePreview />
+              </div>
+
+              <div className="flex items-center justify-between gap-3 rounded-ios border border-ios-gray-5 bg-ios-bg-secondary p-3 dark:border-gray-800 dark:bg-gray-900">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-1.5 text-sm font-medium text-ios-label-primary">
+                    <Sparkles className="h-4 w-4 text-ios-purple" />
+                    เอฟเฟกต์เคลื่อนไหวตามธีม
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-ios-label-tertiary">
+                    กลีบซากุระ ฟองทะเล เมฆ ใบไม้ ฝน Matrix และแสง Neon — เบา ๆ ด้านหลังแอป (ปิดเองเมื่อลดการเคลื่อนไหว)
+                  </p>
+                </div>
+                <Switch
+                  checked={ambientEffects}
+                  onCheckedChange={setAmbientEffects}
+                  aria-label="เอฟเฟกต์เคลื่อนไหวตามธีม"
+                />
+              </div>
+
+              <Separator />
+
+              <div>
                 <div className="flex items-center justify-between">
                   <Label>ธีมสีสำเร็จรูป</Label>
                   <span className="text-xs text-ios-label-tertiary">
@@ -446,6 +629,19 @@ export function Settings() {
                   </span>
                 </div>
                 <div className="mt-2 space-y-3">
+                  {favoriteThemes.length > 0 && (
+                    <div>
+                      <p className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-ios-label-tertiary">
+                        <Star className="h-3 w-3 fill-amber-300 text-amber-300" />
+                        ธีมโปรด
+                      </p>
+                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                        {VISUAL_THEMES.filter((item) => favoriteThemes.includes(item.id)).map(
+                          renderThemeCard
+                        )}
+                      </div>
+                    </div>
+                  )}
                   {VISUAL_THEME_GROUPS.map((group) => {
                     const items = VISUAL_THEMES.filter((item) => visualThemeGroup(item) === group.id)
                     if (items.length === 0) return null
@@ -455,38 +651,7 @@ export function Settings() {
                           {group.label}
                         </p>
                         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
-                          {items.map((item) => {
-                            const active = visualTheme === item.id
-                            return (
-                              <button
-                                key={item.id}
-                                type="button"
-                                aria-pressed={active}
-                                onClick={() => setVisualTheme(item.id)}
-                                className={`group relative overflow-hidden rounded-ios border-2 text-left transition-[border-color,box-shadow,transform] duration-200 [transition-timing-function:var(--ease-out)] ${
-                                  active
-                                    ? 'border-ios-blue shadow-ios-lg'
-                                    : 'border-transparent hover:border-ios-gray-4'
-                                }`}
-                              >
-                                <span
-                                  className="block h-20 w-full bg-cover bg-center"
-                                  style={{ backgroundImage: visualThemeBackground(item) }}
-                                />
-                                <span className="flex items-center justify-between gap-1 bg-ios-card px-2 py-1.5">
-                                  <span className="truncate text-xs font-medium text-ios-label-primary">
-                                    {item.name}
-                                  </span>
-                                  {item.dark && (
-                                    <span className="rounded-full bg-ios-label-primary/10 px-1.5 text-[9px] text-ios-label-tertiary">
-                                      dark
-                                    </span>
-                                  )}
-                                  {active && <span className="h-2 w-2 shrink-0 rounded-full bg-ios-blue" />}
-                                </span>
-                              </button>
-                            )
-                          })}
+                          {items.map(renderThemeCard)}
                         </div>
                       </div>
                     )

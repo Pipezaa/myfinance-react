@@ -16,6 +16,7 @@ import { Sidebar } from '@/components/layout/Sidebar'
 import { Header } from '@/components/layout/Header'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { PullToRefresh } from '@/components/layout/PullToRefresh'
+import { ThemeAmbience } from '@/components/layout/ThemeAmbience'
 import { SyncBanner } from '@/components/layout/SyncStatus'
 import { Login } from '@/pages/Login'
 import { Toaster } from 'sonner'
@@ -80,6 +81,7 @@ function AppShell() {
 
   return (
     <div className="app-backdrop min-h-dvh">
+      <ThemeAmbience />
       <PullToRefresh />
       <Sidebar
         collapsed={sidebarCollapsed}
@@ -90,7 +92,7 @@ function AppShell() {
 
       <div
         className={cn(
-          'min-h-dvh transition-[padding] duration-300',
+          'relative z-10 min-h-dvh transition-[padding] duration-300',
           sidebarCollapsed ? 'lg:pl-[76px]' : 'lg:pl-64'
         )}
       >

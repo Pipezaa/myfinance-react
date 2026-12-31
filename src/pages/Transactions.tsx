@@ -13,6 +13,7 @@ import { primaryCategoryForTx } from '@/lib/types'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { CachedImage } from '@/components/common/CachedImage'
+import { imageDisplayUrl, isImageAttachmentUrl } from '@/components/common/AttachmentThumb'
 import { MultiSelectFilter, type MultiSelectOption } from '@/components/common/MultiSelectFilter'
 import { CustomDateRangeFields } from '@/components/common/CustomDateRangeFields'
 import { SortableTh } from '@/components/common/SortableHeader'
@@ -455,7 +456,9 @@ export function Transactions() {
               const toAccount = accounts.find((item) => item.id === tx.toAccountId)
               const txTags = tags.filter((tag) => tx.tagIds?.includes(tag.id))
               const timeLabel = tx.date.includes('T') ? tx.date.slice(11, 16) : ''
-              const attachmentCount = tx.images?.length ?? (tx.image ? 1 : 0)
+              const attachmentUrls = tx.images && tx.images.length > 0 ? tx.images : tx.image ? [tx.image] : []
+              const attachmentCount = attachmentUrls.length
+              const receiptUrls = attachmentUrls.filter(isImageAttachmentUrl).slice(0, 3)
               const paysCard = tx.type === 'transfer' && toAccount?.type === 'credit'
               const categoryItems =
                 tx.splits && tx.splits.length > 0
@@ -570,12 +573,28 @@ export function Transactions() {
                           <span className="text-ios-orange">ค้างชำระ</span>
                         )}
                         {paysCard && <span className="text-ios-blue">ชำระบัตร</span>}
-                        {attachmentCount > 0 && (
-                          <span className="inline-flex items-center gap-0.5">
-                            <Paperclip className="h-3 w-3" />
-                            {attachmentCount}
-                          </span>
-                        )}
+                        {attachmentCount > 0 &&
+                          (receiptUrls.length > 0 ? (
+                            <span className="inline-flex items-center gap-1">
+                              <span className="flex -space-x-1.5">
+                                {receiptUrls.map((url, index) => (
+                                  <img
+                                    key={`${url.slice(0, 24)}-${index}`}
+                                    src={imageDisplayUrl(url)}
+                                    alt=""
+                                    loading="lazy"
+                                    className="h-6 w-6 rounded-md border border-white object-cover shadow-sm dark:border-gray-900"
+                                  />
+                                ))}
+                              </span>
+                              {attachmentCount > 3 && <span>+{attachmentCount - 3}</span>}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-0.5">
+                              <Paperclip className="h-3 w-3" />
+                              {attachmentCount}
+                            </span>
+                          ))}
                       </span>
                       {txTags.length > 0 && (
                         <span className="mt-1 flex flex-wrap gap-1">

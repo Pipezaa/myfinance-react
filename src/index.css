@@ -3546,6 +3546,291 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   animation-duration: 120ms;
 }
 
+/* ---------- Credit-card realism (tilt, glare, chip, flip) ---------- */
+.credit-card-tilt {
+  perspective: 1200px;
+  transition: transform 260ms var(--ease-out);
+  will-change: transform;
+}
+
+.credit-card-3d {
+  display: grid;
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.credit-card-3d > * {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.credit-card-3d.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.credit-card-back {
+  transform: rotateY(180deg);
+}
+
+.credit-card-face {
+  aspect-ratio: 1.586 / 1;
+  box-shadow: var(--shadow-ios-lg);
+}
+
+.credit-card-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  background: radial-gradient(
+    55% 55% at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(255, 255, 255, 0.1) 38%,
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 260ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .credit-card-tilt:hover .credit-card-glare {
+    opacity: 1;
+  }
+}
+
+:root[data-theme="luxury"] .credit-card-glare {
+  background: radial-gradient(
+    55% 55% at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgba(255, 224, 150, 0.55) 0%,
+    rgba(255, 200, 80, 0.18) 40%,
+    transparent 70%
+  );
+}
+
+:root[data-theme="neon"] .credit-card-glare {
+  background: conic-gradient(
+    from 160deg at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgba(56, 189, 248, 0.35),
+    rgba(232, 121, 249, 0.35),
+    rgba(34, 211, 238, 0.3),
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+}
+
+.card-chip {
+  position: relative;
+  display: inline-block;
+  width: 30px;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #f7e7b2 0%, #d9b25f 45%, #f2d489 65%, #b98a32 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.card-chip::before,
+.card-chip::after {
+  content: "";
+  position: absolute;
+  background: rgba(120, 82, 20, 0.55);
+}
+
+.card-chip::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-0.5px);
+}
+
+.card-chip::after {
+  top: 4px;
+  bottom: 4px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-0.5px);
+}
+
+@media (min-width: 640px) {
+  .card-chip {
+    width: 36px;
+    height: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .credit-card-tilt,
+  .credit-card-3d {
+    transition: none !important;
+  }
+}
+
+/* ---------- Hero sparkline ---------- */
+.sparkline-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: sparkline-draw 1100ms var(--ease-enter) 180ms forwards;
+}
+
+@keyframes sparkline-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Sticky header compact on scroll ---------- */
+.header-scrolled {
+  box-shadow: 0 8px 24px -20px rgba(0, 0, 0, 0.35);
+}
+
+/* ---------- Quick-add fan menu ---------- */
+.fan-action {
+  min-width: 112px;
+  justify-content: flex-start;
+}
+
+/* ---------- Per-theme ambience (behind app content) ---------- */
+.theme-ambience {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.theme-ambience i {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--size);
+  height: var(--size);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: ambience-fall var(--dur) linear var(--delay) infinite;
+}
+
+@keyframes ambience-fall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+  }
+  12% {
+    opacity: 0.55;
+  }
+  88% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), 108vh, 0) rotate(220deg);
+  }
+}
+
+@keyframes ambience-rise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12vh, 0);
+  }
+  15% {
+    opacity: 0.5;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift), -110vh, 0);
+  }
+}
+
+@keyframes ambience-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(-18vw, 0, 0) scale(1);
+  }
+  15% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(112vw, 0, 0) scale(1.12);
+  }
+}
+
+/* Sakura: falling petals */
+.theme-ambience[data-kind="sakura"] i {
+  width: calc(var(--size) * 1.5);
+  height: var(--size);
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, rgba(255, 183, 206, 0.95), rgba(244, 114, 158, 0.7));
+  animation-name: ambience-fall;
+}
+
+/* Ocean: rising bubbles */
+.theme-ambience[data-kind="ocean"] i {
+  border-radius: 999px;
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.8), rgba(125, 211, 252, 0.28) 55%, transparent 72%);
+  box-shadow: inset 0 0 0 1px rgba(186, 230, 253, 0.45);
+  animation-name: ambience-rise;
+  top: auto;
+  bottom: 0;
+}
+
+/* Sky: drifting soft clouds */
+.theme-ambience[data-kind="sky"] i {
+  top: var(--y);
+  width: calc(var(--size) * 14);
+  height: calc(var(--size) * 4.5);
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25) 60%, transparent);
+  filter: blur(3px);
+  animation-name: ambience-drift;
+  animation-timing-function: ease-in-out;
+}
+
+/* Forest: falling leaves */
+.theme-ambience[data-kind="forest"] i {
+  width: calc(var(--size) * 1.4);
+  height: var(--size);
+  border-radius: 0 100% 0 100%;
+  background: linear-gradient(135deg, rgba(134, 239, 172, 0.8), rgba(22, 163, 74, 0.55));
+  animation-name: ambience-fall;
+}
+
+/* Matrix: green data streaks */
+.theme-ambience[data-kind="matrix"] i {
+  width: 1.5px;
+  height: calc(var(--size) * 7);
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, rgba(34, 197, 94, 0.85) 55%, rgba(190, 255, 214, 0.95));
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.55);
+  animation-name: ambience-fall;
+  animation-timing-function: linear;
+}
+
+/* Neon: glowing motes */
+.theme-ambience[data-kind="neon"] i {
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(232, 121, 249, 0.75) 35%, transparent 72%);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.55);
+  animation-name: ambience-rise;
+  top: auto;
+  bottom: 0;
+}
+
+.theme-ambience[data-kind="neon"] i:nth-child(2n) {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.95), rgba(34, 211, 238, 0.75) 35%, transparent 72%);
+  box-shadow: 0 0 10px rgba(232, 121, 249, 0.55);
+}
+
+/* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme] .hero-surface .hero-orb,
   :root[data-theme="luxury"] .hero-surface::after,
@@ -3556,8 +3841,18 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   .form-error-slide,
   .card-stack-item,
   .ios-bottom-bar a[aria-current="page"] svg,
-  [role="checkbox"][data-state="checked"] svg {
+  [role="checkbox"][data-state="checked"] svg,
+  .sparkline-line,
+  .theme-ambience i {
     animation: none !important;
     transition: none !important;
+  }
+
+  .sparkline-line {
+    stroke-dashoffset: 0;
+  }
+
+  .theme-ambience {
+    display: none;
   }
 }

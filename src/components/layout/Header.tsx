@@ -87,6 +87,14 @@ export function Header({ onMenuClick }: HeaderProps) {
   const [alertsLoaded, setAlertsLoaded] = useState(false)
   const [notificationsOpen, setNotificationsOpen] = useState(false)
   const [resetDemoOpen, setResetDemoOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
 
   // Restore which alerts this device already read, then persist every change.
   useEffect(() => {
@@ -251,8 +259,18 @@ export function Header({ onMenuClick }: HeaderProps) {
   const ThemeIcon = theme === 'light' ? Sun : theme === 'dark' ? Moon : Monitor
 
   return (
-    <header className="sticky top-0 z-30 border-b border-ios-gray-5 bg-ios-bg-primary/85 backdrop-blur-xl">
-      <div className="flex h-16 items-center gap-3 px-4 md:px-6">
+    <header
+      className={cn(
+        'sticky top-0 z-30 border-b border-ios-gray-5 bg-ios-bg-primary/85 backdrop-blur-xl transition-[background-color,box-shadow] duration-200',
+        scrolled && 'header-scrolled'
+      )}
+    >
+      <div
+        className={cn(
+          'flex items-center gap-3 px-4 transition-[height] duration-200 [transition-timing-function:var(--ease-out)] md:px-6',
+          scrolled ? 'h-14' : 'h-16'
+        )}
+      >
         <button
           type="button"
           onClick={onMenuClick}
@@ -264,7 +282,12 @@ export function Header({ onMenuClick }: HeaderProps) {
 
         <div className="min-w-0 flex-1">
           <div className="flex min-w-0 items-center gap-2">
-            <h1 className="truncate text-lg font-bold text-ios-label-primary md:text-xl">
+            <h1
+              className={cn(
+                'truncate font-bold text-ios-label-primary transition-[font-size] duration-200 [transition-timing-function:var(--ease-out)]',
+                scrolled ? 'text-base md:text-lg' : 'text-lg md:text-xl'
+              )}
+            >
               {active?.label ?? extraTitle}
             </h1>
             {!data.isLive && (

@@ -11,6 +11,21 @@
 
 ---
 
+## [2.10.0] - 2026-12-31
+
+### Added — credit-card realism pack, live theme preview, fan quick-add, image zoom & theme ambience
+
+- **Credit-card realism pack** (`CreditCardFace`): EMV-style gold chip, contactless icon, masked card number (`•••• •••• •••• 5827`, stable per-card), subtle pointer tilt with moving glare/foil sheen (Luxury gold, Neon holo), and a one-tap 3D flip to a card back showing limit, usage, statement date, due date and outstanding balance.
+- **Hero 30-day net-worth sparkline** in the dashboard hero (compact, theme-aware `currentColor`, animated draw; hidden on the smallest screens).
+- **Settings → Appearance**: live mini-dashboard preview rendered with the active theme's real tokens, favourite-theme stars (stored locally, favourites row shown first), and a toggle for per-theme ambient effects.
+- **Bottom-nav quick-add fan**: the centre + button now opens a fan of รายรับ / รายจ่าย / โอนเงิน / ลงทุน actions with staggered enter, backdrop dismiss, Escape, and rotate-to-× morph.
+- **Theme ambience** (Sakura petals, Ocean bubbles, Sky clouds, Forest leaves, Matrix data streaks, Neon motes) — CSS transform/opacity only, off under `prefers-reduced-motion`, toggleable in Settings.
+- **Lightbox zoom**: double-click / double-tap to zoom around the tapped point, pinch-to-zoom with two fingers, drag to pan while zoomed, plus a toolbar zoom button (works for single and multi-image galleries).
+- **Transaction list mini receipt strip**: up to 3 attachment thumbnails inline on mobile rows (desktop keeps the paperclip count).
+- **Sticky header compacts** its height and title size on scroll with a soft shadow.
+
+---
+
 ## [2.9.3] - 2026-12-31
 
 ### Improved — credit-card proportion face + master-image watermark

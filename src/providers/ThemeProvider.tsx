@@ -25,6 +25,9 @@ interface ThemeContextType {
   customBackground: string | null
   setCustomBackground: (background: string | null) => void
   clearCustomBackground: () => void
+  /** Subtle per-theme ambient decoration behind the app (petals, bubbles, ...). */
+  ambientEffects: boolean
+  setAmbientEffects: (enabled: boolean) => void
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
@@ -33,6 +36,7 @@ const MODE_KEY = 'theme'
 const VISUAL_KEY = 'myfin_visual_theme'
 const FONT_KEY = 'myfin_font_family'
 const CUSTOM_BG_KEY = 'myfin_custom_background'
+const AMBIENT_KEY = 'myfin_ambient_effects'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -59,6 +63,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   })
 
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light')
+  const [ambientEffects, setAmbientEffectsState] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        return localStorage.getItem(AMBIENT_KEY) !== 'off'
+      } catch {
+        return true
+      }
+    }
+    return true
+  })
   const [customBackground, setCustomBackgroundState] = useState<string | null>(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -202,6 +216,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   const clearCustomBackground = () => setCustomBackground(null)
 
+  const setAmbientEffects = (enabled: boolean) => {
+    setAmbientEffectsState(enabled)
+    try {
+      localStorage.setItem(AMBIENT_KEY, enabled ? 'on' : 'off')
+    } catch {
+      /* ignore */
+    }
+  }
+
   const setFontFamily = (next: string) => {
     const safe = isFontId(next) ? next : 'theme'
     setFontIdState(safe)
@@ -235,6 +258,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         customBackground,
         setCustomBackground,
         clearCustomBackground,
+        ambientEffects,
+        setAmbientEffects,
       }}
     >
       {children}

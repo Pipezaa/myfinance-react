@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { NAV_ITEMS } from '@/lib/nav'
@@ -10,7 +10,18 @@ import {
   SheetTitle,
   SheetDescription,
 } from '@/components/ui/sheet'
-import { LayoutDashboard, LayoutGrid, List, PieChart, Plus, Search } from 'lucide-react'
+import {
+  ArrowDownRight,
+  ArrowLeftRight,
+  ArrowUpRight,
+  LayoutDashboard,
+  LayoutGrid,
+  List,
+  PieChart,
+  Plus,
+  Search,
+  TrendingUp,
+} from 'lucide-react'
 
 /**
  * Icon-only bar: ภาพรวม · รายการ · [เพิ่ม] · รายงาน · เพิ่มเติม.
@@ -26,11 +37,32 @@ const TABS = [
 const SLOT_COUNT = 5
 const MORE_SLOT = 4
 
+const FAN_ACTIONS = [
+  { id: 'income', label: 'รายรับ', icon: ArrowUpRight, tone: 'bg-ios-green' },
+  { id: 'expense', label: 'รายจ่าย', icon: ArrowDownRight, tone: 'bg-ios-red' },
+  { id: 'transfer', label: 'โอนเงิน', icon: ArrowLeftRight, tone: 'bg-ios-blue' },
+  { id: 'invest', label: 'ลงทุน', icon: TrendingUp, tone: 'bg-ios-purple' },
+] as const
+
 export function BottomNav() {
   const [moreOpen, setMoreOpen] = useState(false)
+  const [fanOpen, setFanOpen] = useState(false)
   const { openAdd } = useTxDialog()
   const navigate = useNavigate()
   const location = useLocation()
+
+  useEffect(() => {
+    setFanOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!fanOpen) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setFanOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [fanOpen])
 
   const activeTab = TABS.find(
     (tab) => location.pathname === tab.href || location.pathname.startsWith(`${tab.href}/`)
@@ -40,6 +72,14 @@ export function BottomNav() {
 
   return (
     <>
+      <div
+        aria-hidden="true"
+        onClick={() => setFanOpen(false)}
+        className={cn(
+          'fixed inset-0 z-20 bg-black/25 backdrop-blur-[2px] transition-opacity duration-200 lg:hidden',
+          fanOpen ? 'opacity-100' : 'pointer-events-none opacity-0'
+        )}
+      />
       <nav
         aria-label="เมนูหลัก"
         className="pointer-events-none fixed inset-x-0 bottom-0 z-30 lg:hidden"
@@ -72,15 +112,61 @@ export function BottomNav() {
             <TabLink tab={TABS[0]} active={activeTab?.id === TABS[0].id} />
             <TabLink tab={TABS[1]} active={activeTab?.id === TABS[1].id} />
 
-            {/* Centre action: the only raised, coloured control. */}
+            {/* Centre action: opens the quick-add fan (รายรับ / รายจ่าย / โอน / ลงทุน). */}
             <div className="relative flex justify-center">
+              <div
+                className={cn(
+                  'absolute bottom-[58px] left-1/2 z-30 flex -translate-x-1/2 flex-col-reverse items-center gap-2',
+                  fanOpen ? 'pointer-events-auto' : 'pointer-events-none'
+                )}
+              >
+                {FAN_ACTIONS.map((action, index) => {
+                  const Icon = action.icon
+                  return (
+                    <button
+                      key={action.id}
+                      type="button"
+                      tabIndex={fanOpen ? 0 : -1}
+                      onClick={() => {
+                        setFanOpen(false)
+                        if (action.id === 'invest') navigate('/investments')
+                        else openAdd(action.id as 'income' | 'expense' | 'transfer')
+                      }}
+                      style={{ transitionDelay: fanOpen ? `${index * 45}ms` : '0ms' }}
+                      className={cn(
+                        'fan-action flex items-center gap-2 rounded-full border border-ios-gray-5 bg-ios-card px-3 py-1.5 text-xs font-semibold text-ios-label-primary shadow-ios transition-[transform,opacity] duration-200 [transition-timing-function:var(--ease-enter)]',
+                        fanOpen
+                          ? 'translate-y-0 scale-100 opacity-100'
+                          : 'translate-y-3 scale-90 opacity-0'
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'flex h-7 w-7 items-center justify-center rounded-full text-white',
+                          action.tone
+                        )}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      {action.label}
+                    </button>
+                  )
+                })}
+              </div>
               <button
                 type="button"
-                onClick={() => openAdd('expense')}
+                onClick={() => setFanOpen((prev) => !prev)}
                 aria-label="เพิ่มรายการใหม่"
+                aria-expanded={fanOpen}
                 className="ios-fab -mt-6 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-gradient-to-br from-ios-blue to-ios-indigo text-white shadow-[0_8px_20px_-6px_var(--color-ios-blue)] ring-[3px] ring-ios-bg-primary/70 transition-transform duration-150 [transition-timing-function:var(--ease-out)] hover:brightness-105 active:scale-95 motion-reduce:transition-none"
               >
-                <Plus className="h-6 w-6" strokeWidth={2.6} />
+                <Plus
+                  className={cn(
+                    'h-6 w-6 transition-transform duration-200 [transition-timing-function:var(--ease-out)]',
+                    fanOpen && 'rotate-45'
+                  )}
+                  strokeWidth={2.6}
+                />
               </button>
             </div>
 
