@@ -18,7 +18,7 @@ import {
   accountBalanceAsOf,
   assetStats,
   autoTrendBucket,
-  balanceSheet,
+  netWorthTrend,
   budgetStatuses,
   cardCycle,
   categoryBreakdown,
@@ -191,22 +191,7 @@ export function Dashboard() {
     .filter((account) => account.type === 'credit')
     .reduce((sum, account) => sum + creditUsed(data, account.id), 0)
   const netWorth = cash + investmentValue - cardDebt
-  const netWorthSeries = useMemo(() => {
-    const now = new Date()
-    const series: number[] = []
-    for (let offset = 29; offset >= 0; offset -= 1) {
-      const day = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() - offset,
-        23,
-        59,
-        59
-      )
-      series.push(balanceSheet(data, day).equity)
-    }
-    return series
-  }, [data])
+  const netWorthSeries = useMemo(() => netWorthTrend(data, 30), [data])
   const savingsRate = income > 0 ? Math.round(((income - expense) / income) * 100) : 0
   const savingsGoal = Math.min(100, Math.max(0, preferences.savingsGoal || 0))
   const goals = budgetStatuses(data)

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  balanceSheet,
   budgetStatuses,
   cashFlowStatement,
   categoryBreakdown,
@@ -8,6 +9,7 @@ import {
   latestRecordedTransactions,
   liabilityRemainingAsOf,
   monthlyTotals,
+  netWorthTrend,
 } from './analytics'
 import type { Account, AppState, Budget, Category, InvestmentTx, Liability, Transaction } from './types'
 
@@ -624,5 +626,48 @@ describe('latestRecordedTransactions', () => {
 
     expect(latestRecordedTransactions(rows, 6, now).map((tx) => tx.id)).toEqual(['today', 'past'])
     expect(latestRecordedTransactions(rows, 1, now).map((tx) => tx.id)).toEqual(['today'])
+  })
+})
+
+describe('netWorthTrend', () => {
+  it('matches balanceSheet().equity at the last point and returns the requested day count', () => {
+    const state = makeState({
+      accounts: [
+        {
+          id: 'cash',
+          name: 'Cash',
+          type: 'cash',
+          status: 'Active',
+          initialBalance: 1000,
+        } as Account,
+        {
+          id: 'card',
+          name: 'Card',
+          type: 'credit',
+          status: 'Active',
+          initialBalance: 0,
+          creditLimit: 50000,
+        } as Account,
+      ],
+      transactions: [
+        makeTx({ id: 't1', date: '2026-12-20T10:00', type: 'expense', accountId: 'cash', amount: 200 }),
+        makeTx({ id: 't2', date: '2026-12-21T10:00', type: 'expense', accountId: 'card', amount: 300 }),
+        makeTx({ id: 't3', date: '2026-12-22T10:00', type: 'transfer', accountId: 'cash', toAccountId: 'card', amount: 100 }),
+      ],
+      liabilities: [
+        {
+          id: 'loan',
+          name: 'Loan',
+          remaining: 5000,
+          startDate: '2026-12-25',
+          payments: [{ id: 'p1', date: '2026-12-28T10:00', amount: 500, principal: 500 }],
+        } as Liability,
+      ],
+    })
+    const now = new Date(2026, 11, 30, 12)
+    const trend = netWorthTrend(state, 30, now)
+    expect(trend).toHaveLength(30)
+    const endOfDay = new Date(2026, 11, 30, 23, 59, 59, 999)
+    expect(trend[trend.length - 1]).toBeCloseTo(balanceSheet(state, endOfDay).equity, 2)
   })
 })

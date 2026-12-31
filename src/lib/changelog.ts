@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.10.1',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'แก้ dropdown ตัวเลือกบัญชี/ชำระจากบัญชี แสดงครบทุกตัวเลือก (เดิมเห็นแค่ตัวแรก)',
+      'กลับมาหน้า Dashboard ลื่นขึ้น: คำนวณเส้น sparkline 30 วันแบบรวดเร็วไม่บล็อกหน้า',
+      'การ์ดเครดิตพลิกกลับด้านหน้าได้แล้ว (ปุ่มหมุนกลับทำงานจริง)',
+    ],
+  },
+  {
     version: '2.10.0',
     date: '31 ธ.ค. 2026',
     items: [

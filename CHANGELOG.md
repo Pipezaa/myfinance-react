@@ -11,6 +11,16 @@
 
 ---
 
+## [2.10.1] - 2026-12-31
+
+### Fixed
+
+- **Dropdown options were clipped to one row**: `SelectContent` viewport had `h-[var(--radix-select-trigger-height)]`, so selects like "ชำระจากบัญชี / บัญชี" only showed the first option (เงินสด) and the rest were unreachable. Removed the height restriction so all options render (Radix Select now grows to content and scrolls when tall).
+- **Dashboard back-navigation lag**: the hero sparkline was calling the full `balanceSheet` 30 times on mount (creating Sets and re-parsing dates per account per day). Added a fast `netWorthTrend()` analytics helper that parses dates once and sweeps balances/asset values/liabilities; the last point is verified against `balanceSheet().equity` in tests.
+- **Credit card could not flip back**: the hidden front face still intercepted pointer events over the back face. Both faces now toggle `pointer-events: none` + `inert`/`aria-hidden` depending on which side is visible, so the "พลิกกลับด้านหน้า" button works reliably.
+
+---
+
 ## [2.10.0] - 2026-12-31
 
 ### Added — credit-card realism pack, live theme preview, fan quick-add, image zoom & theme ambience

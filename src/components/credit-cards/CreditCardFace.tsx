@@ -84,7 +84,11 @@ export function CreditCardFace({
     >
       <div className={cn('credit-card-3d', flipped && 'is-flipped')}>
         {/* Front */}
-        <div className={faceClasses}>
+        <div
+          className={cn(faceClasses, flipped && 'pointer-events-none')}
+          aria-hidden={flipped}
+          inert={flipped || undefined}
+        >
           {card.image && (
             <img
               src={card.image}
@@ -189,7 +193,11 @@ export function CreditCardFace({
         </div>
 
         {/* Back */}
-        <div className={cn(faceClasses, 'credit-card-back')}>
+        <div
+          className={cn(faceClasses, 'credit-card-back', !flipped && 'pointer-events-none')}
+          aria-hidden={!flipped}
+          inert={!flipped || undefined}
+        >
           {card.image && (
             <img
               src={card.image}
