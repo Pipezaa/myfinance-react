@@ -7,6 +7,13 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.9.2',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'รูปแนบเดียวในรายละเอียดรายการแสดงเป็นกรอบรูปเต็ม宽度 พื้นหลังภาพเบลอ + badge 1 รูป + hint แตะดูเต็มจอ (ไม่ครอปรูป)',
+    ],
+  },
+  {
     version: '2.9.1',
     date: '31 ธ.ค. 2026',
     items: [

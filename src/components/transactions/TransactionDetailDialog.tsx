@@ -6,7 +6,7 @@ import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { CachedImage } from '@/components/common/CachedImage'
 import { AttachmentThumb, isImageAttachmentUrl } from '@/components/common/AttachmentThumb'
-import { PhotoDeck } from '@/components/common/PhotoDeck'
+import { PhotoDeck, SinglePhotoCard } from '@/components/common/PhotoDeck'
 import { LocationMap } from '@/components/common/LocationMap'
 import { useLightbox } from '@/components/common/ImageLightbox'
 import { SortableTh } from '@/components/common/SortableHeader'
@@ -582,6 +582,33 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
                       openLightbox(
                         imageEntries.map((entry) => entry.url),
                         index,
+                        imageEntries.map((entry) => entry.caption)
+                      )
+                    }
+                  />
+                  {nonImageEntries.length > 0 && (
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {nonImageEntries.map((entry) => (
+                        <div key={`${entry.index}-${entry.url.slice(0, 24)}`} className="min-w-0">
+                          <AttachmentThumb
+                            url={entry.url}
+                            alt={`เอกสารแนบ ${entry.index + 1}`}
+                            fallbackLabel={`เปิดเอกสารแนบ ${entry.index + 1}`}
+                            imageClassName="max-h-56 w-full rounded-ios object-cover ring-1 ring-black/5 transition hover:opacity-90"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : imageEntries.length === 1 ? (
+                <>
+                  <SinglePhotoCard
+                    item={{ url: imageEntries[0].url, caption: imageEntries[0].caption }}
+                    onOpen={() =>
+                      openLightbox(
+                        imageEntries.map((entry) => entry.url),
+                        0,
                         imageEntries.map((entry) => entry.caption)
                       )
                     }

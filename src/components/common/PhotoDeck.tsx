@@ -14,6 +14,40 @@ interface PhotoDeckProps {
   className?: string
 }
 
+/** Single photo attachment: framed full-width preview with blurred ambient backdrop + zoom hint. */
+export function SinglePhotoCard({
+  item,
+  onOpen,
+  className,
+}: {
+  item: PhotoDeckItem
+  onOpen: () => void
+  className?: string
+}) {
+  const src = imageDisplayUrl(item.url)
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={`photo-single-card ${className ?? ''}`}
+      aria-label="เปิดรูปเต็มจอ"
+    >
+      <img src={src} alt="" aria-hidden="true" className="photo-single-glow" draggable={false} />
+      <img
+        src={src}
+        alt={item.alt ?? item.caption ?? 'รูปภาพ'}
+        className="photo-single-img"
+        draggable={false}
+      />
+      <span className="photo-deck-badge">1 รูป</span>
+      <span className="photo-deck-zoom">
+        <Maximize2 className="h-3 w-3" />
+        แตะเพื่อดูเต็มจอ
+      </span>
+    </button>
+  )
+}
+
 /** Stacked photo deck for attachment previews; tap the front photo to open the lightbox. */
 export function PhotoDeck({ items, onOpen, className }: PhotoDeckProps) {
   const indexed = items.map((item, index) => ({ ...item, index }))

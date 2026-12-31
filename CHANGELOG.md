@@ -11,6 +11,15 @@
 
 ---
 
+## [2.9.2] - 2026-12-31
+
+### Improved — single-image attachment preview
+
+- Attachments with exactly **1 image** no longer fall back to the old small cropped thumbnail: they now use **`SinglePhotoCard`** — full-width framed photo (dark neutral surface, theme border/shadow, rounded `--radius-ios-lg`), a **blurred ambient copy of the photo** as backdrop, the image shown uncropped (`object-contain`) with a soft drop shadow, a `1 รูป` badge and a “แตะเพื่อดูเต็มจอ” zoom hint. Tapping opens the fullscreen lightbox.
+- Non-image attachments (PDF etc.) still show as file rows below the photo; multiple images keep the stacked Photo Deck.
+
+---
+
 ## [2.9.1] - 2026-12-31
 
 ### Added — Photo Deck, stacked lightbox, Liabilities card stack
