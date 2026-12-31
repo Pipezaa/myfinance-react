@@ -9,6 +9,7 @@ import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
 import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { CountUp } from '@/components/common/CountUp'
+import { Sparkline } from '@/components/common/Sparkline'
 import { DeferMount } from '@/components/common/DeferMount'
 import { ProgressRing } from '@/components/common/ProgressRing'
 import { AnimatedSegmentedControl } from '@/components/common/AnimatedSegmentedControl'
@@ -67,6 +68,7 @@ import {
   ChevronUp,
   CreditCard,
   GripVertical,
+  Lightbulb,
   PiggyBank,
   Settings2,
   Sparkles,
@@ -562,6 +564,7 @@ export function Dashboard() {
       }}
       className="hero-surface relative overflow-hidden rounded-ios-xl p-4 text-white shadow-ios-lg sm:p-5"
     >
+      <div className="hero-mesh pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="hero-orb hero-orb-1 pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full" />
       <div className="hero-orb hero-orb-2 pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full" />
 
@@ -706,66 +709,105 @@ export function Dashboard() {
     </div>
   )
 
+  const incomeSeries = trend.map((point) => point.income)
+  const expenseSeries = trend.map((point) => point.expense)
+  let runningNet = 0
+  const netSeries = trend.map((point) => {
+    runningNet += point.income - point.expense
+    return runningNet
+  })
+  const savingsSeries = trend.map((point) =>
+    point.income > 0 ? ((point.income - point.expense) / point.income) * 100 : 0
+  )
+  const topExpense = expenseBreakdown[0]
+  const topExpenseShare = topExpense && expense > 0 ? Math.round((topExpense.amount / expense) * 100) : 0
+
   const stats = (
-    <div key="stats" className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-      {([
-        { label: 'รายรับ', value: income, kind: 'money', tone: 'text-ios-green' },
-        { label: 'รายจ่าย', value: expense, kind: 'money', tone: 'text-ios-red' },
-        { label: 'คงเหลือ', value: income - expense, kind: 'signed', tone: 'text-ios-blue' },
-        {
-          label: 'ออม',
-          value: savingsRate,
-          kind: 'percent',
-          tone:
-            savingsRate >= savingsGoal
-              ? 'text-ios-green'
-              : savingsRate < 0
-                ? 'text-ios-red'
-                : 'text-ios-purple',
-          hint: savingsGoal > 0 ? `เป้า ${savingsGoal}%` : undefined,
-        },
-      ] as Array<{
-        label: string
-        value: number
-        kind: 'money' | 'signed' | 'percent'
-        tone: string
-        hint?: string
-      }>).map((item) => (
-        <div key={item.label} className="ios-card p-3">
-          <p className="text-[11px] font-medium text-ios-label-tertiary">{item.label}</p>
-          {item.kind === 'percent' && item.value >= 0 ? (
-            <div className="mt-1 flex items-center justify-between gap-2">
-              <ProgressRing
-                value={item.value}
-                size={52}
-                stroke={5}
-                indicatorClassName={item.tone}
-              >
-                <CountUp
-                  value={item.value}
-                  format={(next) => `${Math.round(next)}%`}
-                  className="text-[10px] font-bold"
-                />
-              </ProgressRing>
-              {item.hint && <p className="text-[10px] text-ios-label-tertiary">{item.hint}</p>}
-            </div>
-          ) : (
-            <>
-              <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>
-                <CountUp
-                  value={item.value}
-                  format={(next) =>
-                    item.kind === 'percent'
-                      ? `${Math.round(next)}%`
-                      : formatMoney(next, preferences, { sign: item.kind === 'signed' })
-                  }
-                />
-              </p>
-              {item.hint && <p className="mt-0.5 text-[10px] text-ios-label-tertiary">{item.hint}</p>}
-            </>
-          )}
+    <div key="stats" className="space-y-3">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {([
+          { label: 'รายรับ', value: income, kind: 'money', tone: 'text-ios-green', spark: incomeSeries },
+          { label: 'รายจ่าย', value: expense, kind: 'money', tone: 'text-ios-red', spark: expenseSeries },
+          { label: 'คงเหลือ', value: income - expense, kind: 'signed', tone: 'text-ios-blue', spark: netSeries },
+          {
+            label: 'ออม',
+            value: savingsRate,
+            kind: 'percent',
+            tone:
+              savingsRate >= savingsGoal
+                ? 'text-ios-green'
+                : savingsRate < 0
+                  ? 'text-ios-red'
+                  : 'text-ios-purple',
+            hint: savingsGoal > 0 ? `เป้า ${savingsGoal}%` : undefined,
+            spark: savingsSeries,
+          },
+        ] as Array<{
+          label: string
+          value: number
+          kind: 'money' | 'signed' | 'percent'
+          tone: string
+          hint?: string
+          spark: number[]
+        }>).map((item) => (
+          <div key={item.label} className="ios-card p-3">
+            <p className="text-[11px] font-medium text-ios-label-tertiary">{item.label}</p>
+            {item.kind === 'percent' && item.value >= 0 ? (
+              <>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <ProgressRing
+                    value={item.value}
+                    size={52}
+                    stroke={5}
+                    indicatorClassName={item.tone}
+                  >
+                    <CountUp
+                      value={item.value}
+                      format={(next) => `${Math.round(next)}%`}
+                      className="text-[10px] font-bold"
+                    />
+                  </ProgressRing>
+                  {item.hint && <p className="text-[10px] text-ios-label-tertiary">{item.hint}</p>}
+                </div>
+              </>
+            ) : (
+              <>
+                <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>
+                  <CountUp
+                    value={item.value}
+                    format={(next) =>
+                      item.kind === 'percent'
+                        ? `${Math.round(next)}%`
+                        : formatMoney(next, preferences, { sign: item.kind === 'signed' })
+                    }
+                  />
+                </p>
+                {item.hint && <p className="mt-0.5 text-[10px] text-ios-label-tertiary">{item.hint}</p>}
+              </>
+            )}
+            <Sparkline
+              data={item.spark}
+              className={cn('mt-1.5 h-6 w-full', item.tone)}
+              label={`แนวโน้ม${item.label}`}
+            />
+          </div>
+        ))}
+      </div>
+      {topExpense && (
+        <div className="insight-strip flex items-center gap-3 rounded-ios border border-ios-blue/15 bg-gradient-to-r from-ios-blue/10 via-ios-purple/10 to-transparent px-3 py-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ios-blue/15 text-ios-blue">
+            <Lightbulb className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-semibold text-ios-label-primary">
+              ช่วงนี้ใช้กับ “{topExpense.name}” มากสุด {formatMoney(topExpense.amount, preferences)} ({topExpenseShare}%)
+            </p>
+            <p className="truncate text-[11px] text-ios-label-tertiary">
+              คิดเป็น {topExpenseShare}% ของรายจ่ายทั้งหมดในช่วงที่เลือก
+            </p>
+          </div>
         </div>
-      ))}
+      )}
     </div>
   )
 

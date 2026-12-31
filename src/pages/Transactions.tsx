@@ -1,4 +1,4 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
@@ -20,6 +20,7 @@ import { SortableTh } from '@/components/common/SortableHeader'
 import { useTableSort } from '@/lib/tableSort'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
 import { SwipeRow } from '@/components/common/SwipeRow'
+import { EmptyState } from '@/components/common/EmptyState'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -257,6 +258,21 @@ export function Transactions() {
   } = useTableSort<Transaction, TxSortKey>(filtered, getTxSortValue, 'date', 'desc')
 
   const visibleRows = sortedFiltered.slice(0, visibleCount)
+  const dayGroups = useMemo(() => {
+    const groups = new Map<string, { date: string; rows: Transaction[]; income: number; expense: number }>()
+    visibleRows.forEach((tx) => {
+      const date = tx.date.slice(0, 10)
+      let group = groups.get(date)
+      if (!group) {
+        group = { date, rows: [], income: 0, expense: 0 }
+        groups.set(date, group)
+      }
+      group.rows.push(tx)
+      if (tx.type === 'income') group.income += tx.amount
+      if (tx.type === 'expense') group.expense += tx.amount
+    })
+    return [...groups.values()]
+  }, [visibleRows])
 
   const income = sumTransactions(filtered, 'income')
   const expense = sumTransactions(filtered, 'expense')
@@ -415,7 +431,7 @@ export function Transactions() {
         </div>
       </div>
 
-      <div className="ios-card overflow-hidden">
+      <div className="ios-card">
         {/* Mobile: card list (keeps the table for sortable desktop) */}
         <div className="flex items-center justify-between gap-2 border-b border-ios-gray-5 px-3 py-2 sm:hidden dark:border-gray-800">
           <span className="text-[11px] text-ios-label-tertiary">เรียงตาม</span>
@@ -445,11 +461,33 @@ export function Transactions() {
 
         <ul className="divide-y divide-ios-gray-5 sm:hidden dark:divide-gray-800">
           {sortedFiltered.length === 0 ? (
-            <li className="px-3 py-10 text-center text-sm text-ios-label-tertiary">
-              ไม่พบรายการที่ตรงกับเงื่อนไข
+            <li className="px-3 py-6">
+              <EmptyState
+                title="ไม่พบรายการที่ตรงกับเงื่อนไข"
+                hint="ลองล้างตัวกรองหรือปรับช่วงวันที่ดูอีกครั้ง"
+              />
             </li>
           ) : (
-            visibleRows.map((tx) => {
+            dayGroups.map((group) => (
+              <Fragment key={group.date}>
+                <li className="sticky top-14 z-20 flex items-center justify-between gap-2 border-y border-ios-gray-5/70 bg-ios-bg-primary/90 px-3 py-1.5 text-[11px] font-semibold text-ios-label-secondary backdrop-blur-md first:border-t-0 dark:border-gray-800">
+                  <span>
+                    {new Date(`${group.date}T12:00`).toLocaleDateString('th-TH', {
+                      weekday: 'short',
+                      day: 'numeric',
+                      month: 'short',
+                    })}
+                  </span>
+                  <span className="flex items-center gap-2 text-[10px] font-medium">
+                    {group.income > 0 && (
+                      <span className="text-ios-green">+{formatMoney(group.income, preferences)}</span>
+                    )}
+                    {group.expense > 0 && (
+                      <span className="text-ios-red">−{formatMoney(group.expense, preferences)}</span>
+                    )}
+                  </span>
+                </li>
+                {group.rows.map((tx) => {
               const category = primaryCategoryForTx(tx, categories)
               const payee = payees.find((item) => item.id === tx.payeeId)
               const account = accounts.find((item) => item.id === tx.accountId)
@@ -649,12 +687,14 @@ export function Transactions() {
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </SwipeRow>
-              )
-            })
+                )
+              })}
+              </Fragment>
+            ))
           )}
         </ul>
 
-        <div className="hidden overflow-x-auto sm:block">
+        <div className="hidden overflow-x-auto rounded-b-[var(--radius-ios-lg)] sm:block">
           <table className="w-full min-w-0 sm:min-w-[820px]">
             <thead className="bg-ios-bg-secondary dark:bg-gray-900">
               <tr>

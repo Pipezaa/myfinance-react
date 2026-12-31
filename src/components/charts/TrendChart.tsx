@@ -1,8 +1,10 @@
+import { useId } from 'react'
 import {
   Bar,
   BarChart,
   CartesianGrid,
   Legend,
+  Line,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -36,6 +38,11 @@ export function TrendChart({
   onSelect,
 }: TrendChartProps) {
   const reduceMotion = usePrefersReducedMotion()
+  const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const chartData = data.map((point) => ({
+    ...point,
+    net: Math.round((point.income - point.expense) * 100) / 100,
+  }))
 
   if (data.length === 0) {
     return (
@@ -54,7 +61,17 @@ export function TrendChart({
   return (
     <div className="ios-chart w-full" style={{ height }}>
       <ResponsiveContainer key={containerKey} width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} barGap={2}>
+        <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} barGap={2}>
+          <defs>
+            <linearGradient id={`${uid}-income`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--color-ios-green)" stopOpacity={0.95} />
+              <stop offset="100%" stopColor="var(--color-ios-green)" stopOpacity={0.42} />
+            </linearGradient>
+            <linearGradient id={`${uid}-expense`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="var(--color-ios-red)" stopOpacity={0.95} />
+              <stop offset="100%" stopColor="var(--color-ios-red)" stopOpacity={0.42} />
+            </linearGradient>
+          </defs>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
           <XAxis
             dataKey="label"
@@ -77,7 +94,7 @@ export function TrendChart({
               }}
               formatter={(value, name) => [
                 formatMoney(Number(value), preferences),
-                name === 'income' ? 'รายรับ' : 'รายจ่าย',
+                name === 'income' ? 'รายรับ' : name === 'expense' ? 'รายจ่าย' : 'สุทธิ',
               ]}
               contentStyle={{
                 borderRadius: 14,
@@ -88,12 +105,14 @@ export function TrendChart({
               }}
             />
             <Legend
-              formatter={(value) => (value === 'income' ? 'รายรับ' : 'รายจ่าย')}
+              formatter={(value) =>
+                value === 'income' ? 'รายรับ' : value === 'expense' ? 'รายจ่าย' : 'สุทธิ (เส้นประ)'
+              }
               wrapperStyle={{ fontSize: 12 }}
             />
             <Bar
               dataKey="income"
-              fill="var(--color-ios-green)"
+              fill={`url(#${uid}-income)`}
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
               isAnimationActive={!reduceMotion}
@@ -109,7 +128,7 @@ export function TrendChart({
             <Bar
               dataKey="expense"
               animationBegin={90}
-              fill="var(--color-ios-red)"
+              fill={`url(#${uid}-expense)`}
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
               isAnimationActive={!reduceMotion}
@@ -120,6 +139,18 @@ export function TrendChart({
                 const payload = (entry as { payload?: TrendPoint }).payload
                 if (payload) onSelect?.(payload.key ?? payload.label, payload)
               }}
+            />
+            <Line
+              type="monotone"
+              dataKey="net"
+              name="net"
+              stroke="var(--color-ios-blue)"
+              strokeWidth={2}
+              strokeDasharray="5 4"
+              dot={false}
+              activeDot={{ r: 4 }}
+              isAnimationActive={!reduceMotion}
+              animationDuration={reduceMotion ? 0 : 700}
             />
           </BarChart>
         </ResponsiveContainer>

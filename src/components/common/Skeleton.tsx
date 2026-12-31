@@ -18,6 +18,59 @@ export function SummarySkeleton({ count = 4 }: { count?: number }) {
   )
 }
 
+/** Dashboard-shaped skeleton: hero, quick tiles, KPI row and two widgets. */
+export function DashboardSkeleton() {
+  return (
+    <div className="space-y-3 sm:space-y-4" aria-busy>
+      <div className="flex items-center gap-2">
+        <Skeleton className="h-9 w-64 rounded-full" />
+        <Skeleton className="ml-auto h-5 w-16" />
+      </div>
+      <div className="skeleton-hero rounded-ios-xl p-4 sm:p-5">
+        <Skeleton className="h-3 w-24 bg-white/25" />
+        <Skeleton className="mt-2 h-9 w-48 bg-white/30" />
+        <div className="mt-2 flex gap-2">
+          <Skeleton className="h-5 w-24 rounded-full bg-white/20" />
+          <Skeleton className="h-5 w-24 rounded-full bg-white/20" />
+          <Skeleton className="h-5 w-24 rounded-full bg-white/20" />
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <Skeleton className="h-12 rounded-xl bg-white/15" />
+          <Skeleton className="h-12 rounded-xl bg-white/15" />
+          <Skeleton className="h-12 rounded-xl bg-white/15" />
+        </div>
+        <div className="mt-4 flex gap-2">
+          <Skeleton className="h-9 flex-1 bg-white/30" />
+          <Skeleton className="h-9 flex-1 bg-white/15" />
+        </div>
+      </div>
+      <div className="ios-card space-y-3 p-4">
+        <Skeleton className="h-4 w-24" />
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} className="h-11 rounded-ios" />
+          ))}
+        </div>
+      </div>
+      <SummarySkeleton />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="ios-card space-y-3 p-4">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-16 rounded-ios" />
+          <Skeleton className="h-3 w-3/4" />
+          <Skeleton className="h-3 w-2/3" />
+        </div>
+        <div className="ios-card space-y-3 p-4">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-16 rounded-ios" />
+          <Skeleton className="h-3 w-3/4" />
+          <Skeleton className="h-3 w-2/3" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 /** Full-page skeleton used for the initial live load and lazy routes. */
 export function PageSkeleton({ withHero = false }: { withHero?: boolean }) {
   return (

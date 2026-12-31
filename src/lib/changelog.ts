@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.11.0',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'รายการ (มือถือ) จัดกลุ่มตามวัน พร้อมหัววัน sticky และยอดรับ–จ่ายรายวัน',
+      'การ์ด KPI ในหน้าแรกมี sparkline + การ์ด Insight บอกหมวดที่ใช้จ่ายมากสุด',
+      'กราฟ Trend เป็นแท่งไล่สี + เส้นประยอดสุทธิ; donut ตอน hover เด้งแบบสปริง; hero มี mesh gradient เคลื่อนไหวเบา ๆ',
+      'Skeleton หน้า Dashboard ตรงทรงจริง, Empty state มีภาพประกอบ, ตั้งค่าสีเน้น (Accent) เองต่อธีม + แถวธีมใช้ล่าสุด',
+    ],
+  },
+  {
     version: '2.10.3',
     date: '31 ธ.ค. 2026',
     items: [

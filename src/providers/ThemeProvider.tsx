@@ -28,6 +28,11 @@ interface ThemeContextType {
   /** Subtle per-theme ambient decoration behind the app (petals, bubbles, ...). */
   ambientEffects: boolean
   setAmbientEffects: (enabled: boolean) => void
+  /** Optional custom accent hex overriding the theme's primary blue/indigo/purple. */
+  accentColor: string | null
+  setAccentColor: (color: string | null) => void
+  /** Last 4 visual themes the user picked (most recent first). */
+  recentThemes: string[]
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
@@ -37,6 +42,9 @@ const VISUAL_KEY = 'myfin_visual_theme'
 const FONT_KEY = 'myfin_font_family'
 const CUSTOM_BG_KEY = 'myfin_custom_background'
 const AMBIENT_KEY = 'myfin_ambient_effects'
+const ACCENT_KEY = 'myfin_accent_color'
+const RECENT_THEMES_KEY = 'myfin_recent_themes'
+const HEX_COLOR = /^#[0-9a-fA-F]{6}$/
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
@@ -83,6 +91,39 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
     return null
   })
+  const [accentColor, setAccentColorState] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null
+    try {
+      const stored = localStorage.getItem(ACCENT_KEY)
+      return stored && HEX_COLOR.test(stored) ? stored : null
+    } catch {
+      return null
+    }
+  })
+  const [recentThemes, setRecentThemes] = useState<string[]>(() => {
+    if (typeof window === 'undefined') return []
+    try {
+      const parsed = JSON.parse(localStorage.getItem(RECENT_THEMES_KEY) ?? '[]')
+      return Array.isArray(parsed)
+        ? parsed.filter((id): id is string => VISUAL_THEME_IDS.includes(id)).slice(0, 4)
+        : []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    const root = document.documentElement
+    if (!accentColor) {
+      root.style.removeProperty('--color-ios-blue')
+      root.style.removeProperty('--color-ios-indigo')
+      root.style.removeProperty('--color-ios-purple')
+      return
+    }
+    root.style.setProperty('--color-ios-blue', accentColor)
+    root.style.setProperty('--color-ios-indigo', `color-mix(in srgb, ${accentColor} 72%, #5e5ce6)`)
+    root.style.setProperty('--color-ios-purple', `color-mix(in srgb, ${accentColor} 58%, #af52de)`)
+  }, [accentColor])
 
   useEffect(() => {
     const applyTheme = (mode: ThemeMode) => {
@@ -199,6 +240,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       localStorage.setItem(VISUAL_KEY, safe)
       applyVisualDom(safe, resolvedTheme, customBackground)
     })
+    setRecentThemes((prev) => {
+      const next = [safe, ...prev.filter((id) => id !== safe)].slice(0, 4)
+      try {
+        localStorage.setItem(RECENT_THEMES_KEY, JSON.stringify(next))
+      } catch {
+        /* ignore */
+      }
+      return next
+    })
+  }
+
+  const setAccentColor = (color: string | null) => {
+    const safe = color && HEX_COLOR.test(color) ? color : null
+    setAccentColorState(safe)
+    try {
+      if (safe) localStorage.setItem(ACCENT_KEY, safe)
+      else localStorage.removeItem(ACCENT_KEY)
+    } catch {
+      /* ignore */
+    }
   }
 
   const setCustomBackground = (background: string | null) => {
@@ -260,6 +321,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         clearCustomBackground,
         ambientEffects,
         setAmbientEffects,
+        accentColor,
+        setAccentColor,
+        recentThemes,
       }}
     >
       {children}

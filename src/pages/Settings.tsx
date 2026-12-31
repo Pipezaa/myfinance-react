@@ -205,6 +205,9 @@ export function Settings() {
     clearCustomBackground,
     ambientEffects,
     setAmbientEffects,
+    accentColor,
+    setAccentColor,
+    recentThemes,
   } = useTheme()
 
   const [favoriteThemes, setFavoriteThemes] = useState<string[]>(() => {
@@ -602,6 +605,58 @@ export function Settings() {
                 <LiveThemePreview />
               </div>
 
+              <div className="rounded-ios border border-ios-gray-5 bg-ios-bg-secondary p-3 dark:border-gray-800 dark:bg-gray-900">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <p className="text-sm font-medium text-ios-label-primary">สีเน้น (Accent)</p>
+                    <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
+                      ปรับสีหลักของธีมนี้ (ปุ่ม กราฟ ลิงก์) ได้เอง
+                    </p>
+                  </div>
+                  {accentColor && (
+                    <button
+                      type="button"
+                      onClick={() => setAccentColor(null)}
+                      className="rounded-full px-2.5 py-1 text-[11px] font-medium text-ios-label-secondary transition-colors hover:bg-ios-bg-primary"
+                    >
+                      ค่าเริ่มต้น
+                    </button>
+                  )}
+                </div>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  {['#007aff', '#34c759', '#af52de', '#ff375f', '#ff9f0a', '#00c7be'].map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      aria-label={`ใช้สีเน้น ${color}`}
+                      aria-pressed={accentColor === color}
+                      onClick={() => setAccentColor(color)}
+                      className={cn(
+                        'h-8 w-8 rounded-full border-2 transition-transform active:scale-90',
+                        accentColor === color
+                          ? 'border-ios-label-primary scale-110'
+                          : 'border-white/70 dark:border-gray-700'
+                      )}
+                      style={{ backgroundColor: color }}
+                    />
+                  ))}
+                  <label className="relative flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-ios-gray-5 bg-ios-card px-2.5 text-[11px] font-medium text-ios-label-secondary dark:border-gray-700">
+                    <span
+                      className="h-4 w-4 rounded-full border border-black/10"
+                      style={{ backgroundColor: accentColor ?? 'var(--color-ios-blue)' }}
+                    />
+                    เลือกสีเอง
+                    <input
+                      type="color"
+                      value={accentColor ?? '#007aff'}
+                      onChange={(event) => setAccentColor(event.target.value)}
+                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      aria-label="เลือกสีเน้นเอง"
+                    />
+                  </label>
+                </div>
+              </div>
+
               <div className="flex items-center justify-between gap-3 rounded-ios border border-ios-gray-5 bg-ios-bg-secondary p-3 dark:border-gray-800 dark:bg-gray-900">
                 <div className="min-w-0">
                   <p className="flex items-center gap-1.5 text-sm font-medium text-ios-label-primary">
@@ -629,6 +684,18 @@ export function Settings() {
                   </span>
                 </div>
                 <div className="mt-2 space-y-3">
+                  {recentThemes.length > 0 && (
+                    <div>
+                      <p className="mb-1.5 text-[11px] font-medium text-ios-label-tertiary">
+                        ใช้ล่าสุด
+                      </p>
+                      <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                        {VISUAL_THEMES.filter((item) => recentThemes.includes(item.id)).sort(
+                          (a, b) => recentThemes.indexOf(a.id) - recentThemes.indexOf(b.id)
+                        ).map(renderThemeCard)}
+                      </div>
+                    </div>
+                  )}
                   {favoriteThemes.length > 0 && (
                     <div>
                       <p className="mb-1.5 flex items-center gap-1 text-[11px] font-medium text-ios-label-tertiary">

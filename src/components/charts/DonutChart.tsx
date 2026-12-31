@@ -158,7 +158,8 @@ export function DonutChart({
                 strokeDashoffset={arc.dashOffset}
                 opacity={hovered === null || hovered === arc.index ? 1 : 0.42}
                 className={cn(
-                  'transition-[stroke-width,opacity] duration-200',
+                  'donut-arc',
+                  hovered === arc.index && 'is-hovered',
                   onSelect && 'cursor-pointer'
                 )}
                 onMouseEnter={() => setHovered(arc.index)}

@@ -11,6 +11,22 @@
 
 ---
 
+## [2.11.0] - 2026-12-31
+
+### Added — phase 2 polish (groups, charts, insights, skeleton, empty state, accent)
+
+- **Transactions grouped by day (mobile)**: sticky date header with weekday + daily income/expense totals; grouping follows the current sort.
+- **KPI sparklines + Insight card (Dashboard)**: each KPI card (รายรับ / รายจ่าย / คงเหลือ / ออม) shows a lightweight theme-coloured sparkline driven by the existing trend series; an insight strip highlights the top spending category and its share of period expenses.
+- **TrendChart upgrades**: gradient-filled bars (green/red) plus a dashed blue net-flow line (สุทธิ) with legend/tooltip support.
+- **DonutChart hover**: slices spring-scale on hover (`donut-arc`, cubic-bezier overshoot) with smoother stroke/opacity transitions; disabled under reduced motion.
+- **Hero mesh gradient**: soft animated mesh overlay inside the dashboard hero (transform/opacity only, respects reduced motion).
+- **Dashboard-shaped skeleton**: lazy route fallback for `/dashboard` now mirrors the real layout (hero, quick tiles, KPI row, two widgets) instead of a generic list skeleton.
+- **Illustrated empty state**: new `EmptyState` SVG wallet illustration used in the mobile transaction list when filters match nothing.
+- **Custom accent colour per theme**: Settings → หน้าตา → สีเน้น (Accent) with 6 presets + native colour picker + reset; persists in localStorage and overrides `--color-ios-blue/indigo/purple` via `color-mix`.
+- **Recent themes**: ThemeProvider remembers the last 4 visual themes and Settings shows a "ใช้ล่าสุด" row above favourites.
+
+---
+
 ## [2.10.3] - 2026-12-31
 
 ### Performance — faster return to Dashboard

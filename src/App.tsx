@@ -20,7 +20,7 @@ import { ThemeAmbience } from '@/components/layout/ThemeAmbience'
 import { SyncBanner } from '@/components/layout/SyncStatus'
 import { Login } from '@/pages/Login'
 import { Toaster } from 'sonner'
-import { PageSkeleton } from '@/components/common/Skeleton'
+import { DashboardSkeleton, PageSkeleton } from '@/components/common/Skeleton'
 
 const Dashboard = lazy(() => import('@/pages/Dashboard').then((module) => ({ default: module.Dashboard })))
 const Transactions = lazy(() => import('@/pages/Transactions').then((module) => ({ default: module.Transactions })))
@@ -42,9 +42,10 @@ const CashFlowForecast = lazy(() =>
 )
 
 function RouteFallback() {
+  const { pathname } = useLocation()
   return (
     <div className="pt-2">
-      <PageSkeleton />
+      {pathname === '/dashboard' ? <DashboardSkeleton /> : <PageSkeleton />}
     </div>
   )
 }

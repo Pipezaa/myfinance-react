@@ -3817,9 +3817,59 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   box-shadow: 0 0 10px rgba(232, 121, 249, 0.55);
 }
 
+/* ---------- Dashboard punch-ups ---------- */
+.skeleton-hero {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-ios-blue) 82%, transparent),
+    color-mix(in srgb, var(--color-ios-blue) 35%, #111827)
+  );
+}
+
+.hero-mesh {
+  background:
+    radial-gradient(40% 55% at 15% 20%, color-mix(in srgb, var(--color-ios-blue) 50%, white), transparent 70%),
+    radial-gradient(35% 45% at 85% 15%, color-mix(in srgb, var(--color-ios-purple) 42%, white), transparent 72%),
+    radial-gradient(45% 55% at 60% 100%, color-mix(in srgb, #5ac8fa 32%, transparent), transparent 70%);
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  animation: hero-mesh-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes hero-mesh-drift {
+  from {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.08);
+    opacity: 0.62;
+  }
+}
+
+.insight-strip {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.donut-arc {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 200ms ease,
+    stroke-width 180ms ease;
+}
+
+.donut-arc.is-hovered,
+.donut-arc:hover {
+  transform: scale(1.035);
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   :root[data-theme] .hero-surface .hero-orb,
+  .hero-mesh,
+  .donut-arc,
   :root[data-theme="luxury"] .hero-surface::after,
   :root[data-theme="matrix"] .hero-surface .hero-icon,
   :root[data-theme="neon"] .hero-surface .hero-icon,
@@ -3837,5 +3887,10 @@ html[data-vt-scope="card"]::view-transition-new(root) {
 
   .theme-ambience {
     display: none;
+  }
+
+  .donut-arc {
+    transform: none !important;
+    transition: none !important;
   }
 }
