@@ -11,6 +11,18 @@
 
 ---
 
+## [2.10.2] - 2026-12-31
+
+### Fixed
+
+- **Editing a transaction no longer resets its account to the first account (cash).** In `TransactionDialog`, the "fill late-arriving accounts" effect read the stale `accountId`/`toAccountId` closure from before the edit-seeding state update, and queued `setAccountId(activeAccounts[0].id)` after the seeded card/bank id — so the first save after opening the editor always switched a credit-card (or other) transaction to cash. Both fallbacks now use functional updates (`setX(current => current || fallback)`), so seeded values always win. Verified by editing a credit-card bill payment (`บัญชีเงินเดือน กสิกรไทย → บัตรเครดิต TMB`) and saving: account stays unchanged.
+
+### Removed
+
+- **Hero 30-day net-worth sparkline removed** from the dashboard per feedback about back-navigation lag; the `Sparkline` component, `netWorthTrend` helper, related CSS and test were removed. Dashboard navigation is back to the pre-sparkline flow.
+
+---
+
 ## [2.10.1] - 2026-12-31
 
 ### Fixed

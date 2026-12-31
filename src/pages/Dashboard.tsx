@@ -9,7 +9,6 @@ import { useDrilldown } from '@/components/reports/DrilldownProvider'
 import { useBudgetDetail } from '@/components/budgets/BudgetDetailProvider'
 import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/common/SpecialDrilldownProvider'
 import { CountUp } from '@/components/common/CountUp'
-import { Sparkline } from '@/components/common/Sparkline'
 import { ProgressRing } from '@/components/common/ProgressRing'
 import { AnimatedSegmentedControl } from '@/components/common/AnimatedSegmentedControl'
 import { useCelebration } from '@/components/common/CelebrationProvider'
@@ -18,7 +17,6 @@ import {
   accountBalanceAsOf,
   assetStats,
   autoTrendBucket,
-  netWorthTrend,
   budgetStatuses,
   cardCycle,
   categoryBreakdown,
@@ -191,7 +189,6 @@ export function Dashboard() {
     .filter((account) => account.type === 'credit')
     .reduce((sum, account) => sum + creditUsed(data, account.id), 0)
   const netWorth = cash + investmentValue - cardDebt
-  const netWorthSeries = useMemo(() => netWorthTrend(data, 30), [data])
   const savingsRate = income > 0 ? Math.round(((income - expense) / income) * 100) : 0
   const savingsGoal = Math.min(100, Math.max(0, preferences.savingsGoal || 0))
   const goals = budgetStatuses(data)
@@ -608,19 +605,9 @@ export function Dashboard() {
             </button>
           </div>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <span className="hero-icon flex h-11 w-11 items-center justify-center">
-            <Wallet className="h-5 w-5" />
-          </span>
-          <div className="hidden w-24 text-white/65 sm:block">
-            <Sparkline
-              data={netWorthSeries}
-              className="h-7 w-full"
-              strokeWidth={1.8}
-              label="แนวโน้มยอดเงินคงเหลือ 30 วัน"
-            />
-          </div>
-        </div>
+        <span className="hero-icon flex h-11 w-11 shrink-0 items-center justify-center">
+          <Wallet className="h-5 w-5" />
+        </span>
       </div>
 
       <div className="relative mt-4 grid grid-cols-3 gap-2 text-center">

@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.10.2',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'แก้บั๊กแก้ไขรายการแล้วบัญชีเปลี่ยนเป็นเงินสด (ตอนนี้ยอด/บัญชีที่เคยบันทึกไว้ไม่ถูกเขียนทับอีก)',
+      'เอา sparkline 30 วันใน hero หน้าภาพรวมออก เพื่อลดอาการหน่วงตอนกลับมาหน้า Dashboard',
+    ],
+  },
+  {
     version: '2.10.1',
     date: '31 ธ.ค. 2026',
     items: [

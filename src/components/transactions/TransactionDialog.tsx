@@ -421,17 +421,21 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
 
   // Accounts can arrive after the dialog opened (first run without cache); fill the
   // required pickers then, without touching anything the user already typed.
+  // Functional updates are essential here: when an edit is seeded the seeding
+  // effect queues the existing account ids first, and a closure-based `if (!accountId)`
+  // would still see the stale empty value and overwrite the card/bank with cash.
   useEffect(() => {
     if (!open) return
-    if (!accountId) {
-      const first = activeAccounts[0]?.id
-      if (first) setAccountId(first)
-    }
-    if (type === 'transfer' && !toAccountId) {
-      const other = activeAccounts.find((account) => account.id !== accountId)?.id
-      if (other) setToAccountId(other)
-    }
-  }, [open, accountId, toAccountId, type, activeAccounts])
+    setAccountId((current) => current || activeAccounts[0]?.id || '')
+  }, [open, activeAccounts])
+
+  useEffect(() => {
+    if (!open || type !== 'transfer') return
+    setToAccountId((current) => {
+      if (current && current !== accountId) return current
+      return activeAccounts.find((account) => account.id !== accountId)?.id ?? ''
+    })
+  }, [open, type, accountId, activeAccounts])
 
   const captureLocation = (notifySuccess = true) => {
     if (!('geolocation' in navigator)) {

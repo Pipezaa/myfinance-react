@@ -3669,19 +3669,6 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   }
 }
 
-/* ---------- Hero sparkline ---------- */
-.sparkline-line {
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: sparkline-draw 1100ms var(--ease-enter) 180ms forwards;
-}
-
-@keyframes sparkline-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
 /* ---------- Sticky header compact on scroll ---------- */
 .header-scrolled {
   box-shadow: 0 8px 24px -20px rgba(0, 0, 0, 0.35);
@@ -3842,15 +3829,11 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   .card-stack-item,
   .ios-bottom-bar a[aria-current="page"] svg,
   [role="checkbox"][data-state="checked"] svg,
-  .sparkline-line,
   .theme-ambience i {
     animation: none !important;
     transition: none !important;
   }
 
-  .sparkline-line {
-    stroke-dashoffset: 0;
-  }
 
   .theme-ambience {
     display: none;
