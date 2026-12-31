@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.11.2',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'รูปเดียวแสดงแบบเดียวกับ photo deck: กรอบโปร่งใส รูปมุมมนมีเงาและเอียงเล็กน้อย',
+      'แก้การ์ดเครดิตบนมือถือพลิกแล้วด้านหน้า–หลังซ้อนทับกัน (และด้านหลังกลับหัว)',
+      'สินทรัพย์ในพอร์ตแสดงเป็น Card Stack ไล่การ์ดสวย ๆ สลับดูด้วยปัด/ลูกศร พร้อมปุ่มสลับเป็นตาราง',
+    ],
+  },
+  {
     version: '2.11.1',
     date: '31 ธ.ค. 2026',
     items: [

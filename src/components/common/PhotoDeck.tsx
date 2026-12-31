@@ -15,7 +15,7 @@ interface PhotoDeckProps {
   className?: string
 }
 
-/** Single photo attachment: framed full-width preview with blurred ambient backdrop + zoom hint. */
+/** Single photo attachment: same transparent frame + tilted rounded print as the photo deck. */
 export function SinglePhotoCard({
   item,
   onOpen,
@@ -26,6 +26,7 @@ export function SinglePhotoCard({
   className?: string
 }) {
   const src = imageDisplayUrl(item.url)
+  const { tilt, offset } = deckTilt(`single:${item.url.slice(0, 40)}`)
   return (
     <button
       type="button"
@@ -33,12 +34,17 @@ export function SinglePhotoCard({
       className={`photo-single-card ${className ?? ''}`}
       aria-label="เปิดรูปเต็มจอ"
     >
-      <img src={src} alt="" aria-hidden="true" className="photo-single-glow" draggable={false} />
       <img
         src={src}
         alt={item.alt ?? item.caption ?? 'รูปภาพ'}
         className="photo-single-img"
         draggable={false}
+        style={
+          {
+            '--photo-tilt': `${tilt.toFixed(2)}deg`,
+            '--photo-offset': `${offset}px`,
+          } as CSSProperties
+        }
       />
       <span className="photo-deck-badge">1 รูป</span>
       <span className="photo-deck-zoom">

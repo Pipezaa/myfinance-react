@@ -15,7 +15,8 @@ import { AssetValueDialog, InvestmentDialog } from '@/components/investments/Inv
 import { AssetPriceDialog } from '@/components/investments/AssetPriceDialog'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
-import { Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { LayoutGrid, Layers, Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { CardStack } from '@/components/common/CardStack'
 
 const TYPE_META: Record<string, { color: string; icon: string; label: string }> = {
   หุ้น: { color: '#5856d6', icon: '📈', label: 'หุ้น' },
@@ -61,6 +62,7 @@ export function Investments() {
   const [activeAssetId, setActiveAssetId] = useState<string | undefined>(undefined)
   const [pendingDelete, setPendingDelete] = useState<InvestmentTx | null>(null)
   const [typeFilter, setTypeFilter] = useState<string | null>(null)
+  const [holdingView, setHoldingView] = useState<'stack' | 'table'>('stack')
 
   const statsByAsset = useMemo(
     () =>
@@ -266,14 +268,16 @@ export function Investments() {
                   คลิกที่ชื่อสินทรัพย์เพื่อดูประวัติการซื้อขาย
                 </p>
               </div>
-              {typeFilter && (
-                <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
+                {typeFilter && (
                   <span
                     className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-white"
                     style={{ backgroundColor: typeMeta(typeFilter).color }}
                   >
                     {typeFilter} · {filtered.length} สินทรัพย์
                   </span>
+                )}
+                {typeFilter && (
                   <button
                     type="button"
                     onClick={() => setTypeFilter(null)}
@@ -282,8 +286,38 @@ export function Investments() {
                     <X className="h-3 w-3" />
                     ล้างกรอง
                   </button>
+                )}
+                <div className="flex rounded-full bg-ios-bg-secondary p-0.5 dark:bg-gray-900">
+                  <button
+                    type="button"
+                    aria-label="แสดงเป็นการ์ด"
+                    aria-pressed={holdingView === 'stack'}
+                    onClick={() => setHoldingView('stack')}
+                    className={cn(
+                      'flex h-7 w-7 items-center justify-center rounded-full transition-colors',
+                      holdingView === 'stack'
+                        ? 'bg-ios-blue text-white shadow-sm'
+                        : 'text-ios-label-tertiary'
+                    )}
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="แสดงเป็นตาราง"
+                    aria-pressed={holdingView === 'table'}
+                    onClick={() => setHoldingView('table')}
+                    className={cn(
+                      'flex h-7 w-7 items-center justify-center rounded-full transition-colors',
+                      holdingView === 'table'
+                        ? 'bg-ios-blue text-white shadow-sm'
+                        : 'text-ios-label-tertiary'
+                    )}
+                  >
+                    <LayoutGrid className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-              )}
+              </div>
             </div>
 
             {filtered.length === 0 ? (
@@ -292,6 +326,119 @@ export function Investments() {
                   ? 'ยังไม่มีสินทรัพย์ในพอร์ต — บันทึกการซื้อ/ขายเพื่อเริ่มต้น'
                   : 'ไม่พบสินทรัพย์ประเภทนี้'}
               </p>
+            ) : holdingView === 'stack' ? (
+              <div className="px-3 pb-1 pt-4 sm:px-5">
+                <CardStack
+                  className="invest-stack"
+                  items={sortedHoldings}
+                  getKey={(item) => item.asset.id}
+                  getLabel={(item) => item.asset.name}
+                  renderItem={({ asset, stats }) => {
+                    const meta = typeMeta(asset.type)
+                    return (
+                      <div
+                        className="invest-holding-card hero-surface relative overflow-hidden rounded-ios-xl p-4 text-white shadow-ios-lg"
+                        style={{
+                          backgroundImage: `linear-gradient(135deg, ${meta.color} 0%, color-mix(in srgb, ${meta.color} 48%, #111827) 100%)`,
+                        }}
+                      >
+                        <div className="hero-orb pointer-events-none absolute -right-8 -top-10 h-36 w-36 rounded-full bg-white/10" />
+                        <div className="relative z-10">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <EntityAvatar
+                                image={asset.image}
+                                fallback={meta.icon}
+                                color={meta.color}
+                                size="sm"
+                                shape="rounded"
+                                alt={asset.name}
+                                className="ring-2 ring-white/25"
+                              />
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-bold sm:text-base">{asset.name}</p>
+                                <p className="truncate text-[10px] text-white/75 sm:text-[11px]">
+                                  {asset.type}
+                                  {asset.symbol ? ` • ${asset.symbol}` : ''}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => openValue(asset)}
+                              aria-label={`บันทึกมูลค่า ${asset.name}`}
+                              title="อัปเดตราคา"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white transition-colors hover:bg-white/25 active:scale-90"
+                            >
+                              <RefreshCw className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+
+                          <p className="mt-4 text-[10px] text-white/70 sm:text-[11px]">
+                            มูลค่าปัจจุบัน (NAV)
+                          </p>
+                          <p className="truncate text-2xl font-bold tracking-tight sm:text-[26px]">
+                            {formatMoney(stats.value, preferences)}
+                          </p>
+                          <p
+                            className={cn(
+                              'mt-1 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                              stats.gain >= 0 ? 'bg-ios-green/30 text-white' : 'bg-ios-red/35 text-white'
+                            )}
+                          >
+                            {stats.gain >= 0 ? '▲' : '▼'} {formatMoney(Math.abs(stats.gain), preferences)}
+                            <span className="opacity-80">
+                              ({stats.gainPercent >= 0 ? '+' : ''}
+                              {stats.gainPercent.toFixed(2)}%)
+                            </span>
+                          </p>
+
+                          <div className="mt-3 grid grid-cols-4 gap-1.5 text-center">
+                            {[
+                              {
+                                label: 'หน่วย',
+                                value: stats.units.toLocaleString('en-US', { maximumFractionDigits: 4 }),
+                              },
+                              { label: 'ต้นทุนเฉลี่ย', value: formatPrice(stats.avgCost, preferences) },
+                              { label: 'ราคา', value: formatPrice(stats.price, preferences) },
+                              { label: 'Yield', value: `${stats.dividendYield.toFixed(2)}%` },
+                            ].map((tile) => (
+                              <div key={tile.label} className="rounded-xl bg-white/10 px-1 py-1.5">
+                                <p className="truncate text-[9px] text-white/70">{tile.label}</p>
+                                <p className="truncate text-[11px] font-semibold">{tile.value}</p>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="mt-3 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setChartAsset(asset)}
+                              className="flex-1 rounded-full bg-white/90 py-1.5 text-xs font-semibold text-ios-label-primary transition-transform active:scale-[0.98]"
+                            >
+                              ดูประวัติซื้อขาย
+                            </button>
+                            {asset.status === 'Active' && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setAssetDialog({
+                                    open: true,
+                                    initial: asset as unknown as Record<string, unknown>,
+                                  })
+                                }
+                                className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/25"
+                              >
+                                แก้ไข
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  }}
+                />
+              </div>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[720px]">

@@ -3185,6 +3185,16 @@ body {
   width: 100%;
 }
 
+/* Investment holdings card stack */
+.invest-stack {
+  max-width: 540px;
+  margin-inline: auto;
+}
+
+.invest-holding-card {
+  height: 100%;
+}
+
 .credit-card-watermark {
   pointer-events: none;
   user-select: none;
@@ -3279,7 +3289,7 @@ body {
   backdrop-filter: blur(8px);
 }
 
-/* Single photo attachment frame (blurred ambient backdrop + contained image) */
+/* Single photo: transparent frame + tilted rounded photo print (matches PhotoDeck) */
 .photo-single-card {
   position: relative;
   display: flex;
@@ -3287,11 +3297,11 @@ body {
   height: 230px;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  overflow: visible;
+  border: 0;
   border-radius: var(--radius-ios-lg);
-  border: 1px solid var(--color-border);
-  background-color: color-mix(in srgb, var(--color-ios-bg-secondary) 72%, #05070d);
-  box-shadow: var(--shadow-ios);
+  background-color: transparent;
+  box-shadow: none;
   cursor: zoom-in;
 }
 
@@ -3301,27 +3311,29 @@ body {
   }
 }
 
-.photo-single-glow {
-  pointer-events: none;
-  position: absolute;
-  inset: -12%;
-  width: 124%;
-  height: 124%;
-  max-width: none;
-  object-fit: cover;
-  opacity: 0.42;
-  filter: blur(18px) saturate(1.15);
-  transform: scale(1.08);
-}
-
 .photo-single-img {
   position: relative;
   z-index: 10;
-  max-height: 100%;
-  max-width: 100%;
+  max-height: 88%;
+  max-width: 92%;
   object-fit: contain;
   user-select: none;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+  border-radius: var(--radius-ios-lg);
+  background-color: transparent;
+  box-shadow:
+    0 12px 26px -12px rgba(0, 0, 0, 0.4),
+    0 2px 6px rgba(0, 0, 0, 0.14);
+  transform: translateY(var(--photo-offset, 0px)) rotate(var(--photo-tilt, 0deg));
+  transition:
+    transform 280ms var(--ease-out),
+    box-shadow 280ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .photo-single-card:hover .photo-single-img {
+    transform: translateY(calc(var(--photo-offset, 0px) - 3px)) rotate(var(--photo-tilt, 0deg))
+      scale(1.015);
+  }
 }
 
 /* Lightbox slide transitions */
@@ -3568,6 +3580,9 @@ html[data-vt-scope="card"]::view-transition-new(root) {
 /* ---------- Credit-card realism (tilt, glare, chip, flip) ---------- */
 .credit-card-tilt {
   perspective: 1200px;
+  -webkit-perspective: 1200px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   transition: transform 260ms var(--ease-out);
   will-change: transform;
 }
@@ -3575,7 +3590,48 @@ html[data-vt-scope="card"]::view-transition-new(root) {
 .credit-card-3d {
   display: grid;
   transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
   transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Mobile Safari flattens preserve-3d / backface-visibility and shows both faces
+   stacked. On touch/small screens swap faces without 3D rotation instead. */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  .credit-card-tilt {
+    perspective: none;
+    -webkit-perspective: none;
+    transform: none !important;
+  }
+  .credit-card-3d {
+    display: block;
+    transform-style: flat;
+    transition: none;
+  }
+  .credit-card-3d.is-flipped {
+    transform: none !important;
+  }
+  .credit-card-3d > * {
+    -webkit-backface-visibility: visible;
+    backface-visibility: visible;
+  }
+  .credit-card-3d > .pointer-events-none {
+    display: none !important;
+  }
+  .credit-card-back {
+    transform: none !important;
+  }
+  .credit-card-3d > *:not(.pointer-events-none) {
+    animation: card-face-swap 220ms var(--ease-out);
+  }
+}
+
+@keyframes card-face-swap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .credit-card-3d > * {

@@ -11,6 +11,16 @@
 
 ---
 
+## [2.11.2] - 2026-12-31
+
+### Changed / Fixed
+
+- **Single photo card matches the new photo deck**: transparent frame, rounded image with soft shadow, deterministic slight tilt/offset, same `1 รูป` badge & zoom hint; removed the blurred glow backdrop.
+- **Mobile credit-card flip overlap fixed**: on touch/small screens the 3D `preserve-3d` / `backface-visibility` was flattened by mobile Safari, showing front and back at once. On `(max-width: 767px)` or coarse pointers the card now swaps faces with a quick fade (hidden face `display: none`, no 180° rotation) so the back is upright and never overlaps the front.
+- **Investment holdings as a Card Stack**: "สินทรัพย์ในพอร์ต" now defaults to a swipeable wallet-style stack of gradient holding cards (asset avatar, NAV value, gain badge, units/avg cost/price/yield tiles, ดูประวัติซื้อขาย + แก้ไข actions) with arrows/dots; a header toggle switches back to the sortable table view.
+
+---
+
 ## [2.11.1] - 2026-12-31
 
 ### Changed / Fixed
