@@ -7,6 +7,16 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.9.1',
+    date: '31 ธ.ค. 2026',
+    items: [
+      'รายละเอียดรายการ: รูปแนบหลายรูปแสดงเป็น Photo Deck (กองรูปซ้อน ปัด/ลูกศร/dots) แตะเพื่อเปิด Lightbox',
+      'Lightbox เต็มจอแบบ swipe-stack: รูปตามนิ้ว รูปข้าง ๆ โผล่ด้านหลัง สไลด์เข้า-ออกตามทิศ + dots',
+      'หน้าหนี้สินใช้ Card Stack แบบเดียวกับบัตรเครดิต (สลับดูแบบรายการได้) + mini stack ใน widget หนี้ถึงกำหนด',
+      'แก้พื้นหลัง Lightbox ในธีม Clay/Neumorph ที่โดนสีการ์ดทับจนกลายเป็นสีขาว',
+    ],
+  },
+  {
     version: '2.9.0',
     date: '31 ธ.ค. 2026',
     items: [

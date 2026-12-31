@@ -6,6 +6,7 @@ import { CategoryAvatar } from '@/components/common/CategoryAvatar'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import { CachedImage } from '@/components/common/CachedImage'
 import { AttachmentThumb, isImageAttachmentUrl } from '@/components/common/AttachmentThumb'
+import { PhotoDeck } from '@/components/common/PhotoDeck'
 import { LocationMap } from '@/components/common/LocationMap'
 import { useLightbox } from '@/components/common/ImageLightbox'
 import { SortableTh } from '@/components/common/SortableHeader'
@@ -232,6 +233,9 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
       caption: `${formatDate(tx.date, preferences)}${tx.note ? ` • ${tx.note}` : ''} • รูปที่ ${index + 1}`,
     }))
     .filter((entry) => isImageAttachmentUrl(entry.url))
+  const nonImageEntries = attachments
+    .map((url, index) => ({ url, index }))
+    .filter((entry) => !isImageAttachmentUrl(entry.url))
   const latitudeNum = tx.latitude !== undefined && tx.latitude !== null ? Number(tx.latitude) : NaN
   const longitudeNum = tx.longitude !== undefined && tx.longitude !== null ? Number(tx.longitude) : NaN
   const hasLocation =
@@ -570,31 +574,60 @@ export function TransactionDetailDialog({ transaction, onClose }: TransactionDet
               <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-ios-label-tertiary">
                 เอกสารแนบ ({attachments.length})
               </p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {attachments.map((attachment, index) => {
-                  const previewIndex = imageEntries.findIndex((entry) => entry.index === index)
-                  return (
-                    <div key={`${index}-${attachment.slice(0, 24)}`} className="min-w-0">
-                      <AttachmentThumb
-                        url={attachment}
-                        alt={`เอกสารแนบ ${index + 1}`}
-                        fallbackLabel={`เปิดเอกสารแนบ ${index + 1}`}
-                        imageClassName="max-h-56 w-full rounded-ios object-cover ring-1 ring-black/5 transition hover:opacity-90"
-                        onPreview={
-                          previewIndex >= 0
-                            ? () =>
-                                openLightbox(
-                                  imageEntries.map((entry) => entry.url),
-                                  previewIndex,
-                                  imageEntries.map((entry) => entry.caption)
-                                )
-                            : undefined
-                        }
-                      />
+              {imageEntries.length >= 2 ? (
+                <>
+                  <PhotoDeck
+                    items={imageEntries.map((entry) => ({ url: entry.url, caption: entry.caption }))}
+                    onOpen={(index) =>
+                      openLightbox(
+                        imageEntries.map((entry) => entry.url),
+                        index,
+                        imageEntries.map((entry) => entry.caption)
+                      )
+                    }
+                  />
+                  {nonImageEntries.length > 0 && (
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {nonImageEntries.map((entry) => (
+                        <div key={`${entry.index}-${entry.url.slice(0, 24)}`} className="min-w-0">
+                          <AttachmentThumb
+                            url={entry.url}
+                            alt={`เอกสารแนบ ${entry.index + 1}`}
+                            fallbackLabel={`เปิดเอกสารแนบ ${entry.index + 1}`}
+                            imageClassName="max-h-56 w-full rounded-ios object-cover ring-1 ring-black/5 transition hover:opacity-90"
+                          />
+                        </div>
+                      ))}
                     </div>
-                  )
-                })}
-              </div>
+                  )}
+                </>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {attachments.map((attachment, index) => {
+                    const previewIndex = imageEntries.findIndex((entry) => entry.index === index)
+                    return (
+                      <div key={`${index}-${attachment.slice(0, 24)}`} className="min-w-0">
+                        <AttachmentThumb
+                          url={attachment}
+                          alt={`เอกสารแนบ ${index + 1}`}
+                          fallbackLabel={`เปิดเอกสารแนบ ${index + 1}`}
+                          imageClassName="max-h-56 w-full rounded-ios object-cover ring-1 ring-black/5 transition hover:opacity-90"
+                          onPreview={
+                            previewIndex >= 0
+                              ? () =>
+                                  openLightbox(
+                                    imageEntries.map((entry) => entry.url),
+                                    previewIndex,
+                                    imageEntries.map((entry) => entry.caption)
+                                  )
+                              : undefined
+                          }
+                        />
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )}
 

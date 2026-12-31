@@ -11,6 +11,19 @@
 
 ---
 
+## [2.9.1] - 2026-12-31
+
+### Added — Photo Deck, stacked lightbox, Liabilities card stack
+
+- **Photo Deck in Transaction Detail**: transaction attachments with 2+ images now render as a **stacked photo deck** (`PhotoDeck`, built on `CardStack`) — front photo + peeking cards behind, counter badge (`1 / 4`), zoom hint, arrows, dots and swipe. Tapping the front photo opens the fullscreen lightbox at that exact image index. Non-image attachments (PDF etc.) stay as file rows; single-image attachments keep the regular thumbnail.
+- **Stacked swipe Lightbox**: fullscreen viewer now follows your finger (horizontal drag with slight rotate/scale), shows previous/next images peeking behind the active photo, slides in from the correct side (`slide-next` / `slide-prev`), adds dot indicators, and keeps keyboard arrows / ESC / caption / counter.
+- **Liabilities Card Stack**: active debts now use the wallet-style **Card Stack** (with toggle between stack and full list) matching Credit Cards; CountUp added to the summary chips.
+- **LiabilityDueCard mini stack**: dashboard "หนี้ถึงกำหนด" widget gets the layered mini-card stack (purple variant) alongside the CountUp total.
+- Moved `CardStack` to `src/components/common/` so Credit Cards, Liabilities and Photo Deck share one component.
+- Fixed lightbox backdrop under Clay/Neumorph themes: floating-panel `[role="dialog"]` rules were painting the lightbox with the theme card colour/white sheen; lightbox now opts out via `data-lightbox`, so it stays dark (`bg-black/90`).
+
+---
+
 ## [2.9.0] - 2026-12-31
 
 ### Added — Motion polish + Investments/Charts fixes

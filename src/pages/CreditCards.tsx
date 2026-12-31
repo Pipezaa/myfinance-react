@@ -33,7 +33,7 @@ import {
 } from '@/components/ui/select'
 import { AlertCircle, CalendarRange, CreditCard as CardIcon, Layers, LayoutGrid, Plus, Settings2, TrendingUp, Wallet } from 'lucide-react'
 import { CreditCardDetailDialog } from '@/components/credit-cards/CreditCardDetailDialog'
-import { CardStack } from '@/components/credit-cards/CardStack'
+import { CardStack } from '@/components/common/CardStack'
 import { CountUp } from '@/components/common/CountUp'
 import { withViewTransition } from '@/lib/viewTransition'
 

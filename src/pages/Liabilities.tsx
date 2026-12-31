@@ -16,6 +16,8 @@ import { FormRow } from '@/components/common/FormRow'
 import { SearchableMasterCombobox } from '@/components/common/MasterCombobox'
 import { useCelebration } from '@/components/common/CelebrationProvider'
 import { AttachmentUpload } from '@/components/common/AttachmentUpload'
+import { CardStack } from '@/components/common/CardStack'
+import { CountUp } from '@/components/common/CountUp'
 import { RichNoteEditor } from '@/components/common/RichNoteEditor'
 import { useTableSort } from '@/lib/tableSort'
 import type { Transaction } from '@/lib/types'
@@ -39,7 +41,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Banknote, Calculator, Car, CalendarRange, Coins, GraduationCap, Home, Landmark, Percent, Plus, Trash2, Wallet } from 'lucide-react'
+import { Banknote, Calculator, Car, CalendarRange, Coins, GraduationCap, Home, Landmark, Layers, LayoutGrid, Percent, Plus, Trash2, Wallet } from 'lucide-react'
 
 const ICONS = {
   'credit-card': Wallet,
@@ -81,6 +83,7 @@ export function Liabilities() {
   const [detail, setDetail] = useState<Liability | null>(null)
   const [detailTx, setDetailTx] = useState<Transaction | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Liability | null>(null)
+  const [stackMode, setStackMode] = useState(true)
 
   const active = liabilities.filter((item) => item.status === 'Active' && item.remaining > 0.005)
   const paid = liabilities.filter((item) => item.status === 'Active' && item.remaining <= 0.005)
@@ -222,21 +225,120 @@ export function Liabilities() {
     setPaymentImages([])
   }
 
+  const renderLiability = (item: Liability) => {
+    const Icon = ICONS[item.type]
+    const paidPercent = Math.min(
+      100,
+      Math.round(((item.principal - item.remaining) / Math.max(1, item.principal)) * 100)
+    )
+    const dueIn = daysUntil(item.dueDay)
+    return (
+      <div className="ios-card overflow-hidden">
+      <div className={cn('hero-surface bg-gradient-to-br p-4 text-white', GRADIENTS[item.type])}>
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl', item.image ? 'bg-transparent' : 'bg-white/20')}>
+              {item.image ? (
+                <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
+              ) : (
+                <Icon className="h-5 w-5" />
+              )}
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-base font-bold">{item.name}</p>
+              <p className="text-xs text-white/80">
+                {LIABILITY_TYPE_LABELS[item.type]} • ดอกเบี้ย {item.rate}%
+              </p>
+            </div>
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white"
+            aria-label="ลบ"
+            onClick={() => setPendingDelete(item)}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div>
+            <p className="text-[11px] text-white/70">ยอดเดิม</p>
+            <p className="text-sm font-semibold">{formatMoney(item.principal, preferences)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-white/70">คงเหลือ</p>
+            <p className="text-sm font-semibold">{formatMoney(item.remaining, preferences)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-white/70">ชำระ/เดือน</p>
+            <p className="text-sm font-semibold">{formatMoney(item.monthly, preferences)}</p>
+          </div>
+          <div>
+            <p className="text-[11px] text-white/70">ครบกำหนด</p>
+            <p className="text-sm font-semibold">{dueIn === 0 ? 'วันนี้' : `อีก ${dueIn} วัน`}</p>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <div className="mb-1 flex justify-between text-[11px] text-white/80">
+            <span>ชำระแล้ว {paidPercent}%</span>
+            <span>{formatMoney(item.remaining, preferences)}</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-white/20">
+            <div className="h-full rounded-full bg-white" style={{ width: `${paidPercent}%` }} />
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-2 p-3">
+        <Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={() => openPay(item)}>
+          <Wallet className="h-4 w-4" />
+          ชำระเงิน
+        </Button>
+        <Button variant="outline" size="sm" className="flex-1" onClick={() => setDetail(item)}>
+          รายละเอียด
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          className="flex-1"
+          onClick={() => setForm({ open: true, initial: item as unknown as Record<string, unknown> })}
+        >
+          ตั้งค่า
+        </Button>
+      </div>
+    </div>
+    )
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2 text-xs">
           <span className="rounded-full bg-ios-red/10 px-3 py-1 font-medium text-ios-red">
-            คงเหลือ {formatMoney(totalRemaining, preferences)}
+            คงเหลือ <CountUp value={totalRemaining} format={(next) => formatMoney(next, preferences)} />
           </span>
           <span className="rounded-full bg-ios-orange/10 px-3 py-1 font-medium text-ios-orange">
-            ชำระ/เดือน {formatMoney(totalMonthly, preferences)}
+            ชำระ/เดือน <CountUp value={totalMonthly} format={(next) => formatMoney(next, preferences)} />
           </span>
           <span className="rounded-full bg-ios-green/10 px-3 py-1 font-medium text-ios-green">
-            ผ่อนแล้ว {totalOriginal > 0 ? Math.round(((totalOriginal - totalRemaining) / totalOriginal) * 100) : 100}%
+            ผ่อนแล้ว <CountUp value={totalOriginal > 0 ? Math.round(((totalOriginal - totalRemaining) / totalOriginal) * 100) : 100} format={(next) => `${Math.round(next)}%`} />
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {active.length > 1 && (
+            <Button
+              variant="outline"
+              className="gap-2"
+              aria-pressed={stackMode}
+              onClick={() => setStackMode((prev) => !prev)}
+            >
+              {stackMode ? <LayoutGrid className="h-4 w-4" /> : <Layers className="h-4 w-4" />}
+              {stackMode ? 'แสดงทั้งหมด' : 'ซ้อนการ์ด'}
+            </Button>
+          )}
           <Button
             variant="outline"
             className="gap-2"
@@ -266,94 +368,19 @@ export function Liabilities() {
         <TabsContent value="active" className="mt-4 space-y-3">
           {active.length === 0 ? (
             <div className="ios-card p-8 text-center text-sm text-ios-label-tertiary">ไม่มีหนี้คงค้าง 🎉</div>
+          ) : stackMode && active.length > 1 ? (
+            <CardStack
+              items={active}
+              getKey={(item) => item.id}
+              getLabel={(item) => `${item.name} • ${LIABILITY_TYPE_LABELS[item.type]}`}
+              renderItem={(item) => renderLiability(item)}
+            />
           ) : (
-            active.map((item) => {
-              const Icon = ICONS[item.type]
-              const paidPercent = Math.min(
-                100,
-                Math.round(((item.principal - item.remaining) / Math.max(1, item.principal)) * 100)
-              )
-              const dueIn = daysUntil(item.dueDay)
-              return (
-                <div key={item.id} className="ios-card overflow-hidden">
-                  <div className={cn('hero-surface bg-gradient-to-br p-4 text-white', GRADIENTS[item.type])}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-3">
-                        <span className={cn('flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl', item.image ? 'bg-transparent' : 'bg-white/20')}>
-                          {item.image ? (
-                            <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
-                          ) : (
-                            <Icon className="h-5 w-5" />
-                          )}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate text-base font-bold">{item.name}</p>
-                          <p className="text-xs text-white/80">
-                            {LIABILITY_TYPE_LABELS[item.type]} • ดอกเบี้ย {item.rate}%
-                          </p>
-                        </div>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-white/80 hover:bg-white/10 hover:text-white"
-                        aria-label="ลบ"
-                        onClick={() => setPendingDelete(item)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-
-                    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                      <div>
-                        <p className="text-[11px] text-white/70">ยอดเดิม</p>
-                        <p className="text-sm font-semibold">{formatMoney(item.principal, preferences)}</p>
-                      </div>
-                      <div>
-                        <p className="text-[11px] text-white/70">คงเหลือ</p>
-                        <p className="text-sm font-semibold">{formatMoney(item.remaining, preferences)}</p>
-                      </div>
-                      <div>
-                        <p className="text-[11px] text-white/70">ชำระ/เดือน</p>
-                        <p className="text-sm font-semibold">{formatMoney(item.monthly, preferences)}</p>
-                      </div>
-                      <div>
-                        <p className="text-[11px] text-white/70">ครบกำหนด</p>
-                        <p className="text-sm font-semibold">{dueIn === 0 ? 'วันนี้' : `อีก ${dueIn} วัน`}</p>
-                      </div>
-                    </div>
-
-                    <div className="mt-4">
-                      <div className="mb-1 flex justify-between text-[11px] text-white/80">
-                        <span>ชำระแล้ว {paidPercent}%</span>
-                        <span>{formatMoney(item.remaining, preferences)}</span>
-                      </div>
-                      <div className="h-2 overflow-hidden rounded-full bg-white/20">
-                        <div className="h-full rounded-full bg-white" style={{ width: `${paidPercent}%` }} />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-2 p-3">
-                    <Button variant="outline" size="sm" className="flex-1 gap-1.5" onClick={() => openPay(item)}>
-                      <Wallet className="h-4 w-4" />
-                      ชำระเงิน
-                    </Button>
-                    <Button variant="outline" size="sm" className="flex-1" onClick={() => setDetail(item)}>
-                      รายละเอียด
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1"
-                      onClick={() => setForm({ open: true, initial: item as unknown as Record<string, unknown> })}
-                    >
-                      ตั้งค่า
-                    </Button>
-                  </div>
-                </div>
-              )
-            })
+            <div className="space-y-3">
+              {active.map((item) => (
+                <div key={item.id}>{renderLiability(item)}</div>
+              ))}
+            </div>
           )}
         </TabsContent>
 
