@@ -13,6 +13,7 @@ import {
 import { formatCompact, formatMoney } from '@/lib/format'
 import { usePrefersReducedMotion } from '@/lib/usePrefersReducedMotion'
 import type { Preferences } from '@/lib/types'
+import { ClickableLegend, useSeriesVisibility } from '@/components/charts/LegendFilter'
 
 export interface TrendPoint {
   key?: string
@@ -39,6 +40,7 @@ export function TrendChart({
 }: TrendChartProps) {
   const reduceMotion = usePrefersReducedMotion()
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
+  const { isHidden, toggle } = useSeriesVisibility()
   const chartData = data.map((point) => ({
     ...point,
     net: Math.round((point.income - point.expense) * 100) / 100,
@@ -104,14 +106,23 @@ export function TrendChart({
                 fontSize: 12,
               }}
             />
-            <Legend
-              formatter={(value) =>
-                value === 'income' ? 'รายรับ' : value === 'expense' ? 'รายจ่าย' : 'สุทธิ (เส้นประ)'
+             <Legend
+              content={
+                <ClickableLegend
+                  items={[
+                    { value: 'income', label: 'รายรับ', color: 'var(--color-ios-green)' },
+                    { value: 'expense', label: 'รายจ่าย', color: 'var(--color-ios-red)' },
+                    { value: 'net', label: 'สุทธิ (เส้นประ)', color: 'var(--color-ios-blue)', type: 'line' },
+                  ]}
+                  isHidden={isHidden}
+                  onToggle={toggle}
+                />
               }
               wrapperStyle={{ fontSize: 12 }}
             />
             <Bar
               dataKey="income"
+              hide={isHidden('income')}
               fill={`url(#${uid}-income)`}
               radius={[6, 6, 0, 0]}
               maxBarSize={36}
@@ -127,6 +138,7 @@ export function TrendChart({
             />
             <Bar
               dataKey="expense"
+              hide={isHidden('expense')}
               animationBegin={90}
               fill={`url(#${uid}-expense)`}
               radius={[6, 6, 0, 0]}
@@ -144,6 +156,7 @@ export function TrendChart({
               type="monotone"
               dataKey="net"
               name="net"
+              hide={isHidden('net')}
               stroke="var(--color-ios-blue)"
               strokeWidth={2}
               strokeDasharray="5 4"

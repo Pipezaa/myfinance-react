@@ -15,6 +15,7 @@ import { ArrowLeft, CalendarClock, TrendingDown, TrendingUp, Wallet } from 'luci
 import { useData } from '@/lib/store'
 import { formatCompact, formatMoney, formatShortDate } from '@/lib/format'
 import { CountUp } from '@/components/common/CountUp'
+import { ClickableLegend, useSeriesVisibility } from '@/components/charts/LegendFilter'
 import { buildCashFlowForecast, forecastDueLabel } from '@/lib/forecast'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -25,6 +26,7 @@ const HORIZONS = [30, 60, 90]
 export function CashFlowForecast() {
   const data = useData()
   const { preferences } = data
+  const { isHidden, toggle } = useSeriesVisibility()
   const [horizon, setHorizon] = useState(30)
   const [manual, setManual] = useState(false)
   const [incomeInput, setIncomeInput] = useState('')
@@ -149,7 +151,7 @@ export function CashFlowForecast() {
             <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
               <Area type="monotone" dataKey="low" stackId="band" stroke="none" fill="transparent" tooltipType="none" legendType="none" isAnimationActive={false} />
-              <Area type="monotone" dataKey="band" name="band" stackId="band" stroke="none" fill="var(--color-ios-blue)" fillOpacity={0.14} tooltipType="none" legendType="square" isAnimationActive={false} />
+              <Area type="monotone" dataKey="band" name="band" stackId="band" hide={isHidden('band')} stroke="none" fill="var(--color-ios-blue)" fillOpacity={0.14} tooltipType="none" legendType="square" isAnimationActive={false} />
               <XAxis
                 dataKey="label"
                 tick={{ fontSize: 10, fill: 'var(--color-ios-label-tertiary)' }}
@@ -180,13 +182,28 @@ export function CashFlowForecast() {
                   fontSize: 12,
                 }}
               />
-              <Legend
-                formatter={(value) =>
-                  value === 'base' ? 'คาดการณ์' : value === 'band' ? 'ช่วงคาดการณ์ (±)' : String(value)
+               <Legend
+                content={
+                  <ClickableLegend
+                    items={[
+                      { value: 'base', label: 'คาดการณ์', color: 'var(--color-ios-blue)', type: 'line' },
+                      { value: 'band', label: 'ช่วงคาดการณ์ (±)', color: 'var(--color-ios-blue)' },
+                    ]}
+                    isHidden={isHidden}
+                    onToggle={toggle}
+                  />
                 }
                 wrapperStyle={{ fontSize: 12 }}
               />
-              <Line type="monotone" dataKey="base" name="base" stroke="var(--color-ios-blue)" strokeWidth={2.5} dot={false} />
+              <Line
+                type="monotone"
+                dataKey="base"
+                name="base"
+                hide={isHidden('base')}
+                stroke="var(--color-ios-blue)"
+                strokeWidth={2.5}
+                dot={false}
+              />
             </ComposedChart>
           </ResponsiveContainer>
         </div>

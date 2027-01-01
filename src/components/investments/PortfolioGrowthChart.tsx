@@ -5,6 +5,7 @@ import { assetValueAsOf } from '@/lib/analytics'
 import { formatCompact, formatMoney, monthLabel } from '@/lib/format'
 import type { Asset } from '@/lib/types'
 import type { AssetStats } from '@/lib/analytics'
+import { ClickableLegend, useSeriesVisibility } from '@/components/charts/LegendFilter'
 
 const PALETTE = ['#5856d6', '#34c759', '#ff9f0a', '#af52de', '#007aff', '#8e8e93']
 
@@ -18,6 +19,7 @@ export function PortfolioGrowthChart({
 }) {
   const data = useData()
   const { preferences } = data
+  const { isHidden, toggle } = useSeriesVisibility()
 
   const { rows, series } = useMemo(() => {
     const sorted = [...holdings].filter((item) => item.stats.value > 0.005).sort((a, b) => b.stats.value - a.stats.value)
@@ -67,12 +69,22 @@ export function PortfolioGrowthChart({
                 formatter={(value, name) => [formatMoney(Number(value), preferences), series.find((item) => item.key === name)?.name ?? String(name)]}
                 contentStyle={{ borderRadius: 14, border: '1px solid var(--color-border)', background: 'var(--color-popover)', color: 'var(--color-popover-foreground)', fontSize: 12 }}
               />
-              <Legend formatter={(value) => series.find((item) => item.key === value)?.name ?? String(value)} wrapperStyle={{ fontSize: 11 }} />
+               <Legend
+                content={
+                  <ClickableLegend
+                    items={series.map((item) => ({ value: item.key, label: item.name, color: item.color }))}
+                    isHidden={isHidden}
+                    onToggle={toggle}
+                  />
+                }
+                wrapperStyle={{ fontSize: 11 }}
+              />
               {series.map((item) => (
                 <Area
                   key={item.key}
                   type="monotone"
                   dataKey={item.key}
+                  hide={isHidden(item.key)}
                   stackId="portfolio"
                   stroke={item.color}
                   fill={item.color}

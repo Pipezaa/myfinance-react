@@ -11,6 +11,17 @@
 
 ---
 
+## [2.12.4] - 2027-01-01
+
+### Added — clickable chart legends (filter series on/off)
+
+- Shared `LegendFilter` helpers (`useSeriesVisibility`, `ClickableLegend`) render an accessible legend (`button` with `aria-pressed`, colored swatch/dashed line, strike-through + dimmed when hidden; hover highlight).
+- Clicking a legend item hides/shows that series in the chart and Recharts recalculates the Y-axis; click again to restore. Legend items stay visible even when the series is hidden so it can always be toggled back.
+- Added to: **TrendChart** (รายรับ / รายจ่าย / สุทธิ), **CategoryStackedBars** (top categories + อื่น ๆ), **PortfolioGrowthChart** (each asset + อื่น ๆ), **DivergingCashFlowChart** (รายรับ / รายจ่าย / สุทธิ), **CashFlowForecast** (คาดการณ์ / ช่วงคาดการณ์ ±), **LiabilityPayoff** (แผนปกติ / แผนโปะ).
+- Verified in browser: hiding รายรับ leaves only the expense bar; clicking again restores both; stacked category bars drop from 36→30 rects when one category is hidden.
+
+---
+
 ## [2.12.3] - 2027-01-01
 
 ### Improved — net-worth chart clarity & calculation audit

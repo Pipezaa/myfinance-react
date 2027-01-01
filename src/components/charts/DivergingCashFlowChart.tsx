@@ -1,14 +1,16 @@
 import { useMemo } from 'react'
-import { Bar, CartesianGrid, Line, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useData } from '@/lib/store'
 import { buildCashFlowForecast } from '@/lib/forecast'
 import { monthlyTotals } from '@/lib/analytics'
 import { formatCompact, formatMoney } from '@/lib/format'
+import { ClickableLegend, useSeriesVisibility } from '@/components/charts/LegendFilter'
 
 /** Diverging monthly bars: income above zero, expense below, net line + free-cash summary. */
 export function DivergingCashFlowChart({ months = 12 }: { months?: number }) {
   const data = useData()
   const { transactions, preferences } = data
+  const { isHidden, toggle } = useSeriesVisibility()
 
   const rows = useMemo(
     () =>
@@ -43,9 +45,23 @@ export function DivergingCashFlowChart({ months = 12 }: { months?: number }) {
               ]}
               contentStyle={{ borderRadius: 14, border: '1px solid var(--color-border)', background: 'var(--color-popover)', color: 'var(--color-popover-foreground)', fontSize: 12 }}
             />
-            <Bar dataKey="income" stackId="flow" radius={[5, 5, 0, 0]} maxBarSize={26} fill="var(--color-ios-green)" />
-            <Bar dataKey="expense" stackId="flow" radius={[0, 0, 5, 5]} maxBarSize={26} fill="var(--color-ios-red)" />
-            <Line type="monotone" dataKey="net" stroke="var(--color-ios-blue)" strokeWidth={2.2} dot={{ r: 2.5 }} />
+             <Legend
+              content={
+                <ClickableLegend
+                  items={[
+                    { value: 'income', label: 'รายรับ', color: 'var(--color-ios-green)' },
+                    { value: 'expense', label: 'รายจ่าย', color: 'var(--color-ios-red)' },
+                    { value: 'net', label: 'สุทธิ', color: 'var(--color-ios-blue)', type: 'line' },
+                  ]}
+                  isHidden={isHidden}
+                  onToggle={toggle}
+                />
+              }
+              wrapperStyle={{ fontSize: 11 }}
+            />
+            <Bar dataKey="income" hide={isHidden('income')} stackId="flow" radius={[5, 5, 0, 0]} maxBarSize={26} fill="var(--color-ios-green)" />
+            <Bar dataKey="expense" hide={isHidden('expense')} stackId="flow" radius={[0, 0, 5, 5]} maxBarSize={26} fill="var(--color-ios-red)" />
+            <Line type="monotone" dataKey="net" hide={isHidden('net')} stroke="var(--color-ios-blue)" strokeWidth={2.2} dot={{ r: 2.5 }} />
           </ComposedChart>
         </ResponsiveContainer>
       </div>

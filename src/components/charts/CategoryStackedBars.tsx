@@ -2,12 +2,14 @@ import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useData } from '@/lib/store'
 import { formatCompact, formatMoney, monthLabel } from '@/lib/format'
+import { ClickableLegend, useSeriesVisibility } from '@/components/charts/LegendFilter'
 
 const EXTRA_COLORS = ['#007aff', '#af52de', '#ff9f0a', '#34c759', '#ff3b30', '#5ac8fa', '#5856d6', '#ff2d55', '#8e8e93']
 
 /** Stacked bars of monthly expenses by top categories (last N months). */
 export function CategoryStackedBars({ months = 6 }: { months?: number }) {
   const { transactions, categories, preferences } = useData()
+  const { isHidden, toggle } = useSeriesVisibility()
 
   const { rows, keys } = useMemo(() => {
     const now = new Date()
@@ -71,9 +73,26 @@ export function CategoryStackedBars({ months = 6 }: { months?: number }) {
             formatter={(value, name) => [formatMoney(Number(value), preferences), keys.find((key) => key.key === name)?.name ?? String(name)]}
             contentStyle={{ borderRadius: 14, border: '1px solid var(--color-border)', background: 'var(--color-popover)', color: 'var(--color-popover-foreground)', fontSize: 12 }}
           />
-          <Legend formatter={(value) => keys.find((key) => key.key === value)?.name ?? String(value)} wrapperStyle={{ fontSize: 11 }} />
+           <Legend
+            content={
+              <ClickableLegend
+                items={keys.map((key) => ({ value: key.key, label: key.name, color: key.color }))}
+                isHidden={isHidden}
+                onToggle={toggle}
+              />
+            }
+            wrapperStyle={{ fontSize: 11 }}
+          />
           {keys.map((key) => (
-            <Bar key={key.key} dataKey={key.key} stackId="spend" fill={key.color} maxBarSize={34} radius={[0, 0, 0, 0]} />
+            <Bar
+              key={key.key}
+              dataKey={key.key}
+              hide={isHidden(key.key)}
+              stackId="spend"
+              fill={key.color}
+              maxBarSize={34}
+              radius={[0, 0, 0, 0]}
+            />
           ))}
         </BarChart>
       </ResponsiveContainer>

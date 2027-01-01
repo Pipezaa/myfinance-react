@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.4',
+    date: '1 ม.ค. 2027',
+    items: [
+      'กด Legend ในกราฟเพื่อซ่อน/แสดงแต่ละชุดข้อมูลได้ (Trend, Stacked Bars, การเติบโตพอร์ต, กระแสเงินสด, พยากรณ์เงินสด, แผนโปะหนี้)',
+      'Legend ที่ซ่อนจะจางลงและขีดฆ่า กดซ้ำเพื่อแสดงกลับ พร้อมแกน Y ปรับตามอัตโนมัติ',
+    ],
+  },
+  {
     version: '2.12.3',
     date: '1 ม.ค. 2027',
     items: [

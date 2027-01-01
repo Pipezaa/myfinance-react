@@ -21,6 +21,7 @@ import {
   type PayoffResult,
 } from '@/lib/liabilityMath'
 import { Button } from '@/components/ui/button'
+import { ClickableLegend, useSeriesVisibility } from '@/components/charts/LegendFilter'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -36,6 +37,7 @@ const QUICK_EXTRAS = [0, 500, 1000, 2000, 5000]
 
 export function LiabilityPayoff() {
   const { liabilities, preferences } = useData()
+  const { isHidden, toggle } = useSeriesVisibility()
   const active = useMemo(
     () =>
       liabilities
@@ -397,19 +399,36 @@ export function LiabilityPayoff() {
                     fontSize: 12,
                   }}
                 />
-                <Legend
-                  formatter={(value) => (value === 'base' ? 'แผนปกติ' : 'แผนโปะ')}
+                 <Legend
+                  content={
+                    <ClickableLegend
+                      items={[
+                        { value: 'base', label: 'แผนปกติ', color: 'var(--color-ios-gray-1)', type: 'line' },
+                        { value: 'custom', label: 'แผนโปะ', color: 'var(--color-ios-blue)', type: 'line' },
+                      ]}
+                      isHidden={isHidden}
+                      onToggle={toggle}
+                    />
+                  }
                   wrapperStyle={{ fontSize: 12 }}
                 />
                 <Line
                   type="monotone"
                   dataKey="base"
+                  hide={isHidden('base')}
                   stroke="var(--color-ios-gray-1)"
                   strokeWidth={2}
                   dot={false}
                   strokeDasharray="4 4"
                 />
-                <Line type="monotone" dataKey="custom" stroke="var(--color-ios-blue)" strokeWidth={2.5} dot={false} />
+                <Line
+                  type="monotone"
+                  dataKey="custom"
+                  hide={isHidden('custom')}
+                  stroke="var(--color-ios-blue)"
+                  strokeWidth={2.5}
+                  dot={false}
+                />
               </LineChart>
             </ResponsiveContainer>
           </div>
