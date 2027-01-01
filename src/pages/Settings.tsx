@@ -997,7 +997,7 @@ export function Settings() {
                               aria-label={`ลบ ${entry.name || 'รูปพื้นหลัง'}`}
                               disabled={backgroundBusy}
                               onClick={() => setPendingDeleteBackground(entry)}
-                              className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-opacity active:scale-90 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                              className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white shadow-sm backdrop-blur-sm transition-[background-color,transform] hover:bg-ios-red active:scale-90"
                             >
                               <Trash2 className="h-3 w-3" />
                             </button>

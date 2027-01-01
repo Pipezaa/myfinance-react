@@ -11,6 +11,14 @@
 
 ---
 
+## [2.13.1] - 2027-01-01
+
+### Changed
+
+- Background-history gallery delete button is now **always visible** (a small dark glass trash button at the top-right corner of every thumbnail; hover turns red) instead of only appearing on hover.
+
+---
+
 ## [2.13.0] - 2027-01-01
 
 ### Added — custom background history (upload list, select, delete)
