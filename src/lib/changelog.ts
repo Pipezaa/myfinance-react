@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.3',
+    date: '1 ม.ค. 2027',
+    items: [
+      'ตรวจสอบสูตรกราฟความมั่งคั่ง 12 เดือนแล้ว (สินทรัพย์ − หนี้สิน = สุทธิ) และเดือนปัจจุบันคิดถึงวันนี้เท่านั้น',
+      'เส้นความมั่งคั่งสุทธิใช้สเกลขวาอัตโนมัติ ทำให้เห็นการเปลี่ยนแปลงชัดขึ้น + มีบรรทัดสรุปต้นปี→ปลายปีเป็น ฿ และ %',
+    ],
+  },
+  {
     version: '2.12.2',
     date: '1 ม.ค. 2027',
     items: [

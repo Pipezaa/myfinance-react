@@ -8,6 +8,7 @@ import {
   latestRecordedTransactions,
   liabilityRemainingAsOf,
   monthlyTotals,
+  periodRange,
 } from './analytics'
 import type { Account, AppState, Budget, Category, InvestmentTx, Liability, Transaction } from './types'
 
@@ -624,5 +625,24 @@ describe('latestRecordedTransactions', () => {
 
     expect(latestRecordedTransactions(rows, 6, now).map((tx) => tx.id)).toEqual(['today', 'past'])
     expect(latestRecordedTransactions(rows, 1, now).map((tx) => tx.id)).toEqual(['today'])
+  })
+})
+
+describe('periodRange lastMonth / lastYear', () => {
+  it('covers the previous calendar month and previous calendar year', () => {
+    const now = new Date(2027, 0, 1, 12)
+    const lastMonth = periodRange('lastMonth', now)
+    expect(lastMonth.start.getFullYear()).toBe(2026)
+    expect(lastMonth.start.getMonth()).toBe(11)
+    expect(lastMonth.start.getDate()).toBe(1)
+    expect(lastMonth.end.getFullYear()).toBe(2026)
+    expect(lastMonth.end.getMonth()).toBe(11)
+    expect(lastMonth.end.getDate()).toBe(31)
+    const lastYear = periodRange('lastYear', now)
+    expect(lastYear.start.getFullYear()).toBe(2026)
+    expect(lastYear.start.getMonth()).toBe(0)
+    expect(lastYear.end.getFullYear()).toBe(2026)
+    expect(lastYear.end.getMonth()).toBe(11)
+    expect(lastYear.end.getDate()).toBe(31)
   })
 })

@@ -11,6 +11,18 @@
 
 ---
 
+## [2.12.3] - 2027-01-01
+
+### Improved — net-worth chart clarity & calculation audit
+
+- Audited the 12-month Net Worth Composition calculation: each point uses `balanceSheet(state, monthEnd)` where assets = active cash/bank accounts (`initialBalance + transactions ≤ date`) + active investment asset values, liabilities = credit-card used + remaining loan balance (with future payments added back), and equity = assets − liabilities. The chart's stacked totals and equity line agree in every month (verified against the balance sheet formula).
+- **Current-month snapshot is now clamped to today** (not end-of-month) so future-dated rows are not counted early.
+- **Equity line now uses its own auto-scaled right axis**, so net-worth movement stays visible even when cash/investment totals are large (previously the line looked flat on a multi-million baht shared scale). Subtitle explains the right-axis scaling.
+- Added a summary line under the chart: start → end net worth with Baht and % change, plus a note that figures are month-end snapshots (current month to today). If the line is flat after a month, it means no transactions/payments affected the accounts in that period — the values are real, not a calculation error.
+- Added unit test for `periodRange('lastMonth' | 'lastYear')` (81 tests passing).
+
+---
+
 ## [2.12.2] - 2027-01-01
 
 ### Fixed / Added
