@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.2',
+    date: '1 ม.ค. 2027',
+    items: [
+      'การ์ดเครดิตบนมือถือไม่ล็อกความสูงตามสัดส่วนบัตรแล้ว เนื้อหาด้านล่างแสดงครบและไม่ล้นกรอบจอ',
+      'เพิ่มช่วงเวลา “เดือนที่แล้ว” และ “ปีที่แล้ว” ในหน้ารายงานและรายการ',
+      'แก้ตัวหนังสือ tooltip ของกราฟทุกตัว (รวม Scatter หน้าลงทุน) ให้เป็นสีตามธีม อ่านชัดใน dark mode',
+    ],
+  },
+  {
     version: '2.12.1',
     date: '1 ม.ค. 2027',
     items: [

@@ -48,14 +48,16 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Download, FileText, LayoutDashboard, ArrowUpRight, ArrowDownRight, TrendingUp, Scale, Target, Landmark, Waves, Table2, Tags, Users, CalendarDays, Sparkles } from 'lucide-react'
 
-type PresetReportPeriod = Extract<Period, 'month' | 'quarter' | 'year' | 'all'>
+type PresetReportPeriod = Extract<Period, 'month' | 'lastMonth' | 'quarter' | 'year' | 'lastYear' | 'all'>
 type ReportPeriod = PresetReportPeriod | 'custom'
 type GroupBy = 'category' | 'month'
 
 const PERIOD_LABELS: Record<PresetReportPeriod, string> = {
   month: 'เดือนนี้',
+  lastMonth: 'เดือนที่แล้ว',
   quarter: '3 เดือน',
   year: 'ปีนี้',
+  lastYear: 'ปีที่แล้ว',
   all: 'ทั้งหมด',
 }
 

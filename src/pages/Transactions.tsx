@@ -48,8 +48,10 @@ const PERIOD_LABELS: Record<PresetPeriodFilter, string> = {
   day: 'วันนี้',
   week: '7 วัน',
   month: 'เดือนนี้',
+  lastMonth: 'เดือนที่แล้ว',
   quarter: '3 เดือน',
   year: 'ปีนี้',
+  lastYear: 'ปีที่แล้ว',
   all: 'ทุกช่วง',
 }
 

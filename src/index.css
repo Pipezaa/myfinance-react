@@ -3589,9 +3589,15 @@ html[data-vt-scope="card"]::view-transition-new(root) {
 
 .credit-card-3d {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
   transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.credit-card-3d > * {
+  min-width: 0;
+  width: 100%;
 }
 
 /* Mobile Safari flattens preserve-3d / backface-visibility and shows both faces
@@ -3603,9 +3609,15 @@ html[data-vt-scope="card"]::view-transition-new(root) {
     transform: none !important;
   }
   .credit-card-3d {
-    display: block;
+    display: grid;
     transform-style: flat;
     transition: none;
+  }
+  /* Let the card grow with its content on phones instead of locking to the
+     ISO aspect ratio (which clipped the bottom rows at larger font sizes). */
+  .credit-card-face {
+    aspect-ratio: auto;
+    min-height: 236px;
   }
   .credit-card-3d.is-flipped {
     transform: none !important;
@@ -3912,6 +3924,14 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   color: var(--color-ios-label-primary, #111827) !important;
   font-weight: 600;
   margin-bottom: 4px !important;
+}
+
+.recharts-default-tooltip .recharts-tooltip-item,
+.recharts-default-tooltip .recharts-tooltip-item-name,
+.recharts-default-tooltip .recharts-tooltip-item-separator,
+.recharts-default-tooltip .recharts-tooltip-item-value,
+.recharts-default-tooltip .recharts-tooltip-item-unit {
+  color: var(--color-ios-label-primary, #111827) !important;
 }
 
 .recharts-default-tooltip .recharts-tooltip-item {

@@ -11,6 +11,16 @@
 
 ---
 
+## [2.12.2] - 2027-01-01
+
+### Fixed / Added
+
+- **Mobile credit-card height**: on phones (`≤767px` / coarse pointer) the card face no longer locks to the ISO 1.586:1 aspect ratio — `aspect-ratio: auto` with `min-height` lets content grow so the bottom rows are never clipped at larger system font sizes; fixed the grid track (`grid-template-columns: minmax(0, 1fr)`) so the card fits the viewport width instead of overflowing.
+- **Reports period selector**: added **เดือนที่แล้ว (lastMonth)** and **ปีที่แล้ว (lastYear)** options (also available in Transactions period filter); `periodRange()` handles both ranges.
+- **Dark-mode tooltip text on all charts (incl. Portfolio Scatter)**: force `.recharts-tooltip-item` and its name/value/unit elements to `--color-ios-label-primary` with `!important`, so black text no longer appears on dark tooltips.
+
+---
+
 ## [2.12.1] - 2027-01-01
 
 ### Fixed / Improved

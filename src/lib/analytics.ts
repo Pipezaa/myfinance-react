@@ -9,7 +9,15 @@ import type {
   Transaction,
 } from './types'
 
-export type Period = 'day' | 'week' | 'month' | 'quarter' | 'year' | 'all'
+export type Period =
+  | 'day'
+  | 'week'
+  | 'month'
+  | 'lastMonth'
+  | 'quarter'
+  | 'year'
+  | 'lastYear'
+  | 'all'
 
 export interface DateRange {
   start: Date
@@ -35,6 +43,18 @@ export function periodRange(period: Period, now = new Date()): DateRange {
   }
   if (period === 'month') {
     return { start: new Date(now.getFullYear(), now.getMonth(), 1), end }
+  }
+  if (period === 'lastMonth') {
+    return {
+      start: new Date(now.getFullYear(), now.getMonth() - 1, 1),
+      end: new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999),
+    }
+  }
+  if (period === 'lastYear') {
+    return {
+      start: new Date(now.getFullYear() - 1, 0, 1),
+      end: new Date(now.getFullYear() - 1, 11, 31, 23, 59, 59, 999),
+    }
   }
   if (period === 'quarter') {
     return { start: new Date(now.getFullYear(), now.getMonth() - 2, 1), end }
