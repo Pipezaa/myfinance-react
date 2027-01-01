@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
+  Area,
   CartesianGrid,
+  ComposedChart,
   Legend,
   Line,
-  LineChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -56,6 +57,7 @@ export function CashFlowForecast() {
     base: point.balance,
     low: point.low,
     high: point.high,
+    band: Math.max(0, point.high - point.low),
   }))
 
   return (
@@ -144,8 +146,10 @@ export function CashFlowForecast() {
         </div>
         <div className="ios-chart" style={{ height: 300 }}>
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+            <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+              <Area type="monotone" dataKey="low" stackId="band" stroke="none" fill="transparent" tooltipType="none" legendType="none" isAnimationActive={false} />
+              <Area type="monotone" dataKey="band" name="band" stackId="band" stroke="none" fill="var(--color-ios-blue)" fillOpacity={0.14} tooltipType="none" legendType="square" isAnimationActive={false} />
               <XAxis
                 dataKey="label"
                 tick={{ fontSize: 10, fill: 'var(--color-ios-label-tertiary)' }}
@@ -178,14 +182,12 @@ export function CashFlowForecast() {
               />
               <Legend
                 formatter={(value) =>
-                  value === 'base' ? 'คาดการณ์' : value === 'low' ? 'กรณีต่ำ' : 'กรณีสูง'
+                  value === 'base' ? 'คาดการณ์' : value === 'band' ? 'ช่วงคาดการณ์ (±)' : String(value)
                 }
                 wrapperStyle={{ fontSize: 12 }}
               />
-              <Line type="monotone" dataKey="high" stroke="var(--color-ios-gray-3)" strokeWidth={1.5} dot={false} />
-              <Line type="monotone" dataKey="low" stroke="var(--color-ios-gray-3)" strokeWidth={1.5} dot={false} />
-              <Line type="monotone" dataKey="base" stroke="var(--color-ios-blue)" strokeWidth={2.5} dot={false} />
-            </LineChart>
+              <Line type="monotone" dataKey="base" name="base" stroke="var(--color-ios-blue)" strokeWidth={2.5} dot={false} />
+            </ComposedChart>
           </ResponsiveContainer>
         </div>
       </div>

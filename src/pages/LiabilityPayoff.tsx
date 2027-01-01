@@ -17,6 +17,7 @@ import {
   formatMonths,
   roundMoney,
   simulatePayoff,
+  simulateDebtStrategy,
   type PayoffResult,
 } from '@/lib/liabilityMath'
 import { Button } from '@/components/ui/button'
@@ -95,6 +96,20 @@ export function LiabilityPayoff() {
       custom: custom.schedule[month]?.balance ?? 0,
     }))
   }, [base, custom])
+
+  const strategyResults = useMemo(() => {
+    const debts = active.map((item) => ({
+      id: item.id,
+      name: item.name,
+      balance: item.remaining,
+      annualRate: item.rate,
+      minPayment: item.monthly,
+    }))
+    return {
+      avalanche: simulateDebtStrategy(debts, extra, 'avalanche'),
+      snowball: simulateDebtStrategy(debts, extra, 'snowball'),
+    }
+  }, [active, extra])
 
   const interestSaved =
     base && custom && base.ok && custom.ok ? roundMoney(base.totalInterest - custom.totalInterest) : 0
@@ -222,6 +237,63 @@ export function LiabilityPayoff() {
           </div>
         ))}
       </div>
+
+      {active.length > 1 && (
+        <div className="ios-card p-4">
+          <h3 className="text-sm font-semibold text-ios-label-primary">เปรียบเทียบกลยุทธ์ปลดหนี้ทั้งพอร์ต ({active.length} รายการ)</h3>
+          <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
+            จ่ายขั้นต่ำทุกหนี้ แล้วโปะเพิ่ม {formatMoney(extra, preferences)}/เดือน เข้าเป้าหมายเดียว
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {([
+              { key: 'avalanche' as const, label: 'Avalanche', hint: 'โปะหนี้ดอกเบี้ยสูงสุดก่อน', result: strategyResults.avalanche },
+              { key: 'snowball' as const, label: 'Snowball', hint: 'โปะหนี้ยอดน้อยสุดก่อน', result: strategyResults.snowball },
+            ]).map((strategy) => {
+              const better =
+                strategyResults.avalanche.ok &&
+                strategyResults.snowball.ok &&
+                strategyResults[strategy.key].months <
+                  strategyResults[strategy.key === 'avalanche' ? 'snowball' : 'avalanche'].months
+              return (
+                <div
+                  key={strategy.key}
+                  className={cn(
+                    'rounded-ios border p-3',
+                    better ? 'border-ios-green/50 bg-ios-green/5' : 'border-ios-gray-5 dark:border-gray-800'
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-ios-label-primary">{strategy.label}</p>
+                    {better && <span className="rounded-full bg-ios-green/15 px-2 py-0.5 text-[10px] font-semibold text-ios-green">เร็วสุด</span>}
+                  </div>
+                  <p className="text-[10px] text-ios-label-tertiary">{strategy.hint}</p>
+                  <div className="mt-2 grid grid-cols-2 gap-2 text-[11px]">
+                    <div>
+                      <p className="text-ios-label-tertiary">ใช้เวลา</p>
+                      <p className="font-semibold text-ios-label-primary">
+                        {strategy.result.ok ? formatMonths(strategy.result.months) : 'ไม่ลดต้น'}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-ios-label-tertiary">ดอกเบี้ยรวม</p>
+                      <p className="font-semibold text-ios-red">
+                        {strategy.result.ok ? formatMoney(strategy.result.totalInterest, preferences) : '—'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+          {strategyResults.avalanche.ok && strategyResults.snowball.ok && strategyResults.avalanche.totalInterest !== strategyResults.snowball.totalInterest && (
+            <p className="mt-2 text-[11px] text-ios-label-secondary">
+              {strategyResults.avalanche.totalInterest < strategyResults.snowball.totalInterest
+                ? `Avalanche ประหยัดดอกเบี้ยกว่า ${formatMoney(strategyResults.snowball.totalInterest - strategyResults.avalanche.totalInterest, preferences)}`
+                : `Snowball ประหยัดดอกเบี้ยกว่า ${formatMoney(strategyResults.avalanche.totalInterest - strategyResults.snowball.totalInterest, preferences)}`}
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="ios-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-ios-gray-5 px-3 py-2.5 dark:border-gray-800">

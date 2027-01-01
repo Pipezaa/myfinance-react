@@ -11,6 +11,26 @@
 
 ---
 
+## [2.12.0] - 2027-01-01
+
+### Added — analytics & reports expansion (Sankey, net worth, insights, portfolio & payoff tools)
+
+- **Sankey เงินไหลไปไหน** in Reports → Overview: custom SVG two-column flow from income sources → spending categories + savings (top categories grouped, balances with "ใช้เงินออมเดิม" when spending exceeds income).
+- **Net Worth Composition** in Reports → Balance Sheet: 12-month stacked area of cash + investments vs liabilities below zero, with net-worth line.
+- **Diverging Cash Flow** in Reports → Cash Flow: monthly bars above/below zero + net line, plus free-cash chips (cash, 30-day committed bills, free cash after commitments).
+- **Expense Treemap** in Reports → Expense: slice-and-dice treemap with drilldown on click.
+- **Category Stacked Bars** in Reports → Trend: 6-month stacked spending by top categories + other.
+- **Budget Burn-down** in Reports → Budgets: cumulative actual vs ideal pace line with over-pace colouring and overspend chips.
+- **Spending Heatmap** (weekday × top categories) + **Recurring Transactions detector** (same payee/note+amount in ≥2 of last 6 months) in Reports → Calendar.
+- **Monthly Money Report** new Reports tab "สรุปรายเดือน": financial health score/grade (savings, budget adherence, credit utilisation, cash buffer), monthly summary, biggest category changes vs previous month, due bills/timelines, near-limit/over budgets, recurring items.
+- **Yearly Slope Chart** in Yearly Comparison: category spend previous year → selected year with collision-spaced labels.
+- **Forecast Cone** on Cash Flow Forecast: shaded low–high band (stacked Area) replacing separate high/low lines, legend updated to "ช่วงคาดการณ์ (±)".
+- **Investments additions**: performance summary card (unrealised, realised P/L from sells, TTM dividends, top-holding concentration), **Portfolio Scatter** bubble map (weight % vs gain % vs value, click opens price chart), **Portfolio Growth** stacked area (8 months by asset), and **Dividend Timeline** (12 monthly bars + recent dividends).
+- **Credit card utilisation & due timeline** panel on Credit Cards: per-card utilisation bars coloured by risk + due date countdown sorted by due date.
+- **Debt strategy comparison** on Liability Payoff: Avalanche vs Snowball across all active liabilities with extra monthly payment (new `simulateDebtStrategy` in liabilityMath + test).
+
+---
+
 ## [2.11.4] - 2027-01-01
 
 ### Fixed

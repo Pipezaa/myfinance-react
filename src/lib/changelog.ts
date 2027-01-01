@@ -7,6 +7,17 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.0',
+    date: '1 ม.ค. 2027',
+    items: [
+      'รายงานใหม่: Sankey เงินไหลไปไหน, Treemap รายจ่าย, Diverging Cash Flow, Net Worth Composition, Budget Burn-down, Stacked Bars ตามหมวด, Heatmap วัน×หมวด, รายการประจำ',
+      'แท็บใหม่ “สรุปรายเดือน”: คะแนนสุขภาพการเงิน, สรุปรายรับ–จ่าย, หมวดที่เปลี่ยนมากสุด, บิลครบกำหนด, งบใกล้เต็ม',
+      'หน้าลงทุน: การ์ดผลตอบแทน (กำไร unrealized/realized, ปันผล, ความกระจุกตัว) + แผนที่พอร์ต Scatter + กราฟการเติบโตแบบ stacked area + ไทม์ไลน์ปันผล',
+      'หน้าสรุปรายปี: กราฟ Slope เปรียบเทียบรายจ่ายปีก่อน→ปีนี้; พยากรณ์เงินสดแสดงช่วงคาดการณ์เป็นแถบ Cone',
+      'บัตรเครดิต: แผงสัดส่วนใช้วงเงิน + กำหนดชำระรายบัตร; หนี้สิน: เปรียบเทียบกลยุทธ์ Avalanche vs Snowball ทั้งพอร์ต',
+    ],
+  },
+  {
     version: '2.11.4',
     date: '1 ม.ค. 2027',
     items: [

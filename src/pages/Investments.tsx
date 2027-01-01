@@ -17,6 +17,11 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { LayoutGrid, Layers, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { CardStack } from '@/components/common/CardStack'
+import { DeferMount } from '@/components/common/DeferMount'
+import { PortfolioScatter } from '@/components/investments/PortfolioScatter'
+import { PortfolioGrowthChart } from '@/components/investments/PortfolioGrowthChart'
+import { DividendTimeline } from '@/components/investments/DividendTimeline'
+import { InvestmentPerformanceCard } from '@/components/investments/InvestmentPerformanceCard'
 
 const TYPE_META: Record<string, { color: string; icon: string; label: string }> = {
   หุ้น: { color: '#5856d6', icon: '📈', label: 'หุ้น' },
@@ -252,6 +257,35 @@ export function Investments() {
           </p>
         </div>
       </div>
+
+      {assets.length > 0 && (
+        <div className="space-y-4">
+          <InvestmentPerformanceCard />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="ios-card p-4">
+              <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">แผนที่พอร์ต (น้ำหนัก vs กำไร)</h3>
+              <DeferMount minHeight={320}>
+                <PortfolioScatter
+                  holdings={statsByAsset}
+                  preferences={preferences}
+                  onSelectAsset={setChartAsset}
+                />
+              </DeferMount>
+            </div>
+            <div className="ios-card p-4">
+              <h3 className="text-sm font-semibold text-ios-label-primary">การเติบโตของพอร์ต</h3>
+              <DeferMount minHeight={320}>
+                <PortfolioGrowthChart holdings={statsByAsset} months={8} />
+              </DeferMount>
+            </div>
+          </div>
+          <div className="ios-card p-4">
+            <DeferMount minHeight={170}>
+              <DividendTimeline />
+            </DeferMount>
+          </div>
+        </div>
+      )}
 
       {assets.length === 0 ? (
         <div className="ios-card p-8 text-center text-sm text-ios-label-tertiary">

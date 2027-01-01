@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
+import { cn } from '@/lib/utils'
 import { plainNote } from '@/lib/richNote'
 import { useData } from '@/lib/store'
 import { creditCardSummary, creditUsed, accountBalance } from '@/lib/analytics'
@@ -265,6 +266,49 @@ export function CreditCards() {
           className="mt-2 h-2.5"
         />
       </div>
+
+      {cards.length > 0 && (
+        <div className="ios-card p-4">
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-ios-label-primary">ภาพรวมบัตร & กำหนดชำระ</h2>
+            <span className="text-[10px] text-ios-label-tertiary">สัดส่วนใช้วงเงิน • วันครบกำหนด</span>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[...cards]
+              .sort((a, b) => creditCardSummary(data, a).dueDate.getTime() - creditCardSummary(data, b).dueDate.getTime())
+              .map((card) => {
+                const summary = creditCardSummary(data, card)
+                const used = summary.currentUsage
+                const limit = summary.creditLimit
+                const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0
+                const dueIn = daysUntilDate(summary.dueDate)
+                const ratio = limit > 0 ? used / limit : 0
+                return (
+                  <div key={card.id} className="rounded-ios border border-ios-gray-5 p-3 dark:border-gray-800">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-xs font-semibold text-ios-label-primary">{card.name}</span>
+                      <span className={cn('text-[11px] font-semibold', ratio >= 0.8 ? 'text-ios-red' : ratio >= 0.5 ? 'text-ios-orange' : 'text-ios-green')}>
+                        {Math.round(pct)}%
+                      </span>
+                    </div>
+                    <Progress
+                      value={pct}
+                      indicatorClassName={ratio >= 0.8 ? 'bg-ios-red' : ratio >= 0.5 ? 'bg-ios-orange' : 'bg-ios-green'}
+                      className="mt-1.5 h-1.5"
+                    />
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[10px] text-ios-label-tertiary">
+                      <span>ใช้ {formatMoney(used, preferences)} / {formatMoney(limit, preferences)}</span>
+                      <span className={cn(dueIn < 0 ? 'text-ios-red' : dueIn <= 3 ? 'text-ios-orange' : 'text-ios-label-secondary')}>
+                        ครบกำหนด {formatDate(toISODate(summary.dueDate), preferences)} (
+                        {dueIn === 0 ? 'วันนี้' : dueIn > 0 ? `อีก ${dueIn} วัน` : `เลย ${-dueIn} วัน`})
+                      </span>
+                    </div>
+                  </div>
+                )
+              })}
+          </div>
+        </div>
+      )}
 
       {cards.length === 0 ? (
         <div className="ios-card p-8 text-center">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcDailyInterest, simulatePayoff, splitLiabilityPayment } from './liabilityMath'
+import { calcDailyInterest, simulateDebtStrategy, simulatePayoff, splitLiabilityPayment } from './liabilityMath'
 import type { Liability } from './types'
 
 function loan(overrides: Partial<Liability> = {}): Liability {
@@ -87,5 +87,21 @@ describe('simulatePayoff', () => {
       monthlyPayment: 5_000,
     })
     expect(result.ok).toBe(false)
+  })
+})
+
+describe('simulateDebtStrategy', () => {
+  it('avalanche clears the high-interest debt first with less interest than snowball', () => {
+    const debts = [
+      { id: 'a', balance: 100_000, annualRate: 18, minPayment: 2_500 },
+      { id: 'b', balance: 20_000, annualRate: 3, minPayment: 1_000 },
+    ]
+    const avalanche = simulateDebtStrategy(debts, 5_000, 'avalanche')
+    const snowball = simulateDebtStrategy(debts, 5_000, 'snowball')
+    expect(avalanche.ok).toBe(true)
+    expect(snowball.ok).toBe(true)
+    expect(avalanche.order[0]).toBe('a')
+    expect(snowball.order[0]).toBe('b')
+    expect(avalanche.totalInterest).toBeLessThanOrEqual(snowball.totalInterest)
   })
 })

@@ -32,11 +32,20 @@ import { CashFlowReport } from '@/components/reports/CashFlowReport'
 import { PivotReport } from '@/components/reports/PivotReport'
 import { GroupedEntityReport } from '@/components/reports/GroupedEntityReport'
 import { FinancialCalendar } from '@/components/calendar/FinancialCalendar'
+import { MoneyFlowSankey } from '@/components/charts/MoneyFlowSankey'
+import { NetWorthComposition } from '@/components/charts/NetWorthComposition'
+import { DivergingCashFlowChart } from '@/components/charts/DivergingCashFlowChart'
+import { ExpenseTreemap } from '@/components/charts/ExpenseTreemap'
+import { CategoryStackedBars } from '@/components/charts/CategoryStackedBars'
+import { SpendingHeatmap } from '@/components/charts/SpendingHeatmap'
+import { BudgetBurnDown } from '@/components/charts/BudgetBurnDown'
+import { MonthlyMoneyReport } from '@/components/reports/MonthlyMoneyReport'
+import { RecurringTransactions } from '@/components/reports/RecurringTransactions'
 import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { Download, FileText, LayoutDashboard, ArrowUpRight, ArrowDownRight, TrendingUp, Scale, Target, Landmark, Waves, Table2, Tags, Users, CalendarDays } from 'lucide-react'
+import { Download, FileText, LayoutDashboard, ArrowUpRight, ArrowDownRight, TrendingUp, Scale, Target, Landmark, Waves, Table2, Tags, Users, CalendarDays, Sparkles } from 'lucide-react'
 
 type PresetReportPeriod = Extract<Period, 'month' | 'quarter' | 'year' | 'all'>
 type ReportPeriod = PresetReportPeriod | 'custom'
@@ -286,6 +295,7 @@ export function Reports() {
           <TabsTrigger value="tags"><Tags className="h-3.5 w-3.5" />ตามแท็ก</TabsTrigger>
           <TabsTrigger value="payees"><Users className="h-3.5 w-3.5" />ตามผู้รับ/จ่าย</TabsTrigger>
           <TabsTrigger value="calendar"><CalendarDays className="h-3.5 w-3.5" />ปฏิทิน</TabsTrigger>
+          <TabsTrigger value="monthly"><Sparkles className="h-3.5 w-3.5" />สรุปรายเดือน</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="mt-4">
@@ -315,7 +325,12 @@ export function Reports() {
               />
             </div>
           </div>
-        </TabsContent>
+        
+          <div className="ios-card p-4">
+            <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">เงินไหลไปไหน (Sankey)</h3>
+            <MoneyFlowSankey range={range} preferences={preferences} />
+          </div>
+      </TabsContent>
 
         <TabsContent value="income" className="mt-4">
           <ReportTable
@@ -336,6 +351,17 @@ export function Reports() {
         </TabsContent>
 
         <TabsContent value="expense" className="mt-4">
+
+          <div className="ios-card mb-4 p-4">
+            <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">Treemap รายจ่ายตามหมวด</h3>
+            <ExpenseTreemap
+              data={expenseDonut}
+              preferences={preferences}
+              onSelect={(slice) =>
+                openDrilldown({ title: `รายจ่าย ${slice.name}`, type: 'expense', categoryId: slice.id, range })
+              }
+            />
+          </div>
           <ReportTable
             title="รายละเอียดรายจ่าย"
             rows={withPercent(expenseRows, expenseTotal)}
@@ -378,13 +404,22 @@ export function Reports() {
               }
             />
           </div>
-        </TabsContent>
+        
+          <div className="ios-card mt-4 p-4">
+            <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">รายจ่ายตามหมวดรายเดือน (6 เดือนล่าสุด)</h3>
+            <CategoryStackedBars months={6} />
+          </div>
+      </TabsContent>
 
         <TabsContent value="pl" className="mt-4">
           <ProfitLossReport range={range} />
         </TabsContent>
 
         <TabsContent value="budgets" className="mt-4 space-y-3">
+
+          <div className="mb-3">
+            <BudgetBurnDown monthKey={budgetPeriod} />
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <BudgetPeriodPicker value={budgetPeriod} onChange={setBudgetPeriod} />
@@ -446,9 +481,17 @@ export function Reports() {
 
         <TabsContent value="bs" className="mt-4">
           <BalanceSheetReport />
-        </TabsContent>
+        
+          <div className="mt-4">
+            <NetWorthComposition />
+          </div>
+      </TabsContent>
 
         <TabsContent value="cf" className="mt-4">
+
+          <div className="mb-3">
+            <DivergingCashFlowChart />
+          </div>
           <CashFlowReport range={range} periodLabel={periodLabel} />
         </TabsContent>
 
@@ -473,6 +516,17 @@ export function Reports() {
               }
             />
           </div>
+        
+          <div className="ios-card mt-4 p-4">
+            <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">Heatmap วันในสัปดาห์ × หมวดรายจ่าย</h3>
+            <SpendingHeatmap transactions={periodTx} categories={categories} preferences={preferences} />
+          </div>
+          <div className="mt-4">
+            <RecurringTransactions />
+          </div>
+      </TabsContent>
+        <TabsContent value="monthly" className="mt-4">
+          <MonthlyMoneyReport />
         </TabsContent>
       </Tabs>
     </div>

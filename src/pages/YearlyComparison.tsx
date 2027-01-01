@@ -17,6 +17,7 @@ import { SortableTh } from '@/components/common/SortableHeader'
 import { useTableSort } from '@/lib/tableSort'
 import { YearHeatmap } from '@/components/calendar/YearHeatmap'
 import { TrendChart } from '@/components/charts/TrendChart'
+import { YearlySlopeChart, type SlopeRow } from '@/components/charts/YearlySlopeChart'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -77,6 +78,34 @@ export function YearlyComparison() {
 
   const incomeRows = useMemo(() => categoryBreakdown(yearTx, categories, 'income'), [yearTx, categories])
   const expenseRows = useMemo(() => categoryBreakdown(yearTx, categories, 'expense'), [yearTx, categories])
+  const prevExpenseRows = useMemo(
+    () => categoryBreakdown(prevTx, categories, 'expense'),
+    [prevTx, categories]
+  )
+  const slopeRows = useMemo<SlopeRow[]>(() => {
+    const map = new Map<string, SlopeRow>()
+    const prevMap = new Map(prevExpenseRows.map((row) => [row.categoryId, row.amount]))
+    expenseRows.forEach((row) =>
+      map.set(row.categoryId, {
+        id: row.categoryId,
+        name: row.name,
+        color: row.color || '#8e8e93',
+        previous: prevMap.get(row.categoryId) ?? 0,
+        current: row.amount,
+      })
+    )
+    prevExpenseRows.forEach((row) => {
+      if (map.has(row.categoryId)) return
+      map.set(row.categoryId, {
+        id: row.categoryId,
+        name: row.name,
+        color: row.color || '#8e8e93',
+        previous: row.amount,
+        current: 0,
+      })
+    })
+    return [...map.values()]
+  }, [expenseRows, prevExpenseRows])
 
   // Highlights for the selected year (null when there is no activity).
   const monthsWithData = monthly.filter((month) => month.income > 0 || month.expense > 0)
@@ -316,6 +345,10 @@ export function YearlyComparison() {
         </TabsList>
 
         <TabsContent value="overview" className="mt-4 space-y-4">
+          <div className="ios-card p-4">
+            <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">รายจ่ายตามหมวด: ปี {year + 543} vs {year - 1 + 543} (Slope)</h3>
+            <YearlySlopeChart rows={slopeRows} previousYear={year - 1} currentYear={year} preferences={preferences} />
+          </div>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {highlights.map((item) => (
               <div key={item.label} className="ios-card p-3">

@@ -154,6 +154,94 @@ export function simulatePayoff(input: PayoffInput, start = new Date()): PayoffRe
   }
 }
 
+export interface DebtItem {
+  id: string
+  name?: string
+  balance: number
+  annualRate: number
+  minPayment: number
+}
+
+export interface DebtStrategyResult {
+  ok: boolean
+  months: number
+  totalInterest: number
+  totalPaid: number
+  /** Order debts were targeted in (by id). */
+  order: string[]
+}
+
+/**
+ * Multi-debt payoff simulation: pay minimums on every debt, throw all extra
+ * money at one target each month — "avalanche" (highest rate first) or
+ * "snowball" (smallest balance first).
+ */
+export function simulateDebtStrategy(
+  debts: DebtItem[],
+  extraMonthly: number,
+  strategy: 'avalanche' | 'snowball'
+): DebtStrategyResult {
+  const items = debts
+    .filter((debt) => debt.balance > 0.005)
+    .map((debt) => ({ ...debt, balance: Math.max(0, debt.balance) }))
+  if (items.length === 0) {
+    return { ok: true, months: 0, totalInterest: 0, totalPaid: 0, order: [] }
+  }
+  const order: string[] = []
+  const starting = items.reduce((sum, debt) => sum + debt.balance, 0)
+  let totalPaid = 0
+  let months = 0
+  const extra = Math.max(0, extraMonthly)
+
+  for (let month = 0; month < 1200; month += 1) {
+    const remaining = items.filter((debt) => debt.balance > 0.005)
+    if (remaining.length === 0) break
+
+    const ordered = [...remaining].sort((a, b) =>
+      strategy === 'avalanche' ? b.annualRate - a.annualRate : a.balance - b.balance
+    )
+    const target = ordered[0]
+    if (target && !order.includes(target.id)) order.push(target.id)
+
+    const accrued = new Map<string, number>()
+    remaining.forEach((debt) => {
+      const interest = debt.balance * (Math.max(0, debt.annualRate) / 100 / 12)
+      accrued.set(debt.id, interest)
+      debt.balance += interest
+    })
+
+    // Minimum payments (capped at balance; always at least the accrued interest so the debt shrinks).
+    let paidThisMonth = 0
+    remaining.forEach((debt) => {
+      const interest = accrued.get(debt.id) ?? 0
+      const minimum = Math.min(debt.balance, Math.max(debt.minPayment, interest + 0.01))
+      debt.balance -= minimum
+      paidThisMonth += minimum
+    })
+    let leftover = extra
+    // Extra budget cascades through the strategy order as debts get paid off.
+    for (const debt of ordered) {
+      if (leftover <= 0.005) break
+      if (debt.balance <= 0.005) continue
+      const payment = Math.min(debt.balance, leftover)
+      debt.balance -= payment
+      paidThisMonth += payment
+      leftover -= payment
+    }
+    totalPaid += paidThisMonth
+    months += 1
+  }
+
+  const cleared = items.every((debt) => debt.balance <= 0.005)
+  return {
+    ok: cleared,
+    months,
+    totalInterest: roundMoney(Math.max(0, totalPaid - starting)),
+    totalPaid: roundMoney(totalPaid),
+    order,
+  }
+}
+
 export function formatMonths(months: number): string {
   if (months <= 0) return '—'
   const years = Math.floor(months / 12)
