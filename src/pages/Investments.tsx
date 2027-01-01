@@ -414,7 +414,7 @@ export function Investments() {
                             <button
                               type="button"
                               onClick={() => setChartAsset(asset)}
-                              className="flex-1 rounded-full bg-white/90 py-1.5 text-xs font-semibold text-ios-label-primary transition-transform active:scale-[0.98]"
+                              className="flex-1 rounded-full bg-white/90 py-1.5 text-xs font-semibold text-slate-900 transition-transform active:scale-[0.98]"
                             >
                               ดูประวัติซื้อขาย
                             </button>

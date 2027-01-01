@@ -327,7 +327,7 @@ export function Masters() {
             <TabsTrigger
               key={item.id}
               value={item.id}
-              className="shrink-0 rounded-full border border-ios-gray-5 px-3 py-1.5 text-xs data-[state=active]:border-transparent data-[state=active]:text-white dark:border-gray-800"
+              className="shrink-0 rounded-full border border-ios-gray-5 bg-ios-bg-secondary/90 px-3 py-1.5 text-xs transition-colors data-[state=active]:border-transparent data-[state=active]:bg-transparent data-[state=active]:text-white dark:border-gray-800 dark:bg-gray-900"
             >
               {item.label} ({counts[item.id]})
             </TabsTrigger>

@@ -1141,48 +1141,77 @@ export function DataProvider({
 
   const autoPlanBudgets = useCallback(() => {
     const prev = stateRef.current
-    const beforeIds = new Set(prev.budgets.map((budget) => budget.id))
     const now = new Date()
     const targetPeriod = currentMonthKey(now)
-    const months = [0, 1, 2].map((offset) => {
-      const date = addMonths(now, -offset)
+    // Average the three *complete* months before the target month (not the
+    // current month, which on day 1 has almost no expenses and skews the plan).
+    const months = [1, 2, 3].map((offset) => {
+      const date = addMonths(new Date(now.getFullYear(), now.getMonth(), 1), -offset)
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
     })
-    const expenseCats = prev.categories.filter((category) => category.type === 'expense' && category.status === 'Active')
+    const totalsByCategory = new Map<string, number>()
+    prev.transactions.forEach((tx) => {
+      if (tx.type !== 'expense') return
+      const day = tx.date.slice(0, 10)
+      if (!months.some((month) => day.startsWith(month))) return
+      if (tx.splits && tx.splits.length > 0) {
+        tx.splits.forEach((split) => {
+          if (!split.categoryId) return
+          totalsByCategory.set(split.categoryId, (totalsByCategory.get(split.categoryId) ?? 0) + split.amount)
+        })
+      } else if (tx.categoryId) {
+        totalsByCategory.set(tx.categoryId, (totalsByCategory.get(tx.categoryId) ?? 0) + tx.amount)
+      }
+    })
+
+    const expenseCats = prev.categories.filter(
+      (category) =>
+        category.type === 'expense' &&
+        category.status === 'Active' &&
+        (totalsByCategory.get(category.id) ?? 0) > 0
+    )
+    if (expenseCats.length === 0) {
+      toast.info('ไม่พบประวัติรายจ่ายในช่วง 3 เดือนก่อนหน้า', {
+        description: 'ต้องมีรายการรายจ่ายอย่างน้อย 1 รายการใน 3 เดือนล่าสุดก่อนวางแผนอัตโนมัติ',
+      })
+      return
+    }
     const budgets = prev.budgets.map((budget) => ({ ...budget }))
+    const changed: Array<{ budget: Budget; isEdit: boolean }> = []
 
     expenseCats.forEach((category) => {
-      let total = 0
-      months.forEach((month) => {
-        prev.transactions.forEach((tx) => {
-          if (tx.type !== 'expense' || !tx.date.startsWith(month)) return
-          if (tx.splits && tx.splits.length > 0) {
-            tx.splits.forEach((split) => {
-              if (split.categoryId === category.id) total += split.amount
-            })
-          } else if (tx.categoryId === category.id) {
-            total += tx.amount
-          }
-        })
-      })
-      const average = total / months.length
-      const amount = Math.max(500, Math.round((average * 0.9) / 100) * 100)
+      const average = (totalsByCategory.get(category.id) ?? 0) / months.length
+      const amount = Math.max(100, Math.round(average / 100) * 100)
       const existing = budgets.find(
         (budget) => budget.categoryId === category.id && budget.period === targetPeriod
       )
       if (existing) {
-        existing.amount = amount
+        if (existing.amount !== amount) {
+          existing.amount = amount
+          changed.push({ budget: existing, isEdit: true })
+        }
       } else {
-        budgets.push({ id: uid('bud'), categoryId: category.id, amount, period: targetPeriod })
+        const created: Budget = {
+          id: uid('bud'),
+          categoryId: category.id,
+          amount,
+          period: targetPeriod,
+        }
+        budgets.push(created)
+        changed.push({ budget: created, isEdit: false })
       }
     })
 
     setState({ ...prev, budgets })
-    toast.success('วางแผนงบประมาณจากค่าใช้จ่าย 3 เดือนล่าสุดแล้ว')
-    if (live) {
+    toast.success(`วางแผนงบประมาณจากค่าเฉลี่ย 3 เดือน (${months[2]} – ${months[0]}) แล้ว`, {
+      description: `${changed.length} หมวด`,
+    })
+    if (live && changed.length > 0) {
       void runBackend(async () => {
-        for (const budget of budgets) {
-          const res = await backend.saveBudget(budget, beforeIds.has(budget.id))
+        // Only send new/changed target-period budgets — sending every budget on
+        // every click caused a long RPC chain where one failure reverted them all.
+        for (const { budget, isEdit } of changed) {
+          const res = await backend.saveBudget(budget, isEdit)
           if (res.success === false) return res
         }
         return { success: true }

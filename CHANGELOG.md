@@ -11,6 +11,17 @@
 
 ---
 
+## [2.11.4] - 2027-01-01
+
+### Fixed
+
+- **Masters tabs background**: inactive `TabsTrigger` pills in จัดการข้อมูล now have a soft `bg-ios-bg-secondary` / dark `bg-gray-900` fill (active tab keeps the blue sliding indicator).
+- **Auto budget plan calculation**: `autoPlanBudgets` now averages the **three complete months before the current month** (e.g. Oct–Dec 2026 for Jan 2027) instead of including the near-empty current month, skips categories with no spending in that window, and uses the rounded average (no arbitrary 500 floor / 0.9 factor). Toast shows the averaged month range and category count.
+- **Auto budget plan saving**: only new or changed current-period budgets are sent to `saveBudget` (previously every budget in every period was saved sequentially, producing a long RPC chain where one failure reverted the optimistic state). New/changed budgets persist to the Budgets sheet and refresh cleanly.
+- **Investments "ดูประวัติซื้อขาย" button**: fixed label colour to dark slate on the white pill so it stays readable in dark mode.
+
+---
+
 ## [2.11.3] - 2026-12-31
 
 ### Fixed
