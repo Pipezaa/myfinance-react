@@ -1,8 +1,8 @@
 import { useId } from 'react'
 import {
   Bar,
-  BarChart,
   CartesianGrid,
+  ComposedChart,
   Legend,
   Line,
   ResponsiveContainer,
@@ -61,7 +61,7 @@ export function TrendChart({
   return (
     <div className="ios-chart w-full" style={{ height }}>
       <ResponsiveContainer key={containerKey} width="100%" height="100%">
-        <BarChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} barGap={2}>
+        <ComposedChart data={chartData} margin={{ top: 8, right: 8, bottom: 0, left: -12 }} barGap={2}>
           <defs>
             <linearGradient id={`${uid}-income`} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--color-ios-green)" stopOpacity={0.95} />
@@ -152,7 +152,7 @@ export function TrendChart({
               isAnimationActive={!reduceMotion}
               animationDuration={reduceMotion ? 0 : 700}
             />
-          </BarChart>
+          </ComposedChart>
         </ResponsiveContainer>
     </div>
   )

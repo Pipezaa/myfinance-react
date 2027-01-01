@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.1',
+    date: '1 ม.ค. 2027',
+    items: [
+      'แก้ tooltip ของกราฟทุกตัวให้เป็นกล่องพื้นหลังทึบอ่านง่าย แสดงเหนือแท่งกราฟ และลดแถบ hover สีเทาเข้ม',
+      'แก้เส้นสุทธิ (เส้นประ) ในกราฟรายรับ vs รายจ่ายให้คำนวณและวาดถูกต้องด้วย ComposedChart',
+      'ตารางรายรับ–รายจ่ายแสดงรูป master ของหมวดหมู่; Treemap แสดงรูป master และเพิ่มมิติ “ผู้รับเงิน”',
+    ],
+  },
+  {
     version: '2.12.0',
     date: '1 ม.ค. 2027',
     items: [

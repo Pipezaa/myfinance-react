@@ -18,6 +18,7 @@ import {
   type Period,
 } from '@/lib/analytics'
 import { formatDate, formatMoney, monthLabel, currentMonthKey, toISODate, todayISO } from '@/lib/format'
+import type { Category } from '@/lib/types'
 import { DonutChart, type DonutSlice } from '@/components/charts/DonutChart'
 import { TrendChart, type TrendPoint } from '@/components/charts/TrendChart'
 import { CategoryAvatar } from '@/components/common/CategoryAvatar'
@@ -64,11 +65,12 @@ interface Row {
   amount: number
   count: number
   percent: number
+  category?: Category
 }
 
 export function Reports() {
   const data = useData()
-  const { transactions, categories, preferences } = data
+  const { transactions, categories, preferences, payees } = data
   const { openDrilldown } = useDrilldown()
 
   const [period, setPeriod] = useState<ReportPeriod>('month')
@@ -79,6 +81,7 @@ export function Reports() {
   const [customEnd, setCustomEnd] = useState(() => todayISO())
   const [budgetPeriod, setBudgetPeriod] = useState(() => currentMonthKey())
   const [groupBy, setGroupBy] = useState<GroupBy>('category')
+  const [treemapDimension, setTreemapDimension] = useState<'category' | 'payee'>('category')
 
   const range = useMemo(
     () => (period === 'custom' ? customDateRange(customStart, customEnd) : periodRange(period)),
@@ -107,6 +110,7 @@ export function Reports() {
         amount: row.amount,
         count: row.count,
         percent: 0,
+        category: categories.find((item) => item.id === row.categoryId),
       }))
     }
     const totals = new Map<string, { amount: number; count: number }>()
@@ -159,6 +163,33 @@ export function Reports() {
       })),
     [periodTx, categories]
   )
+
+  const payeeTreemap = useMemo<DonutSlice[]>(() => {
+    const palette = ['#5856d6', '#ff9f0a', '#34c759', '#007aff', '#af52de', '#ff2d55', '#5ac8fa', '#ff3b30', '#8e8e93']
+    const map = new Map<string, { name: string; value: number; image?: string }>()
+    periodTx.forEach((tx) => {
+      if (tx.type !== 'expense') return
+      const payee = payees.find((item) => item.id === tx.payeeId)
+      const key = payee?.id ?? 'unknown'
+      const entry =
+        map.get(key) ?? {
+          name: payee?.name || plainNote(tx.note).trim() || 'ไม่ระบุผู้รับ',
+          value: 0,
+          image: payee?.image,
+        }
+      entry.value += tx.amount
+      map.set(key, entry)
+    })
+    return [...map.entries()]
+      .sort((a, b) => b[1].value - a[1].value)
+      .map(([id, entry], index) => ({
+        id,
+        name: entry.name,
+        value: entry.value,
+        color: palette[index % palette.length],
+        image: entry.image,
+      }))
+  }, [periodTx, payees])
 
   const trendRange = useMemo(
     () => resolveTrendRange(transactions, range),
@@ -353,13 +384,42 @@ export function Reports() {
         <TabsContent value="expense" className="mt-4">
 
           <div className="ios-card mb-4 p-4">
-            <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">Treemap รายจ่ายตามหมวด</h3>
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-ios-label-primary">
+                Treemap รายจ่ายตาม{treemapDimension === 'category' ? 'หมวด' : 'ผู้รับเงิน'}
+              </h3>
+              <div className="flex rounded-full bg-ios-bg-secondary p-0.5 text-[11px] dark:bg-gray-900">
+                {([
+                  { key: 'category' as const, label: 'ตามหมวด' },
+                  { key: 'payee' as const, label: 'ตามผู้รับเงิน' },
+                ]).map((option) => (
+                  <button
+                    key={option.key}
+                    type="button"
+                    aria-pressed={treemapDimension === option.key}
+                    onClick={() => setTreemapDimension(option.key)}
+                    className={cn(
+                      'rounded-full px-2.5 py-1 font-medium transition-colors',
+                      treemapDimension === option.key
+                        ? 'bg-ios-blue text-white shadow-sm'
+                        : 'text-ios-label-tertiary'
+                    )}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <ExpenseTreemap
-              data={expenseDonut}
+              data={treemapDimension === 'category' ? expenseDonut : payeeTreemap}
               preferences={preferences}
-              onSelect={(slice) =>
-                openDrilldown({ title: `รายจ่าย ${slice.name}`, type: 'expense', categoryId: slice.id, range })
-              }
+              onSelect={(slice) => {
+                if (treemapDimension === 'category') {
+                  openDrilldown({ title: `รายจ่าย ${slice.name}`, type: 'expense', categoryId: slice.id, range })
+                } else if (slice.id !== 'unknown') {
+                  openDrilldown({ title: `ผู้รับ ${slice.name}`, type: 'expense', payeeId: slice.id, range })
+                }
+              }}
             />
           </div>
           <ReportTable
@@ -609,7 +669,12 @@ function ReportTable({
                   onClick={() => onRowClick(row)}
                   className="cursor-pointer transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
                 >
-                  <td className="px-3 py-2.5 text-xs font-medium text-ios-label-primary">{row.label}</td>
+                  <td className="px-3 py-2.5 text-xs font-medium text-ios-label-primary">
+                    <span className="flex items-center gap-2">
+                      {row.category && <CategoryAvatar category={row.category} size="xs" />}
+                      <span className="truncate">{row.label}</span>
+                    </span>
+                  </td>
                   <td
                     className={cn(
                       'px-3 py-2.5 text-right text-xs font-semibold',

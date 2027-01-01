@@ -11,6 +11,18 @@
 
 ---
 
+## [2.12.1] - 2027-01-01
+
+### Fixed / Improved
+
+- **Chart tooltips readable on every chart**: global `.recharts-default-tooltip` styling now uses a solid theme background (`--color-ios-bg-primary`), border, 14px radius, shadow and `z-index: 40` on the tooltip wrapper so it always sits above bars/areas; default bright grey hover band replaced with a soft accent cursor tint (`--color-ios-blue` 7%).
+- **TrendChart line/net mismatch**: `TrendChart` now uses Recharts `ComposedChart` (proper container for Bar + Line) instead of mixing a Line inside a `BarChart`, fixing the dashed net line plotting incorrectly / flattening on longer ranges.
+- **Reports tables show master/category images**: income & expense report rows render `CategoryAvatar` (master image or icon/emoji fallback) before the category name.
+- **Treemap master images**: expense treemap cells show the category/payee master image (rounded glass chip) when available.
+- **Treemap by payee dimension**: new toggle "ตามหมวด / ตามผู้รับเงิน" in Reports → Expense; clicking a payee block drills down by payeeId (unknown payees disabled).
+
+---
+
 ## [2.12.0] - 2027-01-01
 
 ### Added — analytics & reports expansion (Sankey, net worth, insights, portfolio & payoff tools)

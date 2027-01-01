@@ -1,4 +1,5 @@
 import { formatMoney } from '@/lib/format'
+import { imageDisplayUrl } from '@/components/common/AttachmentThumb'
 import type { DonutSlice } from '@/components/charts/DonutChart'
 import type { Preferences } from '@/lib/types'
 
@@ -77,12 +78,13 @@ export function ExpenseTreemap({
           const rect = rects[index]
           if (!rect) return null
           const percent = (item.value / total) * 100
+          const image = item.image || item.category?.image
           const showLabel = rect.w * rect.h > 55 && rect.w > 12 && rect.h > 10
           return (
             <button
               key={item.id}
               type="button"
-              disabled={!onSelect || item.id === '__other'}
+              disabled={!onSelect || item.id === '__other' || item.id === 'unknown'}
               onClick={() => onSelect?.(item)}
               title={`${item.name}: ${formatMoney(item.value, preferences)} (${percent.toFixed(1)}%)`}
               className="absolute overflow-hidden border border-white/25 p-1.5 text-left text-white transition-[filter] hover:brightness-110 disabled:cursor-default"
@@ -96,12 +98,25 @@ export function ExpenseTreemap({
               }}
             >
               {showLabel && (
-                <span className="block min-w-0">
-                  <span className="block truncate text-[11px] font-semibold leading-tight drop-shadow-sm">{item.name}</span>
-                  <span className="block truncate text-[10px] font-medium opacity-90">{percent.toFixed(0)}%</span>
-                  {rect.h > 22 && (
-                    <span className="block truncate text-[10px] opacity-80">{formatMoney(item.value, preferences)}</span>
+                <span className="flex min-w-0 items-start gap-1.5">
+                  {image && rect.w > 18 && rect.h > 15 && (
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white/25 p-0.5 shadow-sm backdrop-blur-sm">
+                      <img
+                        src={imageDisplayUrl(image)}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-full w-full object-contain"
+                        draggable={false}
+                      />
+                    </span>
                   )}
+                  <span className="block min-w-0">
+                    <span className="block truncate text-[11px] font-semibold leading-tight drop-shadow-sm">{item.name}</span>
+                    <span className="block truncate text-[10px] font-medium opacity-90">{percent.toFixed(0)}%</span>
+                    {rect.h > 22 && (
+                      <span className="block truncate text-[10px] opacity-80">{formatMoney(item.value, preferences)}</span>
+                    )}
+                  </span>
                 </span>
               )}
             </button>

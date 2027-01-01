@@ -3892,6 +3892,46 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   box-shadow: 0 0 10px rgba(232, 121, 249, 0.55);
 }
 
+/* ---------- Recharts tooltip & hover cursor (readable card on every chart) ---------- */
+.recharts-default-tooltip {
+  background-color: var(--color-ios-bg-primary, #ffffff) !important;
+  color: var(--color-ios-label-primary, #111827) !important;
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.12)) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    0 14px 34px -10px rgba(0, 0, 0, 0.35),
+    0 2px 8px rgba(0, 0, 0, 0.12) !important;
+  padding: 8px 12px !important;
+  opacity: 1 !important;
+  min-width: 140px;
+  backdrop-filter: blur(18px) saturate(1.25);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+}
+
+.recharts-default-tooltip .recharts-tooltip-label {
+  color: var(--color-ios-label-primary, #111827) !important;
+  font-weight: 600;
+  margin-bottom: 4px !important;
+}
+
+.recharts-default-tooltip .recharts-tooltip-item {
+  padding: 1px 0 !important;
+  font-weight: 500;
+}
+
+.recharts-tooltip-wrapper {
+  z-index: 40 !important;
+  pointer-events: none;
+}
+
+/* Replace Recharts' bright default hover band with a soft accent tint */
+.recharts-tooltip-cursor {
+  fill: var(--color-ios-blue, #007aff) !important;
+  fill-opacity: 0.07 !important;
+  stroke: var(--color-ios-blue, #007aff) !important;
+  stroke-opacity: 0.22 !important;
+}
+
 /* ---------- Dashboard punch-ups ---------- */
 .skeleton-hero {
   background: linear-gradient(
