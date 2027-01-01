@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { useData } from '@/lib/store'
-import { assetStats } from '@/lib/analytics'
 import { formatMoney } from '@/lib/format'
+import type { Asset } from '@/lib/types'
+import type { AssetStats } from '@/lib/analytics'
 
 function realizedGainForAsset(
   txs: Array<{ date: string; type: string; units: number; price: number; fees: number; amount: number; realizedGainLoss?: number }>
@@ -31,23 +32,24 @@ function realizedGainForAsset(
   return realized
 }
 
-/** Compact investment performance summary: unrealised, realised, dividends, concentration. */
-export function InvestmentPerformanceCard() {
-  const data = useData()
-  const { assets, investmentTransactions, preferences } = data
+/** Compact investment performance summary: unrealised, realised, dividends, concentration.
+ * Receives the already type-filtered holdings so KPIs follow the page filter. */
+export function InvestmentPerformanceCard({
+  holdings,
+}: {
+  holdings: Array<{ asset: Asset; stats: AssetStats }>
+}) {
+  const { investmentTransactions, preferences } = useData()
 
   const report = useMemo(() => {
-    const active = assets.filter((asset) => asset.status === 'Active')
-    const holdings = active
-      .map((asset) => ({ asset, stats: assetStats(data, asset) }))
-      .filter((item) => item.stats.units > 0.00001)
     const totalValue = holdings.reduce((sum, item) => sum + item.stats.value, 0)
     const totalCost = holdings.reduce((sum, item) => sum + item.stats.invested, 0)
     const unrealized = totalValue - totalCost
     const unrealizedPercent = totalCost > 0 ? (unrealized / totalCost) * 100 : 0
     const dividends = holdings.reduce((sum, item) => sum + item.stats.ttmDividends, 0)
-    const realized = active.reduce(
-      (sum, asset) => sum + realizedGainForAsset(investmentTransactions.filter((tx) => tx.assetId === asset.id)),
+    const realized = holdings.reduce(
+      (sum, item) =>
+        sum + realizedGainForAsset(investmentTransactions.filter((tx) => tx.assetId === item.asset.id)),
       0
     )
     const top = [...holdings].sort((a, b) => b.stats.value - a.stats.value)[0]
@@ -61,7 +63,7 @@ export function InvestmentPerformanceCard() {
       topName: top?.asset.name ?? '—',
       totalValue,
     }
-  }, [assets, investmentTransactions, data])
+  }, [holdings, investmentTransactions])
 
   const tiles = [
     {

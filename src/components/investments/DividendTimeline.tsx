@@ -2,8 +2,8 @@ import { useMemo } from 'react'
 import { useData } from '@/lib/store'
 import { formatMoney, monthLabel } from '@/lib/format'
 
-/** 12-month dividend bars + recent dividend entries. */
-export function DividendTimeline() {
+/** 12-month dividend bars + recent dividend entries (optionally filtered to assetIds). */
+export function DividendTimeline({ assetIds }: { assetIds?: string[] }) {
   const { investmentTransactions, assets, preferences } = useData()
 
   const { bars, total, recent } = useMemo(() => {
@@ -14,8 +14,14 @@ export function DividendTimeline() {
       return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
     })
     const totals = new Map(months.map((month) => [month, 0]))
+    const allowed = assetIds ? new Set(assetIds) : null
     const entries = investmentTransactions
-      .filter((tx) => tx.type === 'Dividend' && totals.has(tx.date.slice(0, 7)))
+      .filter(
+        (tx) =>
+          tx.type === 'Dividend' &&
+          totals.has(tx.date.slice(0, 7)) &&
+          (!allowed || allowed.has(tx.assetId))
+      )
       .map((tx) => ({
         id: tx.id,
         date: tx.date.slice(0, 10),
@@ -32,7 +38,7 @@ export function DividendTimeline() {
       total: entries.reduce((sum, entry) => sum + entry.amount, 0),
       recent: entries.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4),
     }
-  }, [investmentTransactions, assets])
+  }, [investmentTransactions, assets, assetIds])
 
   const max = Math.max(1, ...bars.map((bar) => bar.amount))
 

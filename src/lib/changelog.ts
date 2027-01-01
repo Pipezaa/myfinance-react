@@ -7,6 +7,13 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.7',
+    date: '1 ม.ค. 2027',
+    items: [
+      'กดกรองประเภทสินทรัพย์ในหน้าลงทุนแล้ว KPI, การ์ดผลตอบแทน, แผนที่พอร์ต, กราฟเติบโต, ไทม์ไลน์ปันผล และประวัติรายการลงทุน กรองตามทั้งหมด',
+    ],
+  },
+  {
     version: '2.12.6',
     date: '1 ม.ค. 2027',
     items: [

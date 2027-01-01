@@ -11,6 +11,14 @@
 
 ---
 
+## [2.12.7] - 2027-01-01
+
+### Fixed — Investments type filter now scopes all KPIs, charts and history
+
+- Selecting a type via the allocation donut (`typeFilter`) now filters: the 4 summary KPIs (already), the new **Investment Performance card** (unrealised/realised/dividends/concentration computed from filtered holdings), **Portfolio Scatter** (bubbles + weights), **Portfolio Growth** stacked areas + legend (only selected-type assets), **Dividend Timeline** (only dividends of selected-type assets when filtered), and the **investment transaction history** (scoped rows, header shows "กรองเฉพาะ <type>" and pagination counts update).
+
+---
+
 ## [2.12.6] - 2027-01-01
 
 ### Changed — compact Investments layout

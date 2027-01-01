@@ -86,6 +86,12 @@ export function Investments() {
   const filtered = typeFilter
     ? statsByAsset.filter((item) => (item.asset.type || 'อื่นๆ') === typeFilter)
     : statsByAsset
+  const filteredAssetIds = useMemo(() => filtered.map((item) => item.asset.id), [filtered])
+  const scopedInvestmentTransactions = useMemo(() => {
+    if (!typeFilter) return investmentTransactions
+    const ids = new Set(filteredAssetIds)
+    return investmentTransactions.filter((tx) => ids.has(tx.assetId))
+  }, [investmentTransactions, typeFilter, filteredAssetIds])
 
   // KPI cards follow the active filter (holdings table + type chip).
   const totalValue = filtered.reduce((sum, item) => sum + item.stats.value, 0)
@@ -168,7 +174,7 @@ export function Investments() {
     sortDir: invSortDir,
     toggleSort: toggleInvSort,
   } = useTableSort(
-    investmentTransactions,
+    scopedInvestmentTransactions,
     (tx, key: InvSortKey) => {
       switch (key) {
         case 'date':
@@ -268,13 +274,13 @@ export function Investments() {
 
       {assets.length > 0 && (
         <div className="space-y-4">
-          <InvestmentPerformanceCard />
+          <InvestmentPerformanceCard holdings={filtered} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <div className="ios-card p-4">
               <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">แผนที่พอร์ต (น้ำหนัก vs กำไร)</h3>
               <DeferMount minHeight={320}>
                 <PortfolioScatter
-                  holdings={statsByAsset}
+                  holdings={filtered}
                   preferences={preferences}
                   onSelectAsset={setChartAsset}
                 />
@@ -283,13 +289,13 @@ export function Investments() {
             <div className="ios-card p-4">
               <h3 className="text-sm font-semibold text-ios-label-primary">การเติบโตของพอร์ต</h3>
               <DeferMount minHeight={320}>
-                <PortfolioGrowthChart holdings={statsByAsset} months={8} />
+                <PortfolioGrowthChart holdings={filtered} months={8} />
               </DeferMount>
             </div>
           </div>
           <div className="ios-card p-4">
             <DeferMount minHeight={170}>
-              <DividendTimeline />
+              <DividendTimeline assetIds={typeFilter ? filteredAssetIds : undefined} />
             </DeferMount>
           </div>
         </div>
@@ -689,7 +695,8 @@ export function Investments() {
           <div>
             <p className="text-sm font-semibold text-ios-label-primary">ประวัติรายการลงทุน</p>
             <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
-              แสดง {Math.min(visibleInvestTx, sortedInvestmentTx.length)} จาก {investmentTransactions.length} รายการ
+              แสดง {Math.min(visibleInvestTx, sortedInvestmentTx.length)} จาก {scopedInvestmentTransactions.length} รายการ
+              {typeFilter ? ` (กรองเฉพาะ ${typeFilter})` : ''}
             </p>
           </div>
         </div>
@@ -707,7 +714,7 @@ export function Investments() {
               </tr>
             </thead>
             <tbody className="divide-y divide-ios-gray-5 dark:divide-gray-800">
-              {investmentTransactions.length === 0 ? (
+              {scopedInvestmentTransactions.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-3 py-8 text-center text-sm text-ios-label-tertiary">
                     ยังไม่มีรายการลงทุน
@@ -773,7 +780,7 @@ export function Investments() {
             </tbody>
           </table>
         </div>
-        {investmentTransactions.length > 0 && (
+        {scopedInvestmentTransactions.length > 0 && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ios-gray-5 px-4 py-3 dark:border-gray-800">
             <span className="text-[11px] text-ios-label-tertiary">
               {visibleInvestTx > sortedInvestmentTx.length
