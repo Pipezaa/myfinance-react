@@ -11,6 +11,15 @@
 
 ---
 
+## [2.12.6] - 2027-01-01
+
+### Changed — compact Investments layout
+
+- **"สัดส่วนตามสินทรัพย์" card redesigned**: added a segmented allocation bar across the top, compact single-line rows (color dot, avatar, name, % share with inline P/L, value), and only the top 5 holdings shown by default with a "ดูสินทรัพย์ทั้งหมด (N) / ย่อลง" toggle — the right column now matches the card-stack height instead of stretching the page.
+- **Investment transaction history paginated**: renamed to "ประวัติรายการลงทุน" and shows 8 transactions by default; footer shows remaining count with "แสดงเพิ่มอีก N รายการ" (+20 each click) and "ย่อกลับ", resetting to 8 rows. Header displays "แสดง X จาก N รายการ".
+
+---
+
 ## [2.12.5] - 2027-01-01
 
 ### Fixed

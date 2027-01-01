@@ -15,7 +15,7 @@ import { AssetValueDialog, InvestmentDialog } from '@/components/investments/Inv
 import { AssetPriceDialog } from '@/components/investments/AssetPriceDialog'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
-import { LayoutGrid, Layers, Plus, RefreshCw, Trash2, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, LayoutGrid, Layers, Plus, RefreshCw, Trash2, X } from 'lucide-react'
 import { CardStack } from '@/components/common/CardStack'
 import { DeferMount } from '@/components/common/DeferMount'
 import { PortfolioScatter } from '@/components/investments/PortfolioScatter'
@@ -68,6 +68,8 @@ export function Investments() {
   const [pendingDelete, setPendingDelete] = useState<InvestmentTx | null>(null)
   const [typeFilter, setTypeFilter] = useState<string | null>(null)
   const [holdingView, setHoldingView] = useState<'stack' | 'table'>('stack')
+  const [showAllAssets, setShowAllAssets] = useState(false)
+  const [visibleInvestTx, setVisibleInvestTx] = useState(8)
 
   const statsByAsset = useMemo(
     () =>
@@ -111,7 +113,13 @@ export function Investments() {
       .sort((a, b) => b.value - a.value)
   }, [statsByAsset])
 
-  const maxHoldingValue = Math.max(1, ...filtered.map((item) => item.stats.value))
+  const ASSET_PALETTE = ['#5856d6', '#34c759', '#ff9f0a', '#007aff', '#af52de', '#ff2d55', '#5ac8fa', '#8e8e93']
+  const allocationAssets = filtered.map((item, index) => ({
+    ...item,
+    color: ASSET_PALETTE[index % ASSET_PALETTE.length],
+    percent: totalValue > 0 ? (item.stats.value / totalValue) * 100 : 0,
+  }))
+  const visibleAllocationAssets = showAllAssets ? allocationAssets : allocationAssets.slice(0, 5)
 
   type HoldingSortKey =
     | 'name'
@@ -596,22 +604,35 @@ export function Investments() {
 
             <div className="my-3 h-px bg-ios-gray-5 dark:bg-gray-800" />
 
-            <p className="mb-2 text-sm font-semibold text-ios-label-primary">สัดส่วนตามสินทรัพย์</p>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-ios-label-primary">สัดส่วนตามสินทรัพย์</p>
+              <span className="text-[10px] text-ios-label-tertiary">{filtered.length} รายการ</span>
+            </div>
             {filtered.length === 0 ? (
               <p className="py-4 text-center text-xs text-ios-label-tertiary">ไม่มีข้อมูล</p>
             ) : (
-              <div className="space-y-2.5">
-                {filtered.map(({ asset, stats }) => {
-                  const meta = typeMeta(asset.type)
-                  const positive = stats.gain >= 0
-                  return (
-                    <button
-                      key={asset.id}
-                      type="button"
-                      onClick={() => setChartAsset(asset)}
-                      className="block w-full rounded-lg p-1 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
-                    >
-                      <div className="flex items-center gap-2">
+              <div>
+                <div className="flex h-2.5 overflow-hidden rounded-full bg-ios-bg-secondary dark:bg-gray-900">
+                  {allocationAssets.map((item) => (
+                    <span
+                      key={item.asset.id}
+                      title={`${item.asset.name} ${item.percent.toFixed(1)}%`}
+                      style={{ width: `${item.percent}%`, backgroundColor: item.color }}
+                    />
+                  ))}
+                </div>
+                <div className="mt-2 space-y-0.5">
+                  {visibleAllocationAssets.map(({ asset, stats, color, percent }) => {
+                    const meta = typeMeta(asset.type)
+                    const positive = stats.gain >= 0
+                    return (
+                      <button
+                        key={asset.id}
+                        type="button"
+                        onClick={() => setChartAsset(asset)}
+                        className="flex w-full items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-ios-bg-secondary dark:hover:bg-gray-900"
+                      >
+                        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
                         <EntityAvatar
                           image={asset.image}
                           fallback={meta.icon}
@@ -620,26 +641,42 @@ export function Investments() {
                           shape="rounded"
                           alt={asset.name}
                         />
-                        <span className="min-w-0 flex-1 truncate text-xs font-medium text-ios-label-primary">
-                          {asset.name}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-[11px] font-medium text-ios-label-primary">
+                            {asset.name}
+                          </span>
+                          <span className="block truncate text-[10px] text-ios-label-tertiary">
+                            {percent.toFixed(1)}% •{' '}
+                            <span className={positive ? 'text-ios-green' : 'text-ios-red'}>
+                              P/L {positive ? '+' : '-'}
+                              {formatMoney(Math.abs(stats.gain), preferences)}
+                            </span>
+                          </span>
                         </span>
-                        <span className="shrink-0 text-xs font-semibold text-ios-label-primary">
+                        <span className="shrink-0 text-[11px] font-semibold text-ios-label-primary">
                           {formatMoney(stats.value, preferences)}
                         </span>
-                      </div>
-                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-ios-bg-secondary dark:bg-gray-900">
-                        <div
-                          className={cn('h-full rounded-full', positive ? 'bg-ios-green' : 'bg-ios-red')}
-                          style={{ width: `${Math.max(2, (stats.value / maxHoldingValue) * 100)}%` }}
-                        />
-                      </div>
-                      <p className={cn('mt-0.5 text-[10px]', positive ? 'text-ios-green' : 'text-ios-red')}>
-                        P/L {positive ? '+' : '-'}
-                        {formatMoney(Math.abs(stats.gain), preferences)}
-                      </p>
-                    </button>
-                  )
-                })}
+                      </button>
+                    )
+                  })}
+                </div>
+                {allocationAssets.length > 5 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllAssets((prev) => !prev)}
+                    className="mt-1.5 flex w-full items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-medium text-ios-blue transition-colors hover:bg-ios-blue/10"
+                  >
+                    {showAllAssets ? (
+                      <>
+                        ย่อลง <ChevronUp className="h-3.5 w-3.5" />
+                      </>
+                    ) : (
+                      <>
+                        ดูสินทรัพย์ทั้งหมด ({allocationAssets.length}) <ChevronDown className="h-3.5 w-3.5" />
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -650,9 +687,9 @@ export function Investments() {
       <div className="ios-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-ios-gray-5 p-4 dark:border-gray-800">
           <div>
-            <p className="text-sm font-semibold text-ios-label-primary">ประวัติรายการลงทุนทั้งหมด</p>
+            <p className="text-sm font-semibold text-ios-label-primary">ประวัติรายการลงทุน</p>
             <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
-              {investmentTransactions.length} รายการ
+              แสดง {Math.min(visibleInvestTx, sortedInvestmentTx.length)} จาก {investmentTransactions.length} รายการ
             </p>
           </div>
         </div>
@@ -677,7 +714,7 @@ export function Investments() {
                   </td>
                 </tr>
               ) : (
-                sortedInvestmentTx.map((tx) => {
+                sortedInvestmentTx.slice(0, visibleInvestTx).map((tx) => {
                     const asset = assets.find((item) => item.id === tx.assetId)
                     return (
                       <tr key={tx.id} className="hover:bg-ios-bg-secondary dark:hover:bg-gray-900">
@@ -736,6 +773,39 @@ export function Investments() {
             </tbody>
           </table>
         </div>
+        {investmentTransactions.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ios-gray-5 px-4 py-3 dark:border-gray-800">
+            <span className="text-[11px] text-ios-label-tertiary">
+              {visibleInvestTx > sortedInvestmentTx.length
+                ? `แสดงครบทั้งหมด ${sortedInvestmentTx.length} รายการ`
+                : `เหลืออีก ${sortedInvestmentTx.length - visibleInvestTx} รายการ`}
+            </span>
+            <div className="flex items-center gap-2">
+              {sortedInvestmentTx.length > visibleInvestTx && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 gap-1.5 text-xs"
+                  onClick={() => setVisibleInvestTx((count) => count + 20)}
+                >
+                  แสดงเพิ่มอีก {Math.min(20, sortedInvestmentTx.length - visibleInvestTx)} รายการ
+                  <ChevronDown className="h-3.5 w-3.5" />
+                </Button>
+              )}
+              {visibleInvestTx > 8 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 gap-1 text-xs"
+                  onClick={() => setVisibleInvestTx(8)}
+                >
+                  ย่อกลับ
+                  <ChevronUp className="h-3.5 w-3.5" />
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <InvestmentDialog

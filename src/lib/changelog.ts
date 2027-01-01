@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.6',
+    date: '1 ม.ค. 2027',
+    items: [
+      'หน้าลงทุน: “สัดส่วนตามสินทรัพย์” แบบใหม่เป็นแถบสัดส่วน + 5 อันดับแรก (กดดูทั้งหมด/ย่อลงได้) ไม่ลากยาวอีก',
+      'ประวัติรายการลงทุนแสดง 8 รายการแรก พร้อมปุ่ม “แสดงเพิ่มอีก” / “ย่อกลับ” และตัวเลขแสดง X จาก N รายการ',
+    ],
+  },
+  {
     version: '2.12.5',
     date: '1 ม.ค. 2027',
     items: ['แก้ปุ่ม Legend ในกราฟให้กดได้จริง (เมื่อก่อน SVG กราฟบังอยู่ ทำให้คลิกไม่โดนปุ่ม)'],
