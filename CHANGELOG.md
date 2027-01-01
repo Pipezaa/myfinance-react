@@ -11,6 +11,14 @@
 
 ---
 
+## [2.12.5] - 2027-01-01
+
+### Fixed
+
+- **Chart legend clicks now hit the buttons**: Recharts' chart SVG was painted above the absolutely positioned legend wrapper, so real pointer clicks landed on the SVG (JS `.click()` in tests had masked this). Added `z-index: 12` + `pointer-events: auto` on `.recharts-legend-wrapper` and `z-index: 13` on legend buttons. Verified with real CDP mouse events: clicking "รายรับ" changes `aria-pressed` to `false` and hides the income bar; clicking again restores it.
+
+---
+
 ## [2.12.4] - 2027-01-01
 
 ### Added — clickable chart legends (filter series on/off)

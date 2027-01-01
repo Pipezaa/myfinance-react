@@ -3944,6 +3944,18 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   pointer-events: none;
 }
 
+/* Keep the clickable legend above the chart SVG so pointer events hit legend buttons */
+.recharts-legend-wrapper {
+  z-index: 12 !important;
+  pointer-events: auto !important;
+}
+
+.recharts-legend-wrapper button {
+  position: relative;
+  z-index: 13;
+  pointer-events: auto;
+}
+
 /* Replace Recharts' bright default hover band with a soft accent tint */
 .recharts-tooltip-cursor {
   fill: var(--color-ios-blue, #007aff) !important;

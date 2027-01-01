@@ -7,6 +7,11 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.12.5',
+    date: '1 ม.ค. 2027',
+    items: ['แก้ปุ่ม Legend ในกราฟให้กดได้จริง (เมื่อก่อน SVG กราฟบังอยู่ ทำให้คลิกไม่โดนปุ่ม)'],
+  },
+  {
     version: '2.12.4',
     date: '1 ม.ค. 2027',
     items: [
