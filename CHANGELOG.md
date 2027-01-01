@@ -11,6 +11,21 @@
 
 ---
 
+## [2.13.0] - 2027-01-01
+
+### Added — custom background history (upload list, select, delete)
+
+- **Server (Code.gs)**: `saveSettings` now maintains `custom_background_urls` (JSON array of `{url, name, uploadedAt}`) in Apps Script UserProperties alongside active `custom_background_url`:
+  - upload → Drive upload + prepend to history + set active;
+  - `custom_background_select` → switch active to an existing history entry;
+  - `custom_background_delete` → remove from list, clear active if it was selected, and move the Drive file to trash via `deleteFileFromDrive`;
+  - selecting a predefined theme clears only the active URL (history is kept);
+  - `getSettings` seeds history with the legacy active URL once for migration.
+- **Client**: `Preferences.customBackgroundUrls` parsed from server settings; `backend.selectCustomBackground` / `deleteCustomBackground`; Settings → หน้าตา → รูปพื้นหลังของฉัน shows a gallery of all uploaded backgrounds (thumbnail, filename, truncated Drive URL, "ใช้อยู่" badge). Click a thumbnail to select it; trash button opens a confirm dialog and removes it from history + Drive trash. Demo mode keeps the same gallery in localStorage.
+- First-time uploads keep the same flow, so existing backgrounds migrate automatically on next settings load.
+
+---
+
 ## [2.12.7] - 2027-01-01
 
 ### Fixed — Investments type filter now scopes all KPIs, charts and history

@@ -3,7 +3,8 @@ import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
 import { useData } from '@/lib/store'
 import { accountBalance } from '@/lib/analytics'
-import { backend } from '@/lib/backend'
+import { backend, parseBackgroundUrls } from '@/lib/backend'
+import type { BackgroundImage } from '@/lib/types'
 import { useTheme } from '@/providers/ThemeProvider'
 import { FONT_CHOICES } from '@/lib/fonts'
 import {
@@ -51,6 +52,7 @@ import {
   Sparkles,
   Star,
   Sun,
+  Trash2,
   User,
 } from 'lucide-react'
 
@@ -122,6 +124,24 @@ async function fileToAvatarDataUrl(file: File): Promise<string> {
 }
 
 const FAVORITE_THEMES_KEY = 'myfin_favorite_themes'
+const DEMO_BACKGROUND_HISTORY_KEY = 'myfin_background_history_demo'
+
+function readDemoBackgroundHistory(): BackgroundImage[] {
+  if (typeof window === 'undefined') return []
+  try {
+    return parseBackgroundUrls(window.localStorage.getItem(DEMO_BACKGROUND_HISTORY_KEY))
+  } catch {
+    return []
+  }
+}
+
+function writeDemoBackgroundHistory(list: BackgroundImage[]) {
+  try {
+    window.localStorage.setItem(DEMO_BACKGROUND_HISTORY_KEY, JSON.stringify(list))
+  } catch {
+    /* storage full: keep in memory for this session */
+  }
+}
 
 function LiveThemePreview() {
   return (
@@ -289,7 +309,17 @@ export function Settings() {
   const [savingsGoal, setSavingsGoal] = useState(String(preferences.savingsGoal))
   const [confirmReset, setConfirmReset] = useState(false)
   const [backgroundBusy, setBackgroundBusy] = useState(false)
+  const [backgroundHistory, setBackgroundHistory] = useState<BackgroundImage[]>(() =>
+    isLive ? preferences.customBackgroundUrls ?? [] : readDemoBackgroundHistory()
+  )
+  const [pendingDeleteBackground, setPendingDeleteBackground] = useState<BackgroundImage | null>(null)
   const backgroundFileRef = useRef<HTMLInputElement>(null)
+
+  useEffect(() => {
+    if (isLive && preferences.customBackgroundUrls) {
+      setBackgroundHistory(preferences.customBackgroundUrls)
+    }
+  }, [isLive, preferences.customBackgroundUrls])
   const [avatarBusy, setAvatarBusy] = useState(false)
   const avatarFileRef = useRef<HTMLInputElement>(null)
   const [changelogOpen, setChangelogOpen] = useState(false)
@@ -313,6 +343,23 @@ export function Settings() {
     toast.success('สำรองข้อมูลแล้ว', { description: `${transactions.length} รายการ` })
   }
 
+  /** Apply `newData` returned by saveSettings (active url + full history list). */
+  const applyBackgroundNewData = (newData: unknown) => {
+    if (!newData || typeof newData !== 'object') return
+    const payload = newData as {
+      custom_background_url?: string
+      custom_background_urls?: unknown
+    }
+    if (payload.custom_background_urls !== undefined) {
+      const list = parseBackgroundUrls(payload.custom_background_urls)
+      setBackgroundHistory(list)
+      if (!isLive) writeDemoBackgroundHistory(list)
+    }
+    if (Object.prototype.hasOwnProperty.call(payload, 'custom_background_url')) {
+      setCustomBackground(payload.custom_background_url || null)
+    }
+  }
+
   const handleBackgroundFile = async (file?: File) => {
     if (!file) return
     if (!file.type.startsWith('image/')) {
@@ -322,18 +369,19 @@ export function Settings() {
     setBackgroundBusy(true)
     try {
       const dataUrl = await fileToBackgroundDataUrl(file)
+      const name = file.name || 'custom-background.jpg'
       setCustomBackground(dataUrl)
 
       if (isLive) {
         const res = await backend.saveCustomBackground(
-          { base64: dataUrl, type: 'image/jpeg', name: 'custom-background.jpg' },
+          { base64: dataUrl, type: 'image/jpeg', name },
           visualTheme
         )
         const newData = res.newData as { custom_background_url?: string } | undefined
         if (res.success && newData?.custom_background_url) {
-          setCustomBackground(newData.custom_background_url)
+          applyBackgroundNewData(newData)
           toast.success('อัปโหลดรูปพื้นหลังแล้ว', {
-            description: 'เก็บรูปไว้ใน Google Drive และบันทึกค่าใน Apps Script แล้ว',
+            description: 'เก็บรูปไว้ใน Google Drive และเพิ่มเข้าในรายการรูปพื้นหลังแล้ว',
           })
         } else {
           toast.warning('ใช้รูปพื้นหลังในเครื่องนี้แล้ว', {
@@ -341,12 +389,71 @@ export function Settings() {
           })
         }
       } else {
+        const entry: BackgroundImage = {
+          url: dataUrl,
+          name,
+          uploadedAt: new Date().toISOString(),
+        }
+        const next = [entry, ...backgroundHistory.filter((item) => item.url !== entry.url)]
+        setBackgroundHistory(next)
+        writeDemoBackgroundHistory(next)
         toast.success('ตั้งรูปพื้นหลังแล้ว', { description: 'รูปจะถูกใช้แทนพื้นหลังของธีม' })
       }
     } catch {
       toast.error('อัปโหลดรูปพื้นหลังไม่สำเร็จ')
     } finally {
       setBackgroundBusy(false)
+    }
+  }
+
+  const handleSelectBackground = async (entry: BackgroundImage) => {
+    if (backgroundBusy || entry.url === customBackground) return
+    setBackgroundBusy(true)
+    try {
+      if (isLive) {
+        const res = await backend.selectCustomBackground(entry.url, visualTheme)
+        if (res.success === false) {
+          toast.error('เปลี่ยนรูปพื้นหลังไม่สำเร็จ', { description: res.message })
+          return
+        }
+        applyBackgroundNewData(res.newData)
+      } else {
+        setCustomBackground(entry.url)
+      }
+      toast.success('เปลี่ยนรูปพื้นหลังแล้ว', {
+        description: entry.name || 'ใช้รูปจากรายการที่เคยอัปโหลด',
+      })
+    } catch {
+      toast.error('เปลี่ยนรูปพื้นหลังไม่สำเร็จ')
+    } finally {
+      setBackgroundBusy(false)
+    }
+  }
+
+  const handleDeleteBackground = async (entry: BackgroundImage) => {
+    setBackgroundBusy(true)
+    try {
+      if (isLive) {
+        const res = await backend.deleteCustomBackground(entry.url, visualTheme)
+        if (res.success === false) {
+          toast.error('ลบรูปพื้นหลังไม่สำเร็จ', { description: res.message })
+          return
+        }
+        applyBackgroundNewData(res.newData)
+        if (customBackground === entry.url) clearCustomBackground()
+        toast.success('ลบรูปพื้นหลังแล้ว', { description: 'นำออกจากรายการและย้ายไฟล์ใน Drive ลงถังขยะแล้ว' })
+      } else {
+        const next = backgroundHistory.filter((item) => item.url !== entry.url)
+        setBackgroundHistory(next)
+        writeDemoBackgroundHistory(next)
+        if (customBackground === entry.url) clearCustomBackground()
+        toast.success('ลบรูปพื้นหลังแล้ว')
+      }
+    } catch {
+      toast.error('ลบรูปพื้นหลังไม่สำเร็จ')
+    } finally {
+      setBackgroundBusy(false)
+      setPendingDeleteBackground(null)
     }
   }
 
@@ -379,6 +486,7 @@ export function Settings() {
           toast.error('ลบรูปพื้นหลังบนเซิร์ฟเวอร์ไม่สำเร็จ', { description: res.message })
           return
         }
+        if (res.newData) applyBackgroundNewData(res.newData)
       }
       clearCustomBackground()
       toast.success('กลับไปใช้พื้นหลังของธีมแล้ว')
@@ -782,7 +890,7 @@ export function Settings() {
                   <div>
                     <p className="text-sm font-medium text-ios-label-primary">รูปพื้นหลังของฉัน</p>
                     <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
-                      อัปโหลดรูปเองเพื่อใช้แทนพื้นหลังของธีม (เก็บไว้ในเบราว์เซอร์นี้)
+                      อัปโหลดรูปเองเพื่อใช้แทนพื้นหลังของธีม (เก็บประวัติไว้ใน Google Drive และเลือกใช้ใหม่ได้)
                     </p>
                   </div>
                   {customBackground && (
@@ -836,6 +944,72 @@ export function Settings() {
                     </Button>
                   )}
                 </div>
+                {backgroundHistory.length > 0 && (
+                  <div className="mt-3 border-t border-ios-gray-5 pt-3 dark:border-gray-800">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-[11px] font-medium text-ios-label-secondary">
+                        รูปพื้นหลังที่เคยอัปโหลด ({backgroundHistory.length})
+                      </p>
+                      <span className="text-[10px] text-ios-label-tertiary">คลิกเพื่อเลือกใช้</span>
+                    </div>
+                    <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                      {backgroundHistory.map((entry) => {
+                        const active = customBackground === entry.url
+                        return (
+                          <div
+                            key={entry.url}
+                            className={cn(
+                              'group relative overflow-hidden rounded-xl border-2 bg-ios-card transition-colors',
+                              active
+                                ? 'border-ios-blue shadow-ios'
+                                : 'border-transparent hover:border-ios-gray-4 dark:hover:border-gray-700'
+                            )}
+                          >
+                            <button
+                              type="button"
+                              disabled={backgroundBusy}
+                              onClick={() => void handleSelectBackground(entry)}
+                              title={entry.url}
+                              className="block w-full text-left disabled:cursor-wait"
+                            >
+                              <span
+                                className="block h-20 w-full bg-ios-bg-secondary bg-cover bg-center dark:bg-gray-900"
+                                style={{ backgroundImage: `url("${entry.url}")` }}
+                              />
+                              <span className="block px-2 py-1.5">
+                                <span className="flex items-center justify-between gap-1">
+                                  <span className="truncate text-[10px] font-medium text-ios-label-primary">
+                                    {entry.name || 'รูปพื้นหลัง'}
+                                  </span>
+                                  {active && (
+                                    <span className="shrink-0 rounded-full bg-ios-blue/15 px-1.5 text-[9px] font-semibold text-ios-blue">
+                                      ใช้อยู่
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="mt-0.5 block truncate text-[9px] text-ios-label-tertiary">
+                                  {entry.url.replace(/^https?:\/\//, '')}
+                                </span>
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              aria-label={`ลบ ${entry.name || 'รูปพื้นหลัง'}`}
+                              disabled={backgroundBusy}
+                              onClick={() => setPendingDeleteBackground(entry)}
+                              className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-opacity active:scale-90 sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          </div>
+                        )
+                      })}
+                    </div>
+                    <p className="mt-1.5 text-[10px] leading-snug text-ios-label-tertiary">
+                      รูปที่อัปโหลดจะถูกเก็บไว้ในรายการเรื่อย ๆ • ปุ่มถังขยะ = ลบออกจากรายการและย้ายไฟล์ใน Drive ลงถังขยะ
+                    </p>
+                  </div>
+                )}
               </div>
 
               <Separator />
@@ -952,6 +1126,24 @@ export function Settings() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <ConfirmDialog
+        open={pendingDeleteBackground !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteBackground(null)
+        }}
+        title="ลบรูปพื้นหลังนี้?"
+        description={
+          pendingDeleteBackground
+            ? `นำ "${pendingDeleteBackground.name || 'รูปพื้นหลัง'}" ออกจากรายการ และย้ายไฟล์ใน Google Drive ลงถังขยะ`
+            : undefined
+        }
+        confirmLabel="ลบรูปพื้นหลัง"
+        destructive
+        onConfirm={() => {
+          if (pendingDeleteBackground) void handleDeleteBackground(pendingDeleteBackground)
+        }}
+      />
 
       <ConfirmDialog
         open={confirmReset}

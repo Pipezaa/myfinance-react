@@ -9,6 +9,7 @@ import {
   type AppState,
   type Asset,
   type AssetValue,
+  type BackgroundImage,
   type Budget,
   type Category,
   type InvestmentTx,
@@ -239,6 +240,29 @@ export function unescapeHtml(value: string): string {
 }
 
 
+/** Parse the server `custom_background_urls` JSON string (or an already-parsed array). */
+export function parseBackgroundUrls(value: unknown): BackgroundImage[] {
+  let list: unknown = value
+  if (typeof value === 'string') {
+    if (!value.trim()) return []
+    try {
+      list = JSON.parse(value)
+    } catch {
+      return []
+    }
+  }
+  if (!Array.isArray(list)) return []
+  return list
+    .map((item) => {
+      if (typeof item === 'string') return { url: item }
+      if (item && typeof item === 'object' && typeof (item as { url?: unknown }).url === 'string') {
+        return item as BackgroundImage
+      }
+      return null
+    })
+    .filter((item): item is BackgroundImage => Boolean(item && item.url))
+}
+
 export function mapServerState(data: RawRecord, preferences: Preferences): AppState {
   const rawAccounts = (data.accounts as RawRecord[]) ?? []
   const rawCategories = (data.categories as RawRecord[]) ?? []
@@ -404,6 +428,7 @@ export function mapServerState(data: RawRecord, preferences: Preferences): AppSt
       customBackgroundUrl: rawSettings.custom_background_url
         ? String(rawSettings.custom_background_url)
         : undefined,
+      customBackgroundUrls: parseBackgroundUrls(rawSettings.custom_background_urls),
     },
   }
 }
@@ -1230,9 +1255,31 @@ export const backend = {
     )
   },
 
-  /** Clear the server-side custom background (keeps the selected predefined theme). */
+  /** Clear the active server-side custom background (keeps history + selected predefined theme). */
   async clearCustomBackground(themeId: string): Promise<ApiResponse> {
     return normalizeResult(await callServer('saveSettings', [{ selected_theme_id: themeId }], 3))
+  },
+
+  /** Switch the active background to one already stored in the history list. */
+  async selectCustomBackground(url: string, themeId: string): Promise<ApiResponse> {
+    return normalizeResult(
+      await callServer(
+        'saveSettings',
+        [{ custom_background_select: url, selected_theme_id: themeId }],
+        3
+      )
+    )
+  },
+
+  /** Remove one background from the history list (and trash its Drive file). */
+  async deleteCustomBackground(url: string, themeId: string): Promise<ApiResponse> {
+    return normalizeResult(
+      await callServer(
+        'saveSettings',
+        [{ custom_background_delete: url, selected_theme_id: themeId }],
+        3
+      )
+    )
   },
 
   async clearServerCache(): Promise<ApiResponse> {

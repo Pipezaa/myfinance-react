@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.13.0',
+    date: '1 ม.ค. 2027',
+    items: [
+      'รูปพื้นหลังของฉัน: เก็บรายการ URL รูปที่เคยอัปโหลดไว้ทั้งหมด (ต่อท้าย/ล่าสุดก่อน) แสดงเป็นแกลเลอรีให้คลิกเลือกใช้ใหม่ได้',
+      'ลบรูปพื้นหลังออกจากรายการได้ พร้อมย้ายไฟล์ใน Google Drive ลงถังขยะ; การเปลี่ยนธีมหรือใช้พื้นหลังธีมจะไม่ลบประวัติ',
+    ],
+  },
+  {
     version: '2.12.7',
     date: '1 ม.ค. 2027',
     items: [

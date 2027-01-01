@@ -177,6 +177,12 @@ export interface AssetValue {
   value: number
 }
 
+export interface BackgroundImage {
+  url: string
+  name?: string
+  uploadedAt?: string
+}
+
 export interface Preferences {
   displayName: string
   /** Optional profile photo (data URL), stored locally with the other preferences. */
@@ -192,6 +198,8 @@ export interface Preferences {
   widgetOrder: string[]
   /** Custom background uploaded through Apps Script saveSettings (Drive URL). */
   customBackgroundUrl?: string
+  /** Every custom background URL ever uploaded (newest first), synced from UserProperties. */
+  customBackgroundUrls?: BackgroundImage[]
   /** Places pinned by the user for the location picker (max 10 kept). */
   favoritePlaces?: FavoritePlace[]
 }
