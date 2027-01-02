@@ -311,6 +311,26 @@
     background-position: center;
   }
 
+  /* Dual-tone wash layer (blue + warm ember radials) for depth without clutter. */
+  .app-backdrop::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(
+        55% 42% at 86% 2%,
+        var(--theme-wash-a, color-mix(in srgb, var(--color-ios-blue) 14%, transparent)),
+        transparent 70%
+      ),
+      radial-gradient(
+        48% 40% at 4% 98%,
+        var(--theme-wash-b, color-mix(in srgb, var(--color-ios-orange) 10%, transparent)),
+        transparent 72%
+      );
+  }
+
   .glass {
     background-color: color-mix(in srgb, var(--color-background) 80%, transparent);
     backdrop-filter: blur(var(--glass-blur, 24px));
@@ -1157,6 +1177,49 @@ html[data-vt-scope="widgets"]::view-transition-new(root) {
   --text-shadow-hero: 0 1px 2px rgba(0, 0, 0, 0.45), 0 3px 16px rgba(0, 0, 0, 0.45);
 }
 
+/* Tide Glass — ocean-slate architectural glass (deep slate navy + cyan/teal + ember wash) */
+:root[data-theme="tide"] {
+  --font-sans: "Prompt", "Sarabun", system-ui, sans-serif;
+  --color-primary: #2bb8d0;
+  --color-primary-foreground: #03141c;
+  --color-ios-blue: #2bb8d0;
+  --color-ios-bg-primary: #09131f;
+  --color-ios-bg-secondary: #0f1d2d;
+  --color-ios-card: rgba(17, 31, 47, 0.76);
+  --color-ios-label-primary: #e8f3fa;
+  --color-ios-label-secondary: #a8c0d0;
+  --color-ios-label-tertiary: #7d99ad;
+  --color-ios-gray-5: #1b2c3e;
+  --color-ios-gray-6: #122132;
+  --color-border: rgba(148, 197, 255, 0.16);
+  --color-ios-purple: #7d9cff;
+  --color-ios-indigo: #3d8bfd;
+  --theme-bg-image:
+    radial-gradient(60% 45% at 84% 0%, rgba(43, 184, 208, 0.22), transparent 65%),
+    radial-gradient(45% 42% at 6% 100%, rgba(255, 143, 107, 0.13), transparent 72%),
+    linear-gradient(155deg, #08111c 0%, #0d1b2a 48%, #101e2e 100%);
+  --theme-wash-a: rgba(43, 184, 208, 0.22);
+  --theme-wash-b: rgba(255, 143, 107, 0.12);
+  --card-blur: 22px;
+  --card-saturate: 1.16;
+  --shadow-ios:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 14px 36px -14px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(148, 197, 255, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-ios-lg:
+    0 2px 8px rgba(0, 0, 0, 0.48),
+    0 26px 58px -18px rgba(0, 0, 0, 0.78),
+    0 0 38px rgba(43, 184, 208, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --text-shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.42);
+  --text-shadow-hero: 0 1px 2px rgba(0, 0, 0, 0.45), 0 3px 16px rgba(0, 0, 0, 0.45);
+  --color-gray-950: #09131f;
+  --color-gray-900: #0f1d2d;
+  --color-gray-800: #1b2c3e;
+  --color-gray-700: #2a435a;
+}
+
 /* Make shadow-* utilities follow the active theme tokens (Tailwind emits them statically). */
 :root[data-theme] .shadow-ios {
   box-shadow: var(--shadow-ios);
@@ -1187,6 +1250,29 @@ html[data-vt-scope="widgets"]::view-transition-new(root) {
   --color-ios-green: #0f9d8a;
   --color-ios-red: #d9534f;
   --color-ios-orange: #d98a2b;
+}
+:root[data-theme="tide"] {
+  --color-ios-green: #2dd4a7;
+  --color-ios-red: #ff6b6b;
+  --color-ios-orange: #ff9f6b;
+}
+:root[data-theme="tide"] .hero-surface {
+  --hero-tile-bg: rgba(7, 19, 31, 0.4);
+  --hero-tile-bg-strong: rgba(7, 19, 31, 0.55);
+  --hero-tile-border: rgba(148, 197, 255, 0.22);
+  --hero-tile-border-hover: rgba(148, 197, 255, 0.42);
+  --hero-tile-ring: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --hero-tile-shadow: 0 4px 14px rgba(0, 0, 0, 0.32);
+  --hero-tile-blur: 14px;
+  --hero-action-primary-bg: #dff8ff;
+  --hero-action-primary-bg-hover: #ffffff;
+  --hero-action-primary-fg: #0b4a5c;
+  --hero-action-primary-shadow: 0 4px 14px rgba(43, 184, 208, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --hero-action-secondary-bg: rgba(255, 255, 255, 0.07);
+  --hero-action-secondary-border: rgba(148, 197, 255, 0.28);
+  --hero-change-border: rgba(148, 197, 255, 0.3);
+  --hero-orb-1: rgba(43, 184, 208, 0.24);
+  --hero-orb-2: rgba(255, 143, 107, 0.12);
 }
 :root[data-theme="ocean"].dark {
   --color-ios-green: #2dd4bf;
@@ -3964,6 +4050,29 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   fill-opacity: 0.07 !important;
   stroke: var(--color-ios-blue, #007aff) !important;
   stroke-opacity: 0.22 !important;
+}
+
+/* ---------- Glass fallbacks (no backdrop-filter / reduced transparency) ---------- */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  :root[data-theme] :is(.ios-card, .ios-float, .glass, [role="dialog"]:not([data-lightbox]), header.sticky, aside.fixed, .ios-bottom-bar, .ios-bottom-bar > div) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--color-ios-bg-primary) !important;
+    background-image:
+      linear-gradient(var(--color-ios-card), var(--color-ios-card)),
+      linear-gradient(var(--color-ios-bg-primary), var(--color-ios-bg-primary)) !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-theme] :is(.ios-card, .ios-float, .glass, [role="dialog"]:not([data-lightbox]), header.sticky, aside.fixed, .ios-bottom-bar, .ios-bottom-bar > div) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: var(--color-ios-bg-primary) !important;
+    background-image:
+      linear-gradient(var(--color-ios-card), var(--color-ios-card)),
+      linear-gradient(var(--color-ios-bg-primary), var(--color-ios-bg-primary)) !important;
+  }
 }
 
 /* ---------- Dashboard punch-ups ---------- */

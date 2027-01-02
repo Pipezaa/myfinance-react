@@ -15,8 +15,13 @@ interface SidebarProps {
 
 export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose }: SidebarProps) {
   const { openAdd } = useTxDialog()
-  const { preferences } = useData()
+  const { preferences, accounts, liabilities, assets } = useData()
   const navigate = useNavigate()
+  const navBadges: Record<string, number> = {
+    'credit-cards': accounts.filter((account) => account.type === 'credit' && account.status === 'Active').length,
+    liabilities: liabilities.filter((item) => item.status === 'Active' && item.remaining > 0.005).length,
+    investments: assets.filter((asset) => asset.status === 'Active').length,
+  }
 
   return (
     <>
@@ -158,8 +163,27 @@ export function Sidebar({ collapsed, onToggleCollapse, mobileOpen, onMobileClose
                       }
                       title={item.label}
                     >
-                      <Icon className="h-5 w-5 shrink-0" />
-                      <span className={cn('truncate', collapsed && 'lg:hidden')}>{item.label}</span>
+                      {({ isActive }) => (
+                        <>
+                          <Icon className="h-5 w-5 shrink-0" />
+                          <span className={cn('min-w-0 flex-1 truncate', collapsed && 'lg:hidden')}>
+                            {item.label}
+                          </span>
+                          {(navBadges[item.id] ?? 0) > 0 && (
+                            <span
+                              className={cn(
+                                'shrink-0 rounded-full px-1.5 py-0.5 text-center text-[10px] font-semibold tabular-nums',
+                                isActive
+                                  ? 'bg-ios-blue/15 text-ios-blue'
+                                  : 'bg-ios-bg-secondary text-ios-label-tertiary',
+                                collapsed && 'lg:hidden'
+                              )}
+                            >
+                              {navBadges[item.id]}
+                            </span>
+                          )}
+                        </>
+                      )}
                     </NavLink>
                   )
                 })}

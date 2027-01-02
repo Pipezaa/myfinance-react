@@ -1229,8 +1229,30 @@ export function Dashboard() {
     setDragOverKey(null)
   }
 
+  const now = currentDate()
+  const hour = now.getHours()
+  const greeting = hour < 12 ? 'สวัสดีตอนเช้า' : hour < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น'
+  const firstName = preferences.displayName.trim().split(/\s+/)[0] || ''
+  const todayLabel = now.toLocaleDateString('th-TH', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+
   return (
     <div className="space-y-3 sm:space-y-4">
+      <div className="flex flex-wrap items-end justify-between gap-2 px-0.5">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ios-label-tertiary">
+            ภาพรวมการเงิน
+          </p>
+          <h2 className="mt-0.5 truncate text-lg font-bold tracking-tight text-ios-label-primary sm:text-xl">
+            {greeting}{firstName ? `, ${firstName}` : ''}
+          </h2>
+        </div>
+        <span className="shrink-0 text-[11px] text-ios-label-tertiary">{todayLabel}</span>
+      </div>
+
       {/* Period */}
       <div className="flex flex-wrap items-center gap-2">
         <AnimatedSegmentedControl

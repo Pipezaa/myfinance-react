@@ -7,6 +7,15 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.14.0',
+    date: '2 ม.ค. 2027',
+    items: [
+      'ธีมใหม่ “Tide Glass”: กระจก ocean-slate สีกรมท่า–ฟ้าน้ำทะเล + แสงเรืองและโทนอุ่น (แรงบันดาลใจจาก Kite Console)',
+      'เพิ่มชั้น색 dual-tone wash ด้านหลังแอป, greeting ทักทายตามเวลาในหน้า Dashboard, badge จำนวนบัตร/การลงทุน/หนี้สินใน Sidebar',
+      'รองรับ reduced-transparency และเบราว์เซอร์ไม่มี backdrop-filter: การ์ด/เมนูเปลี่ยนเป็นพื้นทึบอ่านง่ายอัตโนมัติ',
+    ],
+  },
+  {
     version: '2.13.4',
     date: '2 ม.ค. 2027',
     items: [

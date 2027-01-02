@@ -11,6 +11,22 @@
 
 ---
 
+## [2.14.0] - 2027-01-02
+
+### Added — Phase A: Tide Glass theme + glass/wash polish
+
+- **New 19th visual theme "Tide Glass"** (`tide`, dark group): ocean-slate architectural glass inspired by the Kite Console reference — deep slate-navy background with cyan/teal primary `#2bb8d0`, cyan/teal glow + warm ember radial wash, frosted card tokens (`rgba(17,31,47,.76)` + 22px blur/saturate), layered cyan-glow shadows and matching hero title/action/orb tokens, semantic green/coral/orange.
+- **Dual-tone wash layer** on `.app-backdrop::after`: subtle blue + orange radial gradients driven by `--theme-wash-a/b` with sensible per-theme fallbacks (Tide overrides both), adding depth without flattening photo themes.
+- **Dashboard greeting header**: time-of-day greeting with the user's first name + Thai weekday/date line above the period controls.
+- **Sidebar count badges**: active credit cards / investment assets / active liabilities counts shown as compact pills next to nav labels (hidden on collapsed rail; active item badge tinted with the accent).
+- **Glass accessibility fallbacks**: `@supports not (backdrop-filter)` and `@media (prefers-reduced-transparency: reduce)` render cards, dialogs, popovers, sticky header, sidebar and bottom bar as opaque layered surfaces (verified computed `backdrop-filter: none` under reduced-transparency emulation).
+
+### Next phases (planned)
+- Phase B: staggered card entrance, hover lift/sheen, payoff/budget stepper, chart glow.
+- Phase C: dark portfolio/bank summary card + hero split layout.
+
+---
+
 ## [2.13.4] - 2027-01-02
 
 ### Changed — balanced custom date-range layout

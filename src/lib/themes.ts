@@ -87,6 +87,13 @@ export const VISUAL_THEMES: VisualTheme[] = [
   },
   { id: 'pastel', name: 'Pastel', thumb: 'linear-gradient(135deg,#ffeaf4 0%,#f3ecff 40%,#e6f7ff 100%)' },
   { id: 'midnight', name: 'Midnight', thumb: 'linear-gradient(135deg,#10163a 0%,#2a2260 45%,#543d8f 100%)', dark: true },
+  // Ocean-slate architectural glass: deep slate navy + cyan/teal glow + warm ember wash.
+  {
+    id: 'tide',
+    name: 'Tide Glass',
+    thumb: 'linear-gradient(135deg,#0a1420 0%,#102335 45%,#2bb8d0 78%,#ff9f6b 100%)',
+    dark: true,
+  },
   // Soft-UI pair: dual (light/dark) shadows — no glass blur, same surface colour as the page.
   {
     id: 'neumorph',
