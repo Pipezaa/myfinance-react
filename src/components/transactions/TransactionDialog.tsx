@@ -846,7 +846,7 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
                 type="datetime-local"
                 value={date}
                 onChange={setDate}
-                className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
+                className="ml-auto h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
               />
             </FormRow>
 

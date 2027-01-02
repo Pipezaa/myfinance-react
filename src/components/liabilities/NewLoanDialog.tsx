@@ -175,7 +175,7 @@ export function NewLoanDialog({ open, onOpenChange }: NewLoanDialogProps) {
                   type="datetime-local"
                   value={startDate}
                   onChange={setStartDate}
-                  className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
+                  className="ml-auto h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
                 />
               </FormRow>
             </div>

@@ -17,9 +17,15 @@ interface DateInputProps {
 function formatDateDisplay(value: string, type: 'date' | 'datetime-local'): string {
   if (!value) return type === 'datetime-local' ? 'เลือกวันที่และเวลา' : 'เลือกวันที่'
   const [datePart, timePart] = value.split('T')
-  const [year, month, day] = datePart.split('-')
+  const [year, month, day] = datePart.split('-').map(Number)
   if (!year || !month || !day) return value
-  const dateText = `${day.padStart(2, '0')}/${month.padStart(2, '0')}/${year}`
+  // Use the same short locale format the native date input shows (e.g. "1 Jan 2027").
+  const date = new Date(year, month - 1, day)
+  const dateText = date.toLocaleDateString(undefined, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
   if (type === 'datetime-local' && timePart) {
     return `${dateText} ${timePart.slice(0, 5)}`
   }
@@ -64,7 +70,7 @@ export function DateInput({
     <div
       onClick={openPicker}
       className={cn(
-        'relative inline-flex h-9 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-ios border border-ios-gray-5 bg-ios-card px-2.5 text-xs font-medium text-ios-label-primary transition-colors focus-within:border-ios-blue dark:border-gray-800',
+        'relative inline-flex h-9 w-auto min-w-0 max-w-full cursor-pointer items-center gap-1.5 rounded-ios border border-ios-gray-5 bg-ios-card px-2.5 text-xs font-medium text-ios-label-primary transition-colors focus-within:border-ios-blue dark:border-gray-800',
         disabled && 'pointer-events-none opacity-50',
         className
       )}

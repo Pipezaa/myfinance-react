@@ -116,7 +116,7 @@ export function BalanceSheetReport() {
             type="date"
             value={asOfDate}
             onChange={setAsOfDate}
-            className="w-44"
+            className="h-9"
           />
         </div>
         <div className="flex flex-wrap gap-2 text-xs">

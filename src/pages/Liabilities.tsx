@@ -566,7 +566,7 @@ export function Liabilities() {
                     type="datetime-local"
                     value={payDate}
                     onChange={handlePayDateChange}
-                    className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
+                    className="ml-auto h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
                   />
                 </FormRow>
                 <FormRow icon={<Wallet className="h-3.5 w-3.5" />} label="ชำระจากบัญชี">

@@ -11,6 +11,15 @@
 
 ---
 
+## [2.13.4] - 2027-01-02
+
+### Changed — balanced custom date-range layout
+
+- `CustomDateRangeFields` now uses an even 3-column grid (`minmax(0,1fr) auto minmax(0,1fr)`) with an arrow between the two fields: both date boxes share the available width equally with no trailing empty space or overlap, and stay auto-width compact (`sm:w-40`) on larger screens.
+- `DateInput` displays the original short locale format (e.g. "1 Jan 2027") again while keeping the fixed clickable picker (`showPicker()`) from 2.13.3.
+
+---
+
 ## [2.13.3] - 2027-01-02
 
 ### Fixed

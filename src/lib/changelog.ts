@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.13.4',
+    date: '2 ม.ค. 2027',
+    items: [
+      'จัดวางช่องช่วงวันที่ใหม่ให้สมส่วน: สองช่องกว้างเท่ากันเต็มการ์ด มีลูกศรคั่นกลาง ไม่มีที่ว่างเกินหรือล้นกรอบ',
+      'กลับไปใช้รูปแบบวันที่แบบเดิม (เช่น 1 Jan 2027) แต่ยังกดเปิดปฏิทินได้ปกติ',
+    ],
+  },
+  {
     version: '2.13.3',
     date: '2 ม.ค. 2027',
     items: ['แก้ช่องเลือกวันที่กดแล้วไม่เปิดปฏิทิน: เรียก showPicker() ตอนคลิก/แตะ และรองรับคีย์ Enter/Space'],
