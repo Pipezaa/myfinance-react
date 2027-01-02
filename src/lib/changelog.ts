@@ -7,6 +7,11 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.13.3',
+    date: '2 ม.ค. 2027',
+    items: ['แก้ช่องเลือกวันที่กดแล้วไม่เปิดปฏิทิน: เรียก showPicker() ตอนคลิก/แตะ และรองรับคีย์ Enter/Space'],
+  },
+  {
     version: '2.13.2',
     date: '2 ม.ค. 2027',
     items: [

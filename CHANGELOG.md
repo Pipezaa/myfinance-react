@@ -11,6 +11,14 @@
 
 ---
 
+## [2.13.3] - 2027-01-02
+
+### Fixed
+
+- **DateInput picker now opens on click/tap**: the invisible native input had `appearance: none` and opacity 0, so browsers did not open the date picker when clicking the field. `DateInput` now calls `input.showPicker()` from the field's click handler (with focus fallback), removes `appearance: none`, and supports Enter/Space from keyboard. Verified with a real click in headless Chrome: `showPicker()` called once, input focused, no errors.
+
+---
+
 ## [2.13.2] - 2027-01-02
 
 ### Fixed / Changed

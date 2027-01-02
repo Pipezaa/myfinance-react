@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, useRef } from 'react'
 import { CalendarDays } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -44,10 +44,27 @@ export function DateInput({
 }: DateInputProps) {
   const autoId = useId()
   const inputId = id ?? autoId
+  const inputRef = useRef<HTMLInputElement>(null)
+
+  const openPicker = () => {
+    const input = inputRef.current
+    if (!input || disabled) return
+    try {
+      if (typeof input.showPicker === 'function') {
+        input.showPicker()
+        return
+      }
+    } catch {
+      /* fall through to focus */
+    }
+    input.focus()
+  }
+
   return (
     <div
+      onClick={openPicker}
       className={cn(
-        'relative inline-flex h-9 w-full min-w-0 items-center gap-1.5 rounded-ios border border-ios-gray-5 bg-ios-card px-2.5 text-xs font-medium text-ios-label-primary transition-colors focus-within:border-ios-blue dark:border-gray-800',
+        'relative inline-flex h-9 w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-ios border border-ios-gray-5 bg-ios-card px-2.5 text-xs font-medium text-ios-label-primary transition-colors focus-within:border-ios-blue dark:border-gray-800',
         disabled && 'pointer-events-none opacity-50',
         className
       )}
@@ -57,6 +74,7 @@ export function DateInput({
         {formatDateDisplay(value, type)}
       </span>
       <input
+        ref={inputRef}
         id={inputId}
         type={type}
         value={value}
@@ -64,8 +82,14 @@ export function DateInput({
         max={max}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            openPicker()
+          }
+        }}
         aria-label={ariaLabel}
-        className="absolute inset-0 h-full w-full cursor-pointer appearance-none rounded-ios opacity-0"
+        className="absolute inset-0 h-full w-full cursor-pointer rounded-ios opacity-0"
       />
     </div>
   )
