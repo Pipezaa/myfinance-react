@@ -11,6 +11,20 @@
 
 ---
 
+## [2.16.0] - 2027-01-02
+
+### Added — Phase C: dark summary card + hero split layouts
+
+- **Dashboard “เงินในบัญชี” widget** (`BankSummaryCard`): Kinlo-style dark ocean-slate card with big total cash, segmented bar of positive cash/bank accounts, top-3 account rows, two mini action tiles (บัตรเครดิตคงค้าง / หนี้สินคงเหลือ) and “จัดการบัญชี” link. Added to default widget order/settings/demo data; Dashboard grid is now a **hero split**: net-worth hero (8 cols) + bank card (4 cols) on desktop, stacked on mobile; widget is reorderable/toggleable in customize sheet.
+- **Investments hero split**: replaced the 4 identical top KPI cards with a dark gradient portfolio summary card (total value, P/L badge, allocation segment bar by asset with % legend, footer summary line, filter clear action) on the left (7 cols) + 2×2 compact KPI tiles (จำนวนสินทรัพย์, ต้นทุนรวม, กำไร/ขาดทุน, ปันผล TTM) on the right (5 cols). Still fully scoped by the type filter.
+
+### Planned phases complete
+- Phase A (2.14.0): Tide Glass theme, wash, greeting, sidebar badges, glass fallbacks.
+- Phase B (2.15.0): stagger, hover lift, hero sheen, milestone stepper, chart glow.
+- Phase C (2.16.0): dark bank/portfolio cards + hero split.
+
+---
+
 ## [2.15.0] - 2027-01-02
 
 ### Added — Phase B: motion pack (stagger, lift, stepper, chart glow)

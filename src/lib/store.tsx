@@ -129,6 +129,7 @@ function emptyPreferences(): Preferences {
     notifications: { cardDue: true, budget: true, weekly: false, goal: true, marketing: false },
     widgets: {
       hero: true,
+      bank: true,
       quick: true,
       stats: true,
       budget: true,
@@ -144,6 +145,7 @@ function emptyPreferences(): Preferences {
     },
     widgetOrder: [
       'hero',
+      'bank',
       'quick',
       'stats',
       'creditDue',

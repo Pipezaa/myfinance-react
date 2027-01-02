@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.16.0',
+    date: '2 ม.ค. 2027',
+    items: [
+      'Phase C: Dashboard hero split — การ์ด “เงินในบัญชี” โทนเข้ม แสดงยอดเงินสด/บัญชี แถบสัดส่วน รายชื่อบัญชี และปุ่มบัตรเครดิต/หนี้สิน (ย้าย/ซ่อนได้ในปรับแต่ง)',
+      'หน้าลงทุน: การ์ดสรุปพอร์ตโทนเข้ม + 4 การ์ด KPI แบบ 2×2 (กรองตามประเภทสินทรัพย์เหมือนเดิม)',
+    ],
+  },
+  {
     version: '2.15.0',
     date: '2 ม.ค. 2027',
     items: [

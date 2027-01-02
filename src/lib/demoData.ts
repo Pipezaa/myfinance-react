@@ -757,6 +757,7 @@ export function buildDemoState(now = new Date()): AppState {
     notifications: { cardDue: true, budget: true, weekly: true, goal: true, marketing: false },
     widgets: {
       hero: true,
+      bank: true,
       quick: true,
       stats: true,
       budget: true,
@@ -772,6 +773,7 @@ export function buildDemoState(now = new Date()): AppState {
     },
     widgetOrder: [
       'hero',
+      'bank',
       'quick',
       'stats',
       'creditDue',

@@ -11,6 +11,7 @@ import { useSpecialDrilldown, type SpecialDrilldownRow } from '@/components/comm
 import { CountUp } from '@/components/common/CountUp'
 import { Sparkline } from '@/components/common/Sparkline'
 import { DeferMount } from '@/components/common/DeferMount'
+import { BankSummaryCard } from '@/components/dashboard/BankSummaryCard'
 import { ProgressRing } from '@/components/common/ProgressRing'
 import { AnimatedSegmentedControl } from '@/components/common/AnimatedSegmentedControl'
 import { useCelebration } from '@/components/common/CelebrationProvider'
@@ -89,7 +90,8 @@ const PERIODS: Array<{ value: DashboardPeriod; label: string }> = [
 
 /** Responsive spans: 1 col mobile, 2 cols tablet, 12 cols desktop. */
 const WIDGET_LAYOUT: Record<string, string> = {
-  hero: 'md:col-span-2 lg:col-span-12',
+  hero: 'md:col-span-2 lg:col-span-8',
+  bank: 'md:col-span-2 lg:col-span-4',
   quick: 'md:col-span-2 lg:col-span-12',
   stats: 'md:col-span-2 lg:col-span-12',
   creditDue: 'lg:col-span-6',
@@ -106,6 +108,7 @@ const WIDGET_LAYOUT: Record<string, string> = {
 
 const WIDGET_LABELS: Record<string, string> = {
   hero: 'ยอดคงเหลือ',
+  bank: 'เงินในบัญชี',
   quick: 'เมนูด่วน',
   stats: 'สรุปช่วงเวลา',
   creditDue: 'บัตรครบกำหนด',
@@ -122,6 +125,7 @@ const WIDGET_LABELS: Record<string, string> = {
 
 /** Placeholder heights used until a below-the-fold widget mounts (avoids layout jumps). */
 const WIDGET_MIN_HEIGHT: Record<string, number> = {
+  bank: 280,
   budget: 300,
   charts: 420,
   waterfall: 380,
@@ -1158,8 +1162,11 @@ export function Dashboard() {
     </div>
   )
 
+  const bankWidget = <BankSummaryCard key="bank" />
+
   const widgetMap: Record<string, React.ReactNode> = {
     hero,
+    bank: bankWidget,
     quick,
     stats,
     creditDue: creditDueWidget,

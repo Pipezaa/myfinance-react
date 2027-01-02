@@ -229,46 +229,121 @@ export function Investments() {
         </div>
       </div>
 
-      {/* Summary cards — same four metrics as the original portfolio summary */}
-      <div className="stagger-grid grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="ios-card p-4 text-center">
-          <p className="text-xs text-ios-label-tertiary">มูลค่าพอร์ตรวม</p>
-          <p className="mt-1 text-xl font-bold text-ios-label-primary">
-            <CountUp value={totalValue} format={(next) => formatMoney(next, preferences)} />
-          </p>
-        </div>
-        <div className="ios-card p-4 text-center">
-          <p className="text-xs text-ios-label-tertiary">ต้นทุนรวม</p>
-          <p className="mt-1 text-xl font-bold text-ios-label-primary">
-            <CountUp value={totalCost} format={(next) => formatMoney(next, preferences)} />
-          </p>
-        </div>
-        <div className="ios-card p-4 text-center">
-          <p className="text-xs text-ios-label-tertiary">กำไร/ขาดทุน (ยังไม่เกิด)</p>
-          <p
-            className={cn(
-              'mt-1 text-xl font-bold',
-              totalUnrealized >= 0 ? 'text-ios-green' : 'text-ios-red'
+      {/* Hero split: dark portfolio summary + compact KPI tiles */}
+      <div className="stagger-grid grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <div
+          className="hover-lift relative flex h-full flex-col overflow-hidden rounded-ios-xl p-4 text-white shadow-ios-lg lg:col-span-7"
+          style={{
+            backgroundImage: 'linear-gradient(140deg, #14384a 0%, #0d2435 52%, #0a1826 100%)',
+          }}
+        >
+          <div className="pointer-events-none absolute -right-12 -top-14 h-48 w-48 rounded-full bg-[#2bb8d0]/25 blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-16 -left-12 h-44 w-44 rounded-full bg-[#ff9f6b]/15 blur-2xl" />
+          <div className="relative flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+                พอร์ตการลงทุน
+              </p>
+              <p className="mt-0.5 truncate text-xs text-white/70">
+                {typeFilter
+                  ? `กรองเฉพาะ ${typeFilter} · ${filtered.length} สินทรัพย์`
+                  : `${statsByAsset.length} สินทรัพย์ในพอร์ต`}
+              </p>
+            </div>
+            {typeFilter && (
+              <button
+                type="button"
+                onClick={() => setTypeFilter(null)}
+                className="shrink-0 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-semibold text-white transition-colors hover:bg-white/25"
+              >
+                ล้างกรอง
+              </button>
             )}
-          >
-            <CountUp
-              value={totalUnrealized}
-              format={(next) => formatMoney(next, preferences, { sign: true })}
-            />
-          </p>
-          <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
-            {totalUnrealizedPercent >= 0 ? '+' : ''}
-            {totalUnrealizedPercent.toFixed(2)}%
+          </div>
+          <div className="relative mt-3 flex flex-wrap items-end gap-x-3 gap-y-1">
+            <p className="truncate text-2xl font-bold tracking-tight sm:text-[28px]">
+              <CountUp value={totalValue} format={(next) => formatMoney(next, preferences)} />
+            </p>
+            <span
+              className={cn(
+                'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold',
+                totalUnrealized >= 0 ? 'bg-ios-green/25 text-white' : 'bg-ios-red/30 text-white'
+              )}
+            >
+              {totalUnrealized >= 0 ? '▲' : '▼'} {formatMoney(Math.abs(totalUnrealized), preferences)} (
+              {totalUnrealizedPercent >= 0 ? '+' : ''}
+              {totalUnrealizedPercent.toFixed(2)}%)
+            </span>
+          </div>
+          {allocationAssets.length > 0 && (
+            <>
+              <div className="relative mt-3 flex h-2.5 overflow-hidden rounded-full bg-white/10">
+                {allocationAssets.map((item) => (
+                  <span
+                    key={item.asset.id}
+                    title={`${item.asset.name} ${item.percent.toFixed(1)}%`}
+                    style={{ width: `${item.percent}%`, backgroundColor: item.color }}
+                  />
+                ))}
+              </div>
+              <div className="relative mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-white/70">
+                {allocationAssets.slice(0, 4).map((item) => (
+                  <span key={item.asset.id} className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="max-w-[90px] truncate">{item.asset.name}</span>
+                    <span className="font-semibold text-white">{item.percent.toFixed(0)}%</span>
+                  </span>
+                ))}
+              </div>
+            </>
+          )}
+          <p className="relative mt-auto pt-3 text-[10px] text-white/55">
+            สินทรัพย์ {filtered.length} รายการ • ต้นทุนรวม {formatMoney(totalCost, preferences)} • ปันผล TTM{' '}
+            {formatMoney(totalTTMDividends, preferences)} ({totalDividendYield.toFixed(2)}%)
           </p>
         </div>
-        <div className="ios-card p-4 text-center">
-          <p className="text-xs text-ios-label-tertiary">ปันผล (TTM)</p>
-          <p className="mt-1 text-xl font-bold text-ios-green">
-            <CountUp value={totalTTMDividends} format={(next) => formatMoney(next, preferences)} />
-          </p>
-          <p className="mt-0.5 text-[11px] text-ios-label-tertiary">
-            {totalDividendYield.toFixed(2)}% Yield (TTM)
-          </p>
+
+        <div className="grid grid-cols-2 gap-3 lg:col-span-5">
+          <div className="hover-lift ios-card p-3">
+            <p className="text-[11px] font-medium text-ios-label-tertiary">สินทรัพย์ในพอร์ต</p>
+            <p className="mt-1 text-xl font-bold text-ios-label-primary">{filtered.length}</p>
+            <p className="mt-0.5 text-[10px] text-ios-label-tertiary">
+              จากทั้งหมด {statsByAsset.length} รายการ
+            </p>
+          </div>
+          <div className="hover-lift ios-card p-3">
+            <p className="text-[11px] font-medium text-ios-label-tertiary">ต้นทุนรวม</p>
+            <p className="mt-1 truncate text-lg font-bold text-ios-label-primary">
+              <CountUp value={totalCost} format={(next) => formatMoney(next, preferences)} />
+            </p>
+          </div>
+          <div className="hover-lift ios-card p-3">
+            <p className="text-[11px] font-medium text-ios-label-tertiary">กำไร/ขาดทุน (ยังไม่เกิด)</p>
+            <p
+              className={cn(
+                'mt-1 truncate text-lg font-bold',
+                totalUnrealized >= 0 ? 'text-ios-green' : 'text-ios-red'
+              )}
+            >
+              <CountUp
+                value={totalUnrealized}
+                format={(next) => formatMoney(next, preferences, { sign: true })}
+              />
+            </p>
+            <p className="mt-0.5 text-[10px] text-ios-label-tertiary">
+              {totalUnrealizedPercent >= 0 ? '+' : ''}
+              {totalUnrealizedPercent.toFixed(2)}%
+            </p>
+          </div>
+          <div className="hover-lift ios-card p-3">
+            <p className="text-[11px] font-medium text-ios-label-tertiary">ปันผล (TTM)</p>
+            <p className="mt-1 truncate text-lg font-bold text-ios-green">
+              <CountUp value={totalTTMDividends} format={(next) => formatMoney(next, preferences)} />
+            </p>
+            <p className="mt-0.5 text-[10px] text-ios-label-tertiary">
+              {totalDividendYield.toFixed(2)}% Yield (TTM)
+            </p>
+          </div>
         </div>
       </div>
 
