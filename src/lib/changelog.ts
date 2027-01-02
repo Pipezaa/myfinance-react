@@ -7,6 +7,11 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.14.1',
+    date: '2 ม.ค. 2027',
+    items: ['แก้แถวรายการที่ปัดซ้ายแล้วเห็นปุ่มแก้ไข/ลบซ่อนอยู่ด้านหลังทะลุผ่านพื้นการ์ด (ทุกธีม)'],
+  },
+  {
     version: '2.14.0',
     date: '2 ม.ค. 2027',
     items: [

@@ -11,6 +11,14 @@
 
 ---
 
+## [2.14.1] - 2027-01-02
+
+### Fixed
+
+- **Swipe row actions showing through translucent cards**: the mobile transaction SwipeRow foreground used `bg-ios-card` alone; in themes where the card token is translucent/glass, the hidden edit/delete buttons behind peeked through. Added `.swipe-row-surface` which composites the translucent card colour over an opaque `--color-ios-bg-primary` base (works across all light/dark/glass themes).
+
+---
+
 ## [2.14.0] - 2027-01-02
 
 ### Added — Phase A: Tide Glass theme + glass/wash polish

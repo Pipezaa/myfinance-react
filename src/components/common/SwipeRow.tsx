@@ -130,7 +130,7 @@ export function SwipeRow({
         </button>
       </div>
       <div
-        className="relative bg-ios-card transition-transform duration-300 [transition-timing-function:var(--ease-drawer)]"
+        className="swipe-row-surface relative transition-transform duration-300 [transition-timing-function:var(--ease-drawer)]"
         style={{
           transform: `translate3d(${translate}px, 0, 0)`,
           transition: dragging ? 'none' : undefined,

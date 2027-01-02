@@ -3455,6 +3455,13 @@ body {
   cursor: grabbing;
 }
 
+/* SwipeRow foreground: composite the translucent glass card colour over an
+   opaque page colour so the hidden edit/delete buttons never show through. */
+.swipe-row-surface {
+  background-color: var(--color-ios-bg-primary);
+  background-image: linear-gradient(var(--color-ios-card), var(--color-ios-card));
+}
+
 /* ---------- Rows: sync/edit flash ---------- */
 .row-flash {
   animation: row-flash 1400ms var(--ease-out) both;
