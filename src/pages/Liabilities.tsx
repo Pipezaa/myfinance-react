@@ -23,7 +23,7 @@ import { useTableSort } from '@/lib/tableSort'
 import type { Transaction } from '@/lib/types'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/common/DateInput'
 import { roundMoney, splitLiabilityPayment } from '@/lib/liabilityMath'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -561,12 +561,12 @@ export function Liabilities() {
                   />
                 </FormRow>
                 <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่ชำระ">
-                  <Input
+                  <DateInput
                     id="repay-date"
                     type="datetime-local"
                     value={payDate}
-                    onChange={(event) => handlePayDateChange(event.target.value)}
-                    className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+                    onChange={handlePayDateChange}
+                    className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
                   />
                 </FormRow>
                 <FormRow icon={<Wallet className="h-3.5 w-3.5" />} label="ชำระจากบัญชี">

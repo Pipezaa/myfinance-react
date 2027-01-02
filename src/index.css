@@ -3614,10 +3614,12 @@ html[data-vt-scope="card"]::view-transition-new(root) {
     transition: none;
   }
   /* Let the card grow with its content on phones instead of locking to the
-     ISO aspect ratio (which clipped the bottom rows at larger font sizes). */
+     ISO aspect ratio (which clipped the bottom rows at larger font sizes).
+     !important is required because the base .credit-card-face rule appears later. */
   .credit-card-face {
-    aspect-ratio: auto;
-    min-height: 236px;
+    aspect-ratio: auto !important;
+    min-height: 236px !important;
+    height: auto !important;
   }
   .credit-card-3d.is-flipped {
     transform: none !important;

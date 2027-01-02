@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/common/DateInput'
 import { Label } from '@/components/ui/label'
 import { RichNoteEditor } from '@/components/common/RichNoteEditor'
 import { NumberInput } from '@/components/common/NumberInput'
@@ -290,11 +290,11 @@ export function InvestmentDialog({ open, onOpenChange, defaultAssetId }: Investm
               )}
 
               <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่">
-                <Input
+                <DateInput
                   type="datetime-local"
                   value={date}
-                  onChange={(event) => setDate(event.target.value)}
-                  className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+                  onChange={setDate}
+                  className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
                 />
               </FormRow>
             </div>
@@ -484,7 +484,7 @@ export function AssetValueDialog({ open, onOpenChange, defaultAssetId }: AssetVa
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="value-date">วันที่</Label>
-              <Input id="value-date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+              <DateInput id="value-date" type="date" value={date} onChange={setDate} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="value-amount">ราคาต่อหน่วย (บาท)</Label>

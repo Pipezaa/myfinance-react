@@ -10,7 +10,7 @@ import { AssetPriceDialog } from '@/components/investments/AssetPriceDialog'
 import { LiabilityDetailDialog } from '@/components/liabilities/LiabilityDetailDialog'
 import { CreditCardDetailDialog } from '@/components/credit-cards/CreditCardDetailDialog'
 import { TransactionDetailDialog } from '@/components/transactions/TransactionDetailDialog'
-import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/common/DateInput'
 import { Label } from '@/components/ui/label'
 import { Scale, TrendingDown, Wallet } from 'lucide-react'
 import type { Account, Asset, Liability, Transaction } from '@/lib/types'
@@ -111,11 +111,11 @@ export function BalanceSheetReport() {
           <Label htmlFor="bs-date" className="text-xs text-ios-label-tertiary">
             งบดุล ณ วันที่
           </Label>
-          <Input
+          <DateInput
             id="bs-date"
             type="date"
             value={asOfDate}
-            onChange={(event) => setAsOfDate(event.target.value)}
+            onChange={setAsOfDate}
             className="w-44"
           />
         </div>

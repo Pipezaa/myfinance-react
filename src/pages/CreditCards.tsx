@@ -14,7 +14,7 @@ import { AttachmentUpload } from '@/components/common/AttachmentUpload'
 import { RichNoteEditor } from '@/components/common/RichNoteEditor'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/common/DateInput'
 import { Progress } from '@/components/ui/progress'
 import {
   Dialog,
@@ -400,12 +400,12 @@ export function CreditCards() {
               </p>
               <div className="overflow-hidden rounded-ios border border-ios-gray-5 bg-ios-card dark:border-gray-800">
                 <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่ชำระเงิน">
-                  <Input
+                  <DateInput
                     id="cc-pay-date"
                     type="datetime-local"
                     value={payDate}
-                    onChange={(event) => setPayDate(event.target.value)}
-                    className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+                    onChange={setPayDate}
+                    className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
                   />
                 </FormRow>
                 <FormRow icon={<Wallet className="h-3.5 w-3.5" />} label="ชำระจากบัญชี">

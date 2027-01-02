@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { NumberInput } from '@/components/common/NumberInput'
 import { FormRow } from '@/components/common/FormRow'
+import { DateInput } from '@/components/common/DateInput'
 import { AttachmentUpload } from '@/components/common/AttachmentUpload'
 import { EntityAvatar } from '@/components/common/EntityAvatar'
 import {
@@ -170,11 +171,11 @@ export function NewLoanDialog({ open, onOpenChange }: NewLoanDialogProps) {
                 />
               </FormRow>
               <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่รับเงิน">
-                <Input
+                <DateInput
                   type="datetime-local"
                   value={startDate}
-                  onChange={(event) => setStartDate(event.target.value)}
-                  className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+                  onChange={setStartDate}
+                  className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
                 />
               </FormRow>
             </div>

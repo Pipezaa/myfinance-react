@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { cn } from '@/lib/utils'
-import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/common/DateInput'
 
 interface CustomDateRangeFieldsProps {
   start: string
@@ -40,13 +40,13 @@ export function CustomDateRangeFields({
         <label htmlFor={startId} className="block text-[11px] font-medium text-ios-label-tertiary">
           ตั้งแต่วันที่
         </label>
-        <Input
+        <DateInput
           id={startId}
           type="date"
           value={start}
           max={end || undefined}
-          onChange={(event) => handleStart(event.target.value)}
-          className="h-10 w-full sm:w-40"
+          onChange={handleStart}
+          className="h-9 w-full sm:w-40"
         />
       </div>
       <span className="hidden pb-2.5 text-xs text-ios-label-tertiary sm:inline">–</span>
@@ -54,13 +54,13 @@ export function CustomDateRangeFields({
         <label htmlFor={endId} className="block text-[11px] font-medium text-ios-label-tertiary">
           ถึงวันที่
         </label>
-        <Input
+        <DateInput
           id={endId}
           type="date"
           value={end}
           min={start || undefined}
-          onChange={(event) => handleEnd(event.target.value)}
-          className="h-10 w-full sm:w-40"
+          onChange={handleEnd}
+          className="h-9 w-full sm:w-40"
         />
       </div>
     </div>

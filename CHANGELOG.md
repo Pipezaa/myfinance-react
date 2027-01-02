@@ -11,6 +11,15 @@
 
 ---
 
+## [2.13.2] - 2027-01-02
+
+### Fixed / Changed
+
+- **Mobile credit-card clipping**: the mobile media query's `aspect-ratio: auto` was being overridden by the base `.credit-card-face { aspect-ratio: 1.586/1 }` rule (same specificity, later in the stylesheet), so the card height stayed locked and content clipped on real phones. Added `aspect-ratio: auto !important; height: auto !important` (and `min-height` keeps a sensible minimum) on `≤767px` / coarse pointers — verified 393px viewport: face grows to fit the bottom tiles with full content visible.
+- **Compact date fields everywhere**: new shared `DateInput` renders a consistent short numeric label (`DD/MM/YYYY` or `DD/MM/YYYY HH:mm`) with a calendar icon, while a transparent native `date` / `datetime-local` input overlaid on top still opens the OS picker on tap/click. Replaced all native date inputs: custom date-range filter (Dashboard/Reports/Transactions), transaction dialog date, credit-card & liability payment dates, new loan start date, investment trade date, asset value date, balance-sheet as-of date.
+
+---
+
 ## [2.13.1] - 2027-01-01
 
 ### Changed

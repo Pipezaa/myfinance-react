@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.13.2',
+    date: '2 ม.ค. 2027',
+    items: [
+      'แก้การ์ดเครดิตบนมือถือจริงโดนตัดด้านล่าง: ปล่อยความสูงการ์ดให้ขยายตามเนื้อหาเต็มที่ (aspect-ratio: auto !important)',
+      'ออกแบบช่องเลือกวันที่ใหม่ทุกจุด: แสดงแบบสั้น DD/MM/YYYY (หรือ DD/MM/YYYY HH:mm) พร้อมไอคอนปฏิทิน แต่แตะแล้วยังเปิดตัวเลือกวันที่ของระบบได้เหมือนเดิม',
+    ],
+  },
+  {
     version: '2.13.1',
     date: '1 ม.ค. 2027',
     items: ['ปุ่มถังขยะในแกลเลอรีรูปพื้นหลังแสดงตลอดที่มุมขวาบนของรูปย่อ (ไม่ต้อง hover แล้ว)'],

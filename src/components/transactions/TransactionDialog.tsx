@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { DateInput } from '@/components/common/DateInput'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -841,11 +842,11 @@ export function TransactionDialog({ open, onOpenChange, initial, defaultType = '
             )}
 
             <FormRow icon={<CalendarRange className="h-3.5 w-3.5" />} label="วันที่">
-              <Input
+              <DateInput
                 type="datetime-local"
                 value={date}
-                onChange={(event) => setDate(event.target.value)}
-                className="h-9 border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0"
+                onChange={setDate}
+                className="h-9 border-0 bg-transparent px-0 text-right text-sm shadow-none [&>svg]:hidden"
               />
             </FormRow>
 
