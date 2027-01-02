@@ -22,6 +22,7 @@ import {
 } from '@/lib/liabilityMath'
 import { Button } from '@/components/ui/button'
 import { ClickableLegend, useSeriesVisibility } from '@/components/charts/LegendFilter'
+import { MilestoneStepper } from '@/components/common/MilestoneStepper'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
@@ -98,6 +99,11 @@ export function LiabilityPayoff() {
       custom: custom.schedule[month]?.balance ?? 0,
     }))
   }, [base, custom])
+
+  const paidPercent =
+    liability.principal > 0
+      ? Math.max(0, Math.min(100, ((liability.principal - liability.remaining) / liability.principal) * 100))
+      : 0
 
   const strategyResults = useMemo(() => {
     const debts = active.map((item) => ({
@@ -238,6 +244,27 @@ export function LiabilityPayoff() {
             <p className={cn('mt-0.5 truncate text-lg font-bold', item.tone)}>{item.value}</p>
           </div>
         ))}
+      </div>
+
+      <div className="ios-card p-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <p className="text-sm font-semibold text-ios-label-primary">เส้นทางปลดหนี้</p>
+          <span className="text-xs font-semibold text-ios-blue">{paidPercent.toFixed(0)}% ชำระแล้ว</span>
+        </div>
+        <MilestoneStepper
+          progress={paidPercent / 100}
+          steps={[
+            { label: 'เริ่มต้น', done: true, detail: formatMoney(liability.principal, preferences) },
+            { label: '25%', done: paidPercent >= 25 },
+            { label: '50%', done: paidPercent >= 50 },
+            { label: '75%', done: paidPercent >= 75 },
+            {
+              label: 'ปลดหนี้',
+              done: paidPercent >= 100,
+              detail: `เหลือ ${formatMoney(liability.remaining, preferences)}`,
+            },
+          ]}
+        />
       </div>
 
       {active.length > 1 && (

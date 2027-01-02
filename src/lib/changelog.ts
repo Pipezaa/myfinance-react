@@ -7,6 +7,14 @@ export interface ChangelogEntry {
 /** Short, user-facing history shown in Settings (full file: CHANGELOG.md). */
 export const CHANGELOG_HIGHLIGHTS: ChangelogEntry[] = [
   {
+    version: '2.15.0',
+    date: '2 ม.ค. 2027',
+    items: [
+      'Phase B: การ์ด/วิดเจ็ตค่อย ๆ ไล่โผล่ทีละใบ (stagger), ยกเบา ๆ ตอน hover, แสงวิ่งผ่าน hero ครั้งเดียวตอนโหลด',
+      'Stepper เส้นทางปลดหนี้ (25/50/75/100%) และ milestone งบประมาณ, กราฟเส้นมี glow (ชัดขึ้นในธีม Tide Glass)',
+    ],
+  },
+  {
     version: '2.14.1',
     date: '2 ม.ค. 2027',
     items: ['แก้แถวรายการที่ปัดซ้ายแล้วเห็นปุ่มแก้ไข/ลบซ่อนอยู่ด้านหลังทะลุผ่านพื้นการ์ด (ทุกธีม)'],

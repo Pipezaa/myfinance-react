@@ -565,6 +565,7 @@ export function Dashboard() {
       className="hero-surface relative overflow-hidden rounded-ios-xl p-4 text-white shadow-ios-lg sm:p-5"
     >
       <div className="hero-mesh pointer-events-none absolute inset-0" aria-hidden="true" />
+      <span className="hero-sheen pointer-events-none absolute inset-0" aria-hidden="true" />
       <div className="hero-orb hero-orb-1 pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full" />
       <div className="hero-orb hero-orb-2 pointer-events-none absolute -bottom-20 -left-10 h-52 w-52 rounded-full" />
 
@@ -1282,7 +1283,7 @@ export function Dashboard() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
+      <div className="stagger-grid grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-12">
         {data.preferences.widgetOrder
           .filter((key) => data.preferences.widgets[key] !== false && widgetMap[key])
           .map((key, index) => {
@@ -1295,7 +1296,7 @@ export function Dashboard() {
                   widgetTransitionNames ? { viewTransitionName: `widget-${key}` } : undefined
                 }
                 className={cn(
-                  'min-w-0 [&>div]:h-full',
+                  'hover-lift min-w-0 rounded-ios-xl [&>div]:h-full',
                   WIDGET_LAYOUT[key] ?? 'md:col-span-2 lg:col-span-12'
                 )}
               >

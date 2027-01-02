@@ -11,6 +11,24 @@
 
 ---
 
+## [2.15.0] - 2027-01-02
+
+### Added — Phase B: motion pack (stagger, lift, stepper, chart glow)
+
+- **Staggered grid entrance** (`.stagger-grid` + `rise-in` keyframes, backwards fill so hover transforms still work): first 8 children rise+fade in 45ms apart. Applied to the Dashboard widget grid, Investments KPI row and chart cards.
+- **Subtle hover lift** (`.hover-lift`, pointer-fine only): translateY(-2px) + theme shadow on Dashboard widgets, Investments chart cards and holding cards.
+- **Hero sheen sweep**: a soft diagonal light sweep across the Dashboard hero once on load (respects reduced motion).
+- **MilestoneStepper** (`src/components/common/MilestoneStepper.tsx`): animated check/active/upcoming milestone timeline with connector fill:
+  - **Liability Payoff → "เส้นทางปลดหนี้"**: เริ่มต้น → 25% → 50% → 75% → ปลดหนี้ พร้อมยอดเงินต้น/คงเหลือ;
+  - **Reports → Budget Burn-down**: compact 25% / 50% / 80% / 100% usage milestones.
+- **Chart glow**: soft drop-shadow on line curves (stronger cyan glow in Tide Glass) + glow on active dots.
+- All motion disabled under `prefers-reduced-motion`.
+
+### Next
+- Phase C: dark portfolio/bank summary card + hero split layout.
+
+---
+
 ## [2.14.1] - 2027-01-02
 
 ### Fixed

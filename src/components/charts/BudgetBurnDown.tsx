@@ -3,6 +3,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YA
 import { useData } from '@/lib/store'
 import { budgetStatuses } from '@/lib/analytics'
 import { formatCompact, formatMoney } from '@/lib/format'
+import { MilestoneStepper } from '@/components/common/MilestoneStepper'
 
 /** Cumulative budget burn-down: actual vs ideal pace + overspend callouts. */
 export function BudgetBurnDown({ monthKey }: { monthKey: string }) {
@@ -94,6 +95,17 @@ export function BudgetBurnDown({ monthKey }: { monthKey: string }) {
           ))}
         </div>
       )}
+      <MilestoneStepper
+        compact
+        className="mt-3"
+        progress={Math.min(1, percent / 100)}
+        steps={[
+          { label: '25%', done: percent >= 25 },
+          { label: '50%', done: percent >= 50 },
+          { label: '80%', done: percent >= 80 },
+          { label: '100%', done: percent >= 100 },
+        ]}
+      />
       <p className="mt-2 text-[10px] text-ios-label-tertiary">
         เส้นประ = งบที่ควรใช้ต่อวันตลอดเดือน • {overPace ? 'ตอนนี้ใช้เร็วกว่าแผน' : 'ตอนนี้อยู่ในแผน'}
       </p>

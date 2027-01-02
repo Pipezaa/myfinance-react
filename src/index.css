@@ -4082,6 +4082,95 @@ html[data-vt-scope="card"]::view-transition-new(root) {
   }
 }
 
+/* ---------- Phase B motion: staggered rise, hover lift, hero sheen, chart glow ---------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.stagger-grid > * {
+  animation: rise-in 460ms var(--ease-enter, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+}
+
+.stagger-grid > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-grid > *:nth-child(2) { animation-delay: 45ms; }
+.stagger-grid > *:nth-child(3) { animation-delay: 90ms; }
+.stagger-grid > *:nth-child(4) { animation-delay: 135ms; }
+.stagger-grid > *:nth-child(5) { animation-delay: 180ms; }
+.stagger-grid > *:nth-child(6) { animation-delay: 225ms; }
+.stagger-grid > *:nth-child(7) { animation-delay: 270ms; }
+.stagger-grid > *:nth-child(8) { animation-delay: 315ms; }
+.stagger-grid > *:nth-child(n + 9) { animation-delay: 350ms; }
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition:
+      transform 240ms var(--ease-out),
+      box-shadow 240ms var(--ease-out);
+  }
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-ios-lg);
+  }
+}
+
+.hero-sheen {
+  display: block;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 65%
+  );
+  transform: translateX(-130%) skewX(-14deg);
+  animation: hero-sheen-sweep 1.25s var(--ease-out) 300ms 1 both;
+}
+
+@keyframes hero-sheen-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-14deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(230%) skewX(-14deg);
+    opacity: 0;
+  }
+}
+
+.ios-chart .recharts-line-curve {
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.16));
+}
+
+:root[data-theme="tide"] .ios-chart .recharts-line-curve {
+  filter: drop-shadow(0 0 7px rgba(43, 184, 208, 0.55));
+}
+
+.ios-chart .recharts-active-dot circle {
+  filter: drop-shadow(0 0 5px var(--color-ios-blue));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-grid > *,
+  .hero-sheen {
+    animation: none !important;
+  }
+  .hover-lift,
+  .hover-lift:hover {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
 /* ---------- Dashboard punch-ups ---------- */
 .skeleton-hero {
   background: linear-gradient(

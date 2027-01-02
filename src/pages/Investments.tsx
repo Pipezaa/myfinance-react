@@ -230,7 +230,7 @@ export function Investments() {
       </div>
 
       {/* Summary cards — same four metrics as the original portfolio summary */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="stagger-grid grid grid-cols-2 gap-3 lg:grid-cols-4">
         <div className="ios-card p-4 text-center">
           <p className="text-xs text-ios-label-tertiary">มูลค่าพอร์ตรวม</p>
           <p className="mt-1 text-xl font-bold text-ios-label-primary">
@@ -275,8 +275,8 @@ export function Investments() {
       {assets.length > 0 && (
         <div className="space-y-4">
           <InvestmentPerformanceCard holdings={filtered} />
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div className="ios-card p-4">
+          <div className="stagger-grid grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="hover-lift ios-card p-4">
               <h3 className="mb-2 text-sm font-semibold text-ios-label-primary">แผนที่พอร์ต (น้ำหนัก vs กำไร)</h3>
               <DeferMount minHeight={320}>
                 <PortfolioScatter
@@ -286,7 +286,7 @@ export function Investments() {
                 />
               </DeferMount>
             </div>
-            <div className="ios-card p-4">
+            <div className="hover-lift ios-card p-4">
               <h3 className="text-sm font-semibold text-ios-label-primary">การเติบโตของพอร์ต</h3>
               <DeferMount minHeight={320}>
                 <PortfolioGrowthChart holdings={filtered} months={8} />
@@ -385,7 +385,7 @@ export function Investments() {
                     const meta = typeMeta(asset.type)
                     return (
                       <div
-                        className="invest-holding-card hero-surface relative overflow-hidden rounded-ios-xl p-4 text-white shadow-ios-lg"
+                        className="invest-holding-card hover-lift hero-surface relative overflow-hidden rounded-ios-xl p-4 text-white shadow-ios-lg"
                         style={{
                           backgroundImage: `linear-gradient(135deg, ${meta.color} 0%, color-mix(in srgb, ${meta.color} 48%, #111827) 100%)`,
                         }}
